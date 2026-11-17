@@ -6,7 +6,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 ## Status
 | Feature | Backend | Frontend | Commit |
 |---|---|---|---|
-| Auth + users (Admin/Student/Tutor) | built, awaiting your migration and OK (backend only) | todo | |
+| Auth + users (Admin/Student/Tutor) | done | done (login, guard, roles, `me()` and `checkUsername()` api-services; no registration yet) | `c2c4651` auth backend, `9fa6158` auth frontend |
 | City | done | done (api-service only; no screen yet) | `989f00e` city backend, `5ae86ce` city frontend api-service |
 | Category + Subject + SubjectCategory | todo | todo | |
 | Image upload | todo | todo | |
@@ -515,7 +515,7 @@ Paths relative to `Market.Frontend/rs1-frontend-2025-26/src/app` (FE). No git, n
 4. `admin-layout.component.html` may be changed.
 - The interceptor skips only `/Auth/login`, `/Auth/refresh`, `/Auth/logout`.
 
-### Auth frontend (built 2026-11-17, awaiting your browser test)
+### Auth frontend (built 2026-11-17, browser-tested and committed)
 
 All 13 file items from the plan were done as written (paths in the plan). No git, no new packages, nothing outside the plan.
 
@@ -532,8 +532,15 @@ All 13 file items from the plan were done as written (paths in the plan). No git
 - `my-auth-token|MyAuth`: only `MyAuthRouteData` / `myAuthData` in the guard (the guard's own type names, not the old token system).
 - `setHeaders`: 3 hits, all in the interceptor, all `Authorization: Bearer`; no other header is set anywhere.
 - `localhost|http(s)://`: 3 hits, all in `src/environments/*` (allowed). 0 hits in `src/app`.
-- Not verified: behavior in the browser (the app was not started, no endpoint called).
+- Browser behavior: verified later by you, see "Browser results" below.
 - Pre-existing template bug fixed during this part: `login.component.html` used `@fadeIn` but `login.component.ts` had no `fadeIn` trigger (NG05105 on a failed login). Added the trigger (1 import, 1 `animations` block) in `FE/modules/auth/login/login.component.ts`; `provideAnimations()` was already in `app-module.ts`.
+
+**Browser results (tested by you, Auth backend + frontend, committed as `c2c4651` and `9fa6158`)**
+- Wrong password and unknown email show the same message ("Pogrešan email ili lozinka.").
+- Admin login reaches `/admin`.
+- Tutor and student login land on `/`, and both are redirected back to `/` when they open `/admin`.
+- No `Authorization` header on the login request; a `Bearer` header on other requests.
+
 ## Open questions
 
 **Auth (blocking for step 2)**
