@@ -1,4 +1,4 @@
-// src/app/core/guards/auth.guard.ts
+// src/app/core/guards/my-auth-guard.ts
 import { inject } from '@angular/core';
 import { CanActivateFn, ActivatedRouteSnapshot, Router } from '@angular/router';
 import { CurrentUserService } from '../services/auth/current-user.service';
@@ -7,10 +7,11 @@ export const myAuthGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   const currentUser = inject(CurrentUserService);
   const router = inject(Router);
 
-  const requireAuth = route.data['requireAuth'] === true;
-  const requireAdmin = route.data['requireAdmin'] === true;
-  const requireManager = route.data['requireManager'] === true;
-  const requireEmployee = route.data['requireEmployee'] === true;
+  const auth = (route.data['auth'] ?? {}) as MyAuthRouteData;
+  const requireAuth = auth.requireAuth === true;
+  const requireAdmin = auth.requireAdmin === true;
+  const requireManager = auth.requireManager === true;
+  const requireEmployee = auth.requireEmployee === true;
 
   const isAuth = currentUser.isAuthenticated();
 

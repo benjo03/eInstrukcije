@@ -20,11 +20,438 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Cleanup (product / category / order) | todo | todo | |
 
 ## Feature map
-(Claude fills this in during Phase 1)
+
+> Phase 1 analysis (2026-11-17). Nothing in this section is decided yet. Proposals become "Decisions" only after confirmation.
+
+### 0. Conventions used below
+
+Path abbreviations (all under NEW_TEMPLATE_ROOT):
+
+| Abbrev | Path |
+|---|---|
+| `DOM/` | `Market.Backend/Market.Domain/Entities/` |
+| `CFG/` | `Market.Backend/Market.Infrastructure/Database/Configurations/` |
+| `SEED/` | `Market.Backend/Market.Infrastructure/Database/Seeders/` |
+| `APP/` | `Market.Backend/Market.Application/Modules/` |
+| `API/` | `Market.Backend/Market.API/Controllers/` |
+| `FE/` | `Market.Frontend/rs1-frontend-2025-26/src/app/` |
+
+- Every action folder `APP/<Area>/<Feature>/Commands|Queries/<Action>/` contains `<Action><Feature>Command|Query.cs`, `...Handler.cs`, `...Validator.cs`, plus `...QueryDto.cs` for queries. The tables list only the folder and the class prefix. Example: `Create` → `CreateCityCommand`, `CreateCityCommandHandler`, `CreateCityCommandValidator`.
+- Controllers follow `ProductCategoriesController`: `[Route("[controller]")]`, `ISender`, no logic. Public endpoints need `[AllowAnonymous]` because the template has a **FallbackPolicy = authenticated user**.
+- "Me" endpoints replace the old pattern where the client sent `tutorId`, `studentId` or `senderId`. Handlers resolve the current tutor or student from `IAppCurrentUser.UserId`.
+- Each entity inherits `BaseEntity` (`Id`, `IsDeleted`, `CreatedAtUtc`, `ModifiedAtUtc`). The template **soft-deletes globally**: `Remove()` becomes `IsDeleted = true`, and a global query filter hides deleted rows. As a result, join tables need a surrogate `Id` instead of composite keys, and DB cascades never fire.
+- Frontend components use `standalone: false`, are declared in their feature module, and use `inject()`. Each module is lazy-loaded through `*-routing-module.ts`.
+
+### 0.1 Findings that affect the migration
+
+Old project (none of these should be carried over):
+1. **There is effectively no authorization.** No controller has `[Authorize]`/`[MyAuthorization]`. The frontend sends a `my-auth-token` header, which the JWT handler ignores. Every endpoint is open.
+2. **Two parallel auth systems.** The legacy `auth/login|logout|GET auth` uses `MyAuthenticationToken` and `MyAuthService`. The `api/Login/login` + `api/RefreshTokenEndpoint/refresh` path uses JWT with the refresh token stored on `MyAppUser`. The frontend uses the JWT one for login and the legacy one for logout.
+3. **Passwords are stored in plain text**, including in the seed. `GET MyAppUserEndpoint/check-password-availability` reveals whether any user already has a given password.
+4. **Client-supplied identity.** `StudentId` comes in the create-intent body, `SenderId` in `POST api/Message`, and `history?userId1&userId2` lets anyone read any conversation.
+5. **Payment completion is unverified.** The client calls `PUT reservation-payments/{id}/complete` after Stripe confirms, and the server never checks Stripe.
+6. **The Stripe secret key is committed** in `RS1_2024_25.API/appsettings.json`. It must not be copied. The key should be rotated.
+7. **No reservation is ever created.** There is no endpoint that does it, no seed, and `POST LessonEndpoint` creates only a Lesson. The tutor "Reservations" screen and the whole payment flow can only work with manually inserted rows.
+8. **Review and Attendance have entities but no endpoints or UI.** `StudentSubject` has an entity and a commented-out seed, and nothing uses it.
+9. **`TutorSubject` and `TutorSubjectCategory` overlap.** Search and lesson validation use `TutorSubject`. The tutor "My subjects" screen edits `TutorSubjectCategory`. A tutor's edits therefore never affect search.
+10. **`HourlyRate` is a string** (`"25KM/h"`) parsed in four places with three different parsers. Search's "in person" filter checks `Availability.Contains("uživo")` and ignores the `IsLiveAvailable` bool.
+11. **`Lesson.Duration` uses `.Minutes`** instead of `.TotalMinutes`, which is wrong for lessons of 60 minutes or more. `Tutor.Rating` is never updated.
+12. The old frontend uses `localhost:7000` hard-coded in about 20 places, calls `HttpClient` directly in components, has a standalone `RegistrationComponent`, and mixes Bootstrap, ng-bootstrap and Material.
+
+Template (existing code I noticed; I will **not** change it without your OK):
+13. **`myAuthGuard` never enforces roles.** `myAuthData()` returns `{ auth: {...} }`, but the guard reads `route.data['requireAuth']` at the top level, so `/admin` is currently open to anyone.
+14. `AuthFacadeService.redirectToLogin()` and `CurrentUserService.getDefaultRoute()` navigate to `/login`, but the route is `/auth/login`.
+15. `LoginCommandHandler` returns the refresh expiry in `ExpiresAtUtc`, which is meant to be the access expiry. `LoginCommandValidator` says "6 characters" but checks 5.
+
+---
+
+### 1. Auth + users (Admin / Student / Tutor)
+
+| Part | Old | New |
+|---|---|---|
+| Entities | `MyAppUser` (Username, Password, FirstName, LastName, Age, Email, PhoneNumber, `UserType` enum stored as string, CityId, Gender, RefreshToken, RefreshTokenExpiryTime, ProfileImageUrl), `Admin` (Role, CanApproveRequests, CanViewLogs, MyAppUserID), `MyAuthenticationToken` (Value, IpAddress, RecordedAt, MyAppUserId) | `DOM/Identity/MarketUserEntity` (extended, see §A), `DOM/Identity/RefreshTokenEntity` (unchanged). `Admin` and `MyAuthenticationToken` are **dropped** (§A). |
+| Endpoints | `POST auth/login`, `GET auth`, `POST auth/logout` (legacy); `POST api/Login/login` → `LoginResponseDto` (token, refresh, role, tutorId, studentId, profile fields, full `MyAppUser` + `City`); `POST api/RefreshTokenEndpoint/refresh`; `MyAppUserEndpoint`: `GET`, `GET {id}`, `POST` (with `byte[] ProfileImage`), `PUT {id}`, `DELETE {id}`, `GET check-username-availability`, `GET check-password-availability` | `API/AuthController` (`api/auth`): existing `login`, `refresh`, `logout` + **new** `GET api/auth/me`. `API/UsersController`: `GET Users/check-username`, `POST Users/me/profile-image` (see §C). |
+| Services | `MyAuthService`, `MyAuthorizationAttribute`, `MyTokenGenerator`, `AuthenticationService`, `TokenService` (in API), `MappingProfile` (AutoMapper) | Existing `IJwtTokenService`/`JwtTokenService` (more claims), `IAppCurrentUser`/`AppCurrentUser` (+`IsTutor`, `IsStudent`), `IPasswordHasher<MarketUserEntity>`. AutoMapper is not used; mapping is manual in handlers. |
+| Application | – | `APP/Auth/Commands/Login` (existing; login field per Q2), `Refresh`, `Logout` (existing); `APP/Auth/Queries/GetMe/` → `GetMeQuery`, `GetMeQueryHandler`, `GetMeQueryDto` (userId, username, email, first/last name, role flags, tutorId?, studentId?, cityId, profileImageUrl); `APP/Identity/Users/Queries/CheckUsername/` → `CheckUsernameQuery` (+Handler, Validator, Dto `{ isAvailable }`, optional `ExcludeUserId`). |
+| Infrastructure | – | `CFG/Identity/UserEntityConfiguration` (unique `Username`, lengths, FK City), `Common/JwtTokenService` (claims), `Common/AppCurrentUser`. |
+| Frontend (old) | root `login/LoginComponent` (posts `api/Login/login`), `modules/auth/logout`, `services/auth-services/my-auth.service.ts` (localStorage `loggedInUser`, role parsed from token), `my-auth-interceptor.service.ts`, `auth-guards/auth-guard.service.ts` (isAdmin/isTutor/isStudent), `myappuser.service.ts`, `models/myAppUser.model.ts`, `shared/unauthorized` | `FE/api-services/auth/auth-api.service.ts` + `auth-api.model.ts` (+`getMe()` / `GetMeQueryDto`); `FE/api-services/users/users-api.service.ts` + `users-api.model.ts`; `FE/core/services/auth/jwt-payload.dto.ts`, `current-user.dto.ts`, `auth-facade.service.ts`, `current-user.service.ts` (isTutor/isStudent, default route per role); `FE/core/guards/my-auth-guard.ts` (+`requireTutor`, `requireStudent`); existing `modules/auth/login`, `logout`. `unauthorized` is not needed because the guard redirects to the role's default route. |
+
+### 2. City
+
+| Part | Old | New |
+|---|---|---|
+| Entities | `City` (Name, PostalCode) + `CityData` seed (HasData) | `DOM/Lookups/CityEntity` (+`Constraints`), `CFG/Lookups/CityConfiguration`, `SEED/StaticDataSeeder.SeedCities` |
+| Endpoints | `CityEndpoint`: `GET`, `GET byName/{name}`, `GET byPostalCode/{postalCode}`, `DELETE {id}` (`CityRequest`/`CityResponse` unused) | `API/CitiesController`: `GET Cities` `[AllowAnonymous]` (+ admin CRUD per Q10) |
+| Application | – | `APP/Lookups/Cities/Queries/List/` → `ListCitiesQuery` (`BasePagedQuery`, `Search` covers byName, `PostalCode`), `ListCitiesQueryHandler`, `ListCitiesQueryDto`; optional `Commands/Create`, `Update`, `Delete`, `Queries/GetById` |
+| Frontend | `cities.service.ts` (only `GET`), used in registration, tutor registration, searches, profile, admin | `FE/api-services/cities/cities-api.service.ts` + `cities-api.model.ts` |
+
+### 3. Category + Subject + SubjectCategory
+
+| Part | Old | New |
+|---|---|---|
+| Entities | `Subject` (Name, Description, DifficultyLevel string), `Category` (Name, a topic within a subject), `SubjectCategory` (composite key). Seeds: `SubjectData`, `CategoryData`, `SubjectCategoryData` | `DOM/Subjects/SubjectEntity`, `DOM/Subjects/CategoryEntity`, `DOM/Subjects/SubjectCategoryEntity` (surrogate Id + unique filtered index SubjectId+CategoryId); `CFG/Subjects/*Configuration`; `SEED/StaticDataSeeder.SeedSubjects/SeedCategories/SeedSubjectCategories` |
+| Endpoints | `SubjectEndpoint`: `GET search` (paged; Name, DifficultyLevel, CategoryId, HasDescription, MinTutors, SortBy, SortDir → `SubjectResponse` with TutorCount + Categories), `GET` (all), `GET {id}`, `POST`, `PUT {id}`, `GET categories/{subjectId}`, `DELETE {id}`. No Category CRUD. | `API/SubjectsController`: `GET Subjects` (`[AllowAnonymous]`), `GET {id}`, `POST`, `PUT {id}`, `DELETE {id}`. `API/CategoriesController`: `GET Categories?subjectId=` (`[AllowAnonymous]`). |
+| Application | – | `APP/Subjects/Subjects/Commands/Create`, `Update`, `Delete`; `Queries/List` (`ListSubjectsQuery` carries all old search filters + sorting; one query replaces both `search` and `GET`), `Queries/GetById`. `APP/Subjects/Categories/Queries/List` (`ListCategoriesQuery` with `SubjectId`). Category CRUD per Q11. |
+| Frontend | `admin/subject-management` (calls HttpClient directly), `subject.service.ts`, subject/category dropdowns in both tutor-search screens | `FE/api-services/subjects/subjects-api.service.ts`+model, `FE/api-services/categories/categories-api.service.ts`+model; `FE/modules/admin/subjects/subjects.component` (`BaseListPagedComponent`) + `subjects/subject-upsert/subject-upsert.component` (dialog, `BaseFormComponent`), mirroring `product-categories` |
+
+### 4. Image upload
+See §C (cross-cutting). Feature-specific: `ProfileImageUrl` on the user is set by tutor registration, tutor profile, and (in old `MyAppUserEndpoint POST`) user creation.
+
+### 5. Tutor (profile, admin, registration, search, TutorSubject)
+
+| Part | Old | New |
+|---|---|---|
+| Entities | `Tutor` (Qualifications, YearsOfExperience, Availability, Rating double, Policy, HourlyRate string, IsLiveAvailable, MyAppUserID), `TutorSubject` (composite), `TutorSubjectCategory` (Id, TutorID, SubjectID, CategoryID?, unique index). Seeds: `TutorData`, `TutorSubjectData` | `DOM/Tutoring/TutorEntity` (`UserId` 1:1, `HourlyRate` decimal per Q6), `DOM/Tutoring/TutorSubjectEntity` (TutorId, SubjectId, CategoryId?; **merges both old tables** per Q5); `CFG/Tutoring/*`; dynamic seed |
+| Endpoints | `TutorEndpoint`: `GET {id}`, `PUT {id}` (`TutorProfileDto`), `GET check-username`, `POST {id}/upload-profile-image` (base64). `TutorAdminEndpoint`: `GET get-all` (`AdminTutorSearchObject`), `PUT {id}` (`TutorUpdateRequest`), `DELETE {id}` (manual cascade over messages, reviews, lessons, attendances, reservations, payments, subjects). `TutorProfileEndpoint`: `GET {tutorId}` (public card). `RegistrationEndpoint`: `POST register-tutor` (`TutorRegistrationDto`, base64 image). `SearchEndpoint`: `POST search-tutors` (`TutorSearchDTO` → `TutorSearchResultDTO`, with no tutor Id!). `TutorSubjectCategory`: `GET {tutorId}`, `GET paged`, `POST`, `DELETE ?tutorId&subjectId&categoryId` | `API/TutorsController`: `POST Tutors/register` `[AllowAnonymous]`, `GET Tutors/search` `[AllowAnonymous]`, `GET Tutors/{id}/public` `[AllowAnonymous]`, `GET Tutors/me`, `PUT Tutors/me`, `GET Tutors` (admin), `PUT Tutors/{id}` (admin), `DELETE Tutors/{id}` (admin). `API/TutorSubjectsController`: `GET TutorSubjects/me` (paged), `POST TutorSubjects/me`, `DELETE TutorSubjects/me/{id}`. |
+| Services | `ISearchService`/`SearchService` (API layer) | Becomes `SearchTutorsQueryHandler`. |
+| Application | – | `APP/Tutoring/Tutors/Commands/Register` (`RegisterTutorCommand`: user + tutor + optional `ProfileImageBase64`), `Commands/UpdateMyProfile` (`UpdateMyTutorProfileCommand`), `Commands/Update` (admin `UpdateTutorCommand`), `Commands/Delete` (`DeleteTutorCommand`, soft delete); `Queries/GetMyProfile` (`GetMyTutorProfileQuery`), `Queries/GetPublicProfile` (`GetTutorPublicProfileQuery`), `Queries/List` (`ListTutorsQuery`, admin filters FirstName, LastName, CityId, MaxHourlyRate, IsLiveAvailable, paged), `Queries/Search` (`SearchTutorsQuery`: SubjectId, CategoryId, MinPrice, MaxPrice, CityId, InPersonAvailable; result includes `Id`). `APP/Tutoring/TutorSubjects/Commands/Add`, `Commands/Remove`, `Queries/ListMy`. |
+| Frontend | `public/tutor-registration`, `public/tutor-search`, `student/tutor-search` (search + book lesson), `tutor/tutor-sidebar` (layout), `tutor/tutor-dashboard`, `tutor/tutor-profile`, `tutor/tutor-subjects` (MatDialog), `admin/tutor-management` (NgbModal); services `tutor.service`, `tutor-admin.service`, `tutor-profile.service`, `tutor-subject-category.service`, `user-image.service`; `username-async.validator.ts`, `custom-validators.ts`, `bosnian-paginator-intl.ts`, `tutor-profile.model.ts` | `FE/api-services/tutors/tutors-api.service.ts`+model, `FE/api-services/tutor-subjects/tutor-subjects-api.service.ts`+model. **New lazy module** `FE/modules/tutor/` (`tutor-module.ts`, `tutor-routing-module.ts`, guard `requireTutor`): `tutor-layout`, `tutor-dashboard`, `tutor-profile`, `tutor-subjects` + `tutor-subjects/tutor-subject-add/tutor-subject-add.component` (dialog), `tutor-reservations` (§8). `FE/modules/public/`: `tutor-registration`, `tutor-search`. `FE/modules/admin/tutors/tutors.component` + `tutors/tutor-edit/tutor-edit.component` (dialog). Validators go to `FE/core/validators/username-available.validator.ts` and `custom-validators.ts`. The paginator intl goes to `FE/core/` or the existing `fit-paginator-bar`. |
+
+### 6. Student (+ StudentSubjects)
+
+| Part | Old | New |
+|---|---|---|
+| Entities | `Student` (Grade string, PreferredMode string, `EducationLevel` enum, MyAppUserID), `StudentSubject` (composite, unused). `Requests/StudentInsertRequest`, `StudentUpdateRequest`, `SearchObjects/StudentSearchObject`. Seed `StudentData` | `DOM/Tutoring/StudentEntity` (`UserId` 1:1), `DOM/Tutoring/EducationLevel` enum, `DOM/Tutoring/StudentSubjectEntity` (only if kept, Q8); `CFG/Tutoring/StudentConfiguration`; dynamic seed |
+| Endpoints | `StudentEndpoints`: `GET` (paged search, returns entities), `GET {id}`, `POST` (student registration, returns JWT + refresh), `PUT {id}`, `DELETE {id}` (hard-deletes student + user) | `API/StudentsController`: `POST Students/register` `[AllowAnonymous]`, `GET Students/me`, `PUT Students/me`, `GET Students` (admin), `GET Students/{id}` (admin), `PUT Students/{id}` (admin), `DELETE Students/{id}` (admin) |
+| Application | – | `APP/Tutoring/Students/Commands/Register` (`RegisterStudentCommand`; return value per Q3), `Commands/UpdateMyProfile` (`UpdateMyStudentProfileCommand`), `Commands/Update` (admin), `Commands/Delete`; `Queries/List` (`ListStudentsQuery`: SearchTerm, Grade, EducationLevel, CityId, PreferredMode, paged), `Queries/GetById`, `Queries/GetMyProfile` |
+| Frontend | root `registration/RegistrationComponent` (**standalone**, ngx-translate), root `pretraga-studenata` (student search/edit/delete, **no guard**), `student/student-dashboard` (layout), `student-home-tab`, `student-acc-settings-tab`, `student-classes-tab`, `student-payments-tab`, `tutor-search`; `students.service.ts`, `models/student.model.ts`, `studentUpdate.model.ts` | `FE/api-services/students/students-api.service.ts`+model. Registration goes into the existing `FE/modules/auth/register/register.component` (student) with a link to tutor registration. `FE/modules/admin/students/students.component` + `students/student-edit/student-edit.component` (was pretraga-studenata). **New lazy module** `FE/modules/student/` (`student-module.ts`, `student-routing-module.ts`, guard `requireStudent`): `student-layout`, `student-home`, `student-account`, `student-classes`, `student-tutor-search` + `student-tutor-search/book-lesson/book-lesson.component` (dialog), `student-payments` (§9), `chat` route (§10). |
+
+### 7. Lesson + Attendance
+
+| Part | Old | New |
+|---|---|---|
+| Entities | `Lesson` (StudentID, TutorID, SubjectID, LessonDate, StartTime, EndTime, `LessonStatus`, `LessonMode`, `[NotMapped] Duration`), `Attendance` (composite LessonID+StudentID, IsPresent; no endpoints). Seed `LessonData` | `DOM/Scheduling/LessonEntity` (Start/End; `LessonDate` dropped as redundant), `DOM/Scheduling/LessonStatus`, `DOM/Scheduling/LessonMode`, `DOM/Scheduling/AttendanceEntity` (Q8); `CFG/Scheduling/*` |
+| Endpoints | `LessonEndpoint`: `GET all`, `GET schedule/{tutorId}` (scheduled), `GET lessons/{studentId}` (current week, **404 when empty**), `POST` (`LessonCreateDTO` with date/time strings; checks future, end > start, tutor teaches subject, tutor/student overlap), `DELETE {id}`. `LessonGetTodayByTutorIdEndpoint`: `GET tutor/{tutorId}` (today). `LessonUpdateDTO` unused | `API/LessonsController`: `GET Lessons` (admin), `GET Lessons/me?from&to` (tutor or student, depending on role; replaces schedule, week and today), `GET Lessons/tutor/{tutorId}/busy-slots?from&to` (for booking; times only, no other student's name), `POST Lessons` (student books), `PUT Lessons/{id}/cancel` or `DELETE Lessons/{id}` (Q9) |
+| Application | – | `APP/Scheduling/Lessons/Commands/Create` (`CreateLessonCommand`; the validator handles formats, end > start and the future check via `TimeProvider`; the handler checks subject and conflicts with `MarketBusinessRuleException`/`MarketConflictException`; also creates the Reservation per Q4), `Commands/Cancel` or `Delete`; `Queries/List`, `Queries/ListMy`, `Queries/ListTutorBusySlots` |
+| Frontend | `lesson.service.ts`; `tutor-dashboard` (angular-calendar week view + today list), `student-classes-tab`, `student/tutor-search` (busy slots + book). `@fullcalendar/*` is imported in modules but not used in any template. | `FE/api-services/lessons/lessons-api.service.ts`+model; used by `tutor-dashboard`, `student-classes`, `book-lesson` dialog. The calendar library is Q13. |
+
+### 8. Reservation + Review
+
+| Part | Old | New |
+|---|---|---|
+| Entities | `Reservation` (StudentID, TutorID, LessonID 1:1, `ReservationStatus` Pending/Approved/Paid/Rejected, ReservationDate, ApprovedDate, RejectedDate), `Review` (StudentID, TutorID, Rating, ReviewText, ReviewDate; no endpoints) | `DOM/Scheduling/ReservationEntity`, `DOM/Scheduling/ReservationStatus`, `DOM/Scheduling/ReviewEntity` (Q8); `CFG/Scheduling/*` |
+| Endpoints | `ReservationEndpoint`: `GET tutor/{tutorId}?status&date&search`, `PUT {id}/approve` (also creates a `ReservationPayment` Pending with amount = parsed HourlyRate and a 10% system fee), `PUT {id}/reject`. **No create.** | `API/ReservationsController`: `GET Reservations/me` (tutor; filters status, date, search; paged), `PUT Reservations/{id}/approve`, `PUT Reservations/{id}/reject` (+ `GET Reservations/me` for student if wanted). Reviews per Q8: `API/ReviewsController` `POST`, `GET Reviews?tutorId=`. |
+| Application | – | `APP/Scheduling/Reservations/Commands/Approve` (`ApproveReservationCommand`, checks that the current tutor owns the reservation; creates the payment), `Commands/Reject`; `Queries/ListMy` (`ListMyReservationsQuery`). Fee rule: one constant `ReservationPaymentEntity.Constraints.SystemFeePercent = 10`, used by both Approve and CreatePaymentIntent. Optional `APP/Scheduling/Reviews/Commands/Create`, `Queries/List`, plus tutor rating recalculation. |
+| Frontend | `tutor/tutor-reservations`, `reservation.service.ts`, `models/reservation-status.enum.ts` | `FE/api-services/reservations/reservations-api.service.ts`+model (enum in model); `FE/modules/tutor/tutor-reservations/tutor-reservations.component` |
+
+### 9. Payment + ReservationPayment (Stripe)
+
+| Part | Old | New |
+|---|---|---|
+| Entities | `ReservationPayment` (ReservationID, Amount, PaymentDate, `ReservationPaymentStatus` Pending/Completed/Failed/Refunded, TutorExpencesAmount, TutorExpencesPaid) | `DOM/Payments/ReservationPaymentEntity` (+`StripePaymentIntentId`; typo fixed to `TutorExpensesAmount`/`TutorExpensesPaid`), `DOM/Payments/ReservationPaymentStatus`; `CFG/Payments/ReservationPaymentConfiguration` |
+| Endpoints | `PaymentEndpoint` (`api/Payments`): `POST reservations/{reservationId}/create-intent` (body `StudentId`), `GET student/{studentId}` (`StudentPaymentDTO`), `PUT reservation-payments/{paymentId}/complete`. `ReservationPaymentsAdminEndpoint` (`api/admin/reservation-payments`): `GET` (`ReservationPaymentSearchDto`), `GET {id}`, `PUT {id}` (`ReservationPaymentUpdateRequest`), `DELETE {id}` | `API/PaymentsController`: `POST Payments/reservations/{reservationId}/intent`, `POST Payments/{paymentId}/confirm` (server verifies with Stripe), `GET Payments/me`. `API/ReservationPaymentsController` (admin): `GET`, `GET {id}`, `PUT {id}`, `DELETE {id}` |
+| Services | `IPaymentService`/`PaymentService` (Stripe `PaymentIntentService`, EUR, metadata `ReservationPaymentId`) | See §C: `IPaymentGateway` (Application) + `StripePaymentGateway` (Infrastructure) |
+| Application | – | `APP/Payments/Payments/Commands/CreateIntent` (`CreatePaymentIntentCommand` → Dto `{ clientSecret }`), `Commands/Confirm` (`ConfirmPaymentCommand`; marks Completed and sets Reservation Paid only if Stripe says `succeeded`), `Queries/ListMy`. `APP/Payments/ReservationPayments/Queries/List` (validator DateFrom ≤ DateTo, Min ≤ Max), `Queries/GetById`, `Commands/Update`, `Commands/Delete` |
+| Frontend | `student-payments-tab`, `student-payments-tab/reservation-payment` (Stripe Elements card, `loadStripe(MyConfig.stripePublishableKey)`), `admin/reservation-payment-management`; `payment.service.ts`, `reservation-payment-admin.service.ts` | `FE/api-services/payments/payments-api.service.ts`+model, `FE/api-services/reservation-payments/reservation-payments-api.service.ts`+model; `FE/modules/student/student-payments` + `student-payments/pay-reservation/pay-reservation.component` (dialog); `FE/modules/admin/reservation-payments/reservation-payments.component` + `reservation-payment-edit` dialog. The publishable key goes in `src/environments/*.ts` (`stripePublishableKey`). |
+
+### 10. Chat (Message + SignalR)
+
+| Part | Old | New |
+|---|---|---|
+| Entities | `Message` (SenderID, ReceiverID, Content, SentAt, IsRead; restrict FKs to `MyAppUser`) | `DOM/Chat/MessageEntity` (SenderUserId, ReceiverUserId → `MarketUserEntity`), `CFG/Chat/MessageConfiguration` |
+| Endpoints / hub | `ChatHub` (`/chatHub`): `SendMessage(receiverId, message)` → saves and pushes `ReceiveMessage(senderId, message)`; `Typing(receiverId)` → `UserTyping(senderId)`. `NameUserIdProvider`. `MessageController` (`api/Message`): `GET history?userId1&userId2`, `GET conversations/{userId}`, `POST` (`SendMessageRequest` with SenderId), `GET available-users/{userId}` | `API/MessagesController`: `GET Messages/conversations`, `GET Messages/with/{userId}`, `POST Messages`, `PUT Messages/with/{userId}/read`, `GET Messages/available-users`. Hub: `Market.API/Hubs/ChatHub.cs` mapped at `/hubs/chat` (see §C) |
+| Services | `IMessageService`/`MessageService` (API layer); DTOs `MessageDto`, `ConversationPreviewDto`, `AvailableUsersDto` | Handlers + `IChatNotifier` (§C) |
+| Application | – | `APP/Chat/Messages/Commands/Send` (`SendMessageCommand`: ReceiverUserId, Content; sender from current user; calls `IChatNotifier`), `Commands/MarkAsRead`; `Queries/GetConversation`, `Queries/ListConversations`, `Queries/ListAvailableUsers` |
+| Frontend | `shared/chat` (used by both student `chat` and tutor `tutor-messages` routes), `services/auth-services/services/chat.service.ts` (`@microsoft/signalr`, hard-coded hub URL), `models/message-dto.ts`, `conversation-dto.ts`, `available-users-dto.ts` | `FE/api-services/messages/messages-api.service.ts`+model (REST only); `FE/core/services/chat-hub.service.ts` (SignalR connection; hub URL from `environment.apiUrl`; `accessTokenFactory` from `AuthFacadeService`); `FE/modules/shared/components/chat/chat.component` declared and exported by `SharedModule`, routed from both the student and tutor modules |
+
+### 11. Seed data + DataSeed endpoints
+
+| Old | New |
+|---|---|
+| `RS1_2024_2025.Database/Seed/*Data.cs` (HasData): Cities, MyAppUsers (plain passwords), Students, Tutors, Admin, Subjects, Categories, SubjectCategories, TutorSubjects, Lessons (StudentSubject commented out) | Lookups (Cities, Subjects, Categories, SubjectCategories) go into `SEED/StaticDataSeeder.cs` (`HasData`, fixed `CreatedAtUtc`, so they land in migrations). Users (hashed with `PasswordHasher`), Students, Tutors, TutorSubjects, Lessons, and some Reservations/Payments for demo go into `SEED/DynamicDataSeeder.cs` (Development/Test only, idempotent `if (!Any())`). The seed grows with each feature. |
+| `data-seed` `GET` (counts) and `POST` (generate; outdated, users without type) | Dropped by proposal (Q12). The template seeds at startup. |
+
+### 12. Shell, public pages, misc (not in the status table)
+
+| Old | New |
+|---|---|
+| `public/landing-page`, `about-us`, `contact-us` (form, no backend), `shared/navbar`, `footer`, `confirm-dialog`, `pipes.ts` (`LinebreaksPipe`), `services/theme.service.ts` (dark mode), `keyboard-shortcuts.service.ts`, `admin/dashboard`, `admin/admin-layout`, `client` module (empty) | `FE/modules/public/` (`public-layout` exists): `landing-page`, `about-us`, `contact-us`. `confirm-dialog` → existing `fit-confirm-dialog`. `LinebreaksPipe` → `FE/modules/shared/pipes/linebreaks.pipe.ts` (declared in SharedModule). Theme and keyboard shortcuts per Q14. Admin dashboard goes into the existing `admin-layout` / `admin-settings`. Texts go to `public/i18n/bs.json` + `en.json`. |
+
+---
+
+### A. Proposal: user / role / token mapping (needs your confirmation before I touch auth)
+
+**Proposed model ("one account table + profile tables")**
+
+- `MarketUserEntity` stays the only login/account table (name kept, Q1). Fields are added from `MyAppUser`: `Username` (unique), `Age`, `PhoneNumber`, `Gender`, `CityId`/`City`, `ProfileImageUrl`. `Firstname`/`Lastname`/`Email`/`PasswordHash`/`IsEnabled`/`TokenVersion` are kept.
+- **Role flags**: `IsAdmin` is kept; `IsManager`/`IsEmployee` are replaced by **`IsTutor`** and **`IsStudent`**. This keeps the template's boolean-claim style. A validator and the handlers ensure exactly one flag is true. The old `UserType` enum is not stored; it is derived from the flags.
+- **Profiles**: `TutorEntity` and `StudentEntity` each have `UserId` (unique, 1:1) plus their own fields, as in the old project. They keep their own Ids because lessons, reservations and payments reference `TutorId`/`StudentId`.
+- **Admin**: `Admin` is dropped. `IsAdmin = true` is enough.
+- **JWT claims** (`JwtTokenService`): `sub`, `nameidentifier`, `email`, `is_admin`, `is_tutor`, `is_student`, `ver` (+ iat/jti/aud). Optionally `username` (Q2). `tutor_id`/`student_id` are not added as claims; handlers look them up from `UserId` (one indexed query).
+- `IAppCurrentUser` / `AppCurrentUser` gain `IsTutor`/`IsStudent` (`IsManager`/`IsEmployee` are removed). On the frontend, `JwtPayloadDto`, `CurrentUserDto`, `AuthFacadeService`, `CurrentUserService.getDefaultRoute()` (`/admin`, `/tutor`, `/student`) and the guard (`requireTutor`, `requireStudent`) change accordingly.
+- **Tokens**: `MyAuthenticationToken` and `MyAppUser.RefreshToken/RefreshTokenExpiryTime` are replaced by the existing `RefreshTokenEntity` (hashed, rotated on refresh, revocable, optional fingerprint) plus `TokenVersion` for global revoke.
+- **Profile info after login**: the fat old `LoginResponseDto` is replaced by `GET api/auth/me` (`GetMeQueryDto`). `LoginCommandDto` stays as in the template.
+- **Authorization checks**: role checks run inside handlers via `IAppCurrentUser`, plus `[Authorize]`-level checks if wanted. The template has no 403 exception (Q7).
+
+**What changes**
+- Old roles were a string enum in one `ClaimTypes.Role` claim, and the frontend read `.../claims/role`. Now there are three boolean claims, and the frontend reads `is_*`.
+- Old login was by `Username`; the template logs in by `Email` (Q2).
+- Passwords become hashed (`PasswordHasher<MarketUserEntity>`). Old plain-text passwords cannot be migrated as-is. Seeded users get hashed passwords; if real old data must be imported, users get a reset/known password (Q15).
+- The client never sends `tutorId`/`studentId`/`senderId` again; "me" endpoints are used instead.
+- The access token lifetime stays at 15 minutes, the same as the old JWT; the old legacy token never expired. Refresh tokens last 14 days instead of 7.
+
+**What is lost**
+- `Admin.Role`, `CanApproveRequests`, `CanViewLogs` (never read anywhere).
+- `MyAuthenticationToken.IpAddress` / `RecordedAt` history. The closest replacement is `RefreshTokenEntity.Fingerprint` + `CreatedAtUtc`.
+- The legacy `my-auth-token` header and `MyAuthorizationAttribute` (did not work anyway).
+- Template roles `IsManager`/`IsEmployee` (only used by template sample code; check during Phase 4 cleanup).
+- A user being both tutor and student at once (also not possible before).
+
+**Alternative B (not recommended)**: keep `is_manager`/`is_employee` and map Tutor → `IsManager`, Student → `IsEmployee`. No auth code changes, but the names are misleading everywhere (code, guard, JWT), and it is hard to defend in the seminar defense.
+
+### B. Proposal: SignalR chat
+
+- **No new NuGet**: the SignalR server is part of the `Microsoft.AspNetCore.App` shared framework that `Market.API` already uses.
+- **API layer** (`Market.API/Hubs/`): `ChatHub : Hub` with `[Authorize]`, no business logic. It only handles connect/disconnect and `Typing(int receiverUserId)` → `Clients.User(...).SendAsync("UserTyping", senderId)`. The default `IUserIdProvider` already uses `ClaimTypes.NameIdentifier`, so `NameUserIdProvider` is not needed. `Market.API/Hubs/SignalRChatNotifier.cs` implements `IChatNotifier` with `IHubContext<ChatHub>`. Registration goes in `Market.API/DependencyInjection.cs` (`AddSignalR()`, `AddScoped<IChatNotifier, SignalRChatNotifier>()`, and in `AddJwtBearer` an `OnMessageReceived` event that reads `access_token` from the query for `/hubs/chat`). Mapping goes in `Program.cs` (`app.MapHub<ChatHub>("/hubs/chat")`). CORS already has `AllowCredentials` for `localhost:4200`.
+- **Application layer**: `Abstractions/IChatNotifier` (`Task MessageSentAsync(int receiverUserId, MessageDto message, CancellationToken ct)`). `SendMessageCommandHandler` saves through `IAppDbContext`, then calls `IChatNotifier`. Sending a message goes through **REST** (`POST Messages`) rather than `hub.invoke`. That way validation (FluentValidation), the current user (`IAppCurrentUser`) and error handling work exactly like every other command, and the hub stays a thin push channel.
+- **Infrastructure layer**: only `CFG/Chat/MessageConfiguration`. There is no chat code there.
+- **Frontend**: needs **`@microsoft/signalr`** (npm, Q13). `core/services/chat-hub.service.ts` connects to `${environment.apiUrl}/hubs/chat` and exposes `messageReceived$` and `typing$`.
+
+### C. Proposal: Stripe and image upload
+
+**Stripe**
+- Application: `Abstractions/IPaymentGateway` (`CreatePaymentIntentAsync(amount, currency, metadata, ct)` → `{ intentId, clientSecret }`, `GetPaymentIntentStatusAsync(intentId, ct)`). The handlers (`CreatePaymentIntentCommandHandler`, `ConfirmPaymentCommandHandler`) hold all rules: own reservation, Approved status, amount and fee, idempotent payment row.
+- Infrastructure: `Market.Infrastructure/Payments/StripePaymentGateway.cs` (only place that references `Stripe.net`), registered in `Infrastructure/DependencyInjection.cs`. `Market.Shared/Options/StripeOptions.cs` (`SecretKey`, `Currency`), bound and validated like `JwtOptions`. **The secret key goes in `dotnet user-secrets`, not `appsettings.json`.**
+- API: thin `PaymentsController`. An optional Stripe webhook endpoint (`POST Payments/webhook`, `[AllowAnonymous]`) can come later, instead of or in addition to the client-triggered `confirm`.
+- Needs NuGet **`Stripe.net`** (Infrastructure) and npm **`@stripe/stripe-js`** (Q13).
+
+**Image upload**
+- Application: `Abstractions/IFileStorage` (`Task<string> SaveImageAsync(byte[] content, CancellationToken ct)` → relative URL, `Task DeleteAsync(string relativeUrl, CancellationToken ct)`). Commands carry `ProfileImageBase64` (as in the old API), so controllers stay thin and FluentValidation checks size (e.g. ≤ 2 MB) and that the value is valid base64. Used by `APP/Identity/Users/Commands/UploadMyProfileImage` (`UploadMyProfileImageCommand`) and `RegisterTutorCommand`.
+- Infrastructure: `Market.Infrastructure/Files/LocalFileStorage.cs` writes to `Uploads/Images/{guid}.jpg`. `Market.Shared/Options/FileStorageOptions.cs` (`RootPath = "Uploads"`, `RequestPath = "/uploads"`, `MaxBytes`). Resizing to 350×350 needs **`SixLabors.ImageSharp`** (Q13). Without it, files are validated and saved as-is.
+- API: `Program.cs` adds `UseStaticFiles` with a `PhysicalFileProvider` for the uploads folder. It runs before auth, so images are public, as before. `Uploads/` is added to `.gitignore`.
+- Frontend: DTOs return the relative URL; components build `environment.apiUrl + url` (a small `apiUrl` pipe in SharedModule). There is no `user-image.service`; the layout reads `GET auth/me`.
+
+### D. Proposed migration order (by dependencies)
+
+The status table lists Auth before City, but `MarketUserEntity.CityId` needs `CityEntity`, so I propose City first:
+
+1. **City**. No dependencies. Small, and a good first check of the CQRS pattern and a migration.
+2. **Auth + users**. Extend `MarketUserEntity`, change claims, `GET auth/me`, frontend guard/roles. Admin can log in; tutor and student profile tables come in 5 and 6.
+3. **Subject + Category + SubjectCategory**. Lookups; admin screen.
+4. **Image upload infrastructure** (`IFileStorage`, static files, `UploadMyProfileImage`). Needed by tutor registration and profile.
+5. **Tutor**. Registration, my profile, my subjects (merged TutorSubject), public search, public card, admin list/edit/delete.
+6. **Student**. Registration, account, admin search/edit/delete (+StudentSubject if kept).
+7. **Lesson (+Attendance)**. Needs tutor, student, subject. Create (booking), my schedule, busy slots, tutor dashboard.
+8. **Reservation (+Review)**. Needs lesson. Approve/reject; creation tied to lesson booking (Q4).
+9. **Payment + ReservationPayment (Stripe)**. Needs reservation.
+10. **Chat**. Needs users only, so it could move earlier, but it adds the hub and a new npm package. Last before cleanup keeps the risk isolated.
+11. **Public pages/shell + seed polish** (landing, about, contact, i18n, demo data).
+12. **Phase 4 cleanup** (products, product categories, orders, UserProductFavorite, `IsManager`/`IsEmployee` leftovers), only when you say so.
+
+Each step: one EF migration, `dotnet build`, `ng build`, MIGRATION_NOTES update, then stop.
+
+## Professor's checklist
+
+The 29 required fixes from the professor. The new code must contain none of these problems. After each feature I tick the items that feature fixed and list which ones I verified (by reading the code, grepping, or building). "Done" is ticked only after verification, and it is filled in per feature (for example `Auth ✔, Tutor ✔`). An item that spans several features stays open until the last one.
+
+Feature names follow the revised migration order in Decisions: **Step 0**, **City**, **Auth**, **Subjects**, **Image**, **Tutor**, **Student**, **Lesson**, **Reservation**, **Payment**, **Chat**, **Public**, **Tests**.
+
+| # | Requirement | Handled in feature | Done |
+|---|---|---|---|
+| 1 | Passwords are never stored as plain text. Use the template's existing `IPasswordHasher<MarketUserEntity>`; no BCrypt without asking. Seed users are hashed too. | Auth (registration, hasher use); Tutor and Student (registration); Auth + Tutor + Student (seed users) | |
+| 2 | `check-password-availability` removed completely: not ported to the backend, and the call in tutor registration removed on the frontend. | Auth (never ported); Tutor (frontend registration) | |
+| 3 | Every endpoint has role-based authorization. | Every feature with a controller (City, Auth, Subjects, Image, Tutor, Student, Lesson, Reservation, Payment, Chat) | |
+| 4 | No IDOR. Every endpoint takes the user id from the token and checks ownership (tutor profile edit, chat history, payments by student, delete student, etc.). | Auth, Tutor, Student, Lesson, Reservation, Payment, Chat | |
+| 5 | Registration never accepts a user type or role from the client. | Auth (user model); Tutor and Student (the two register commands set their own role) | |
+| 6 | Payment status changes only through a Stripe webhook with signature verification. `MarkComplete` and the admin mark-paid endpoint are removed. The webhook secret is in `dotnet user-secrets`, not `appsettings`. | Payment | |
+| 7 | One auth system only: JWT. The old custom token system (`MyAuthService`, `MyAuthenticationTokens`, `my-auth-token` header) is removed. | Auth (never ported); Step 0 and Auth (frontend interceptor stays Bearer only) | |
+| 8 | Chat REST endpoints take the sender from the token, never from `senderId` / `userId1` / `userId2` in the request. | Chat | |
+| 9 | The copy-paste fallback bug in user update (LastName/Email/Username falling back to FirstName) is not reproduced. | Tutor and Student (update commands); Auth if profile update is added there | |
+| 10 | `HourlyRate` is `decimal`, parsed in one place only. | Tutor (entity, seed); Reservation and Payment (read the decimal, no parsing) | |
+| 11 | Approving a reservation and creating a payment intent never create two payment records. One place creates the payment, one fee calculation. | Reservation (Approve creates the payment); Payment (create-intent only reads it) | |
+| 12 | `Lesson.Duration` uses `TotalMinutes`. | Lesson | |
+| 13 | `CheckUsername` compares `MarketUserEntity` ids, not Tutor ids. | Auth (`CheckUsernameQuery`); Tutor (frontend validator) | |
+| 14 | Image upload validates the real file type by magic bytes, max 5 MB, serves only image content types with `X-Content-Type-Options: nosniff`. No new package. | Image | |
+| 15 | Creating a user and its Tutor/Student profile happens in ONE `SaveChanges` (one transaction). | Tutor, Student (register commands) | |
+| 16 | The frontend student chat uses the user id, not the student id. | Chat (frontend) | |
+| 17 | No `NullReferenceException` risk in login. | Auth | |
+| 18 | Payment create-intent and student payments use the identity from the token, not an id from the URL or body. | Payment | |
+| 19 | The student weekly schedule returns 200 with an empty list, not 404. | Lesson | |
+| 20 | The login response uses a dedicated DTO, never the entity. | Auth (`LoginCommandDto`, `GetMeQueryDto`) | |
+| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | |
+| 22 | Tutors are filtered by price in the database, with no `ToListAsync` before filtering. | Tutor (search and admin list) | |
+| 23 | The conversation list finds the last message per conversation in the database (group by), not by loading all messages. | Chat | |
+| 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | |
+| 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | |
+| 26 | A FluentValidation validator for every command. | Every feature | |
+| 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | |
+| 28 | No dead null checks after `ToList`. | Every feature | |
+| 29 | No duplicate queries (student fetched twice in login). | Auth (login, `GetMe`); every feature | |
+
+### How the items interact with earlier proposals
+
+These points change the Feature map; where they conflict, this checklist wins.
+
+- **#6 replaces the client-triggered confirm.** The Feature map §9 proposed `POST Payments/{paymentId}/confirm` and `ConfirmPaymentCommand`. Both are dropped. The new flow is:
+  - `POST Payments/reservations/{reservationId}/intent` returns the `clientSecret`.
+  - `POST Payments/webhook` (`[AllowAnonymous]`) verifies the `Stripe-Signature` header with the webhook secret. It reads the raw request body and handles `payment_intent.succeeded` / `payment_intent.payment_failed`.
+  - A webhook handler (command, validator) is the only code that sets the payment to Completed and the reservation to Paid.
+  - The admin `PUT ReservationPayments/{id}` cannot change `Status`, `PaymentDate` or the paid flag; admin edits are limited to non-status data, or the admin PUT is dropped (decide at the Payment step).
+  - After card confirmation the frontend polls `GET Payments/me` until the status changes.
+  - Verifying the signature uses `Stripe.net` (`EventUtility.ConstructEvent`), which is already allowed in D13. For local testing the Stripe CLI (`stripe listen`) is a tool, not a package; it is the only way to receive webhooks on localhost.
+  - Add `Stripe:WebhookSecret` to `StripeOptions`, set by `dotnet user-secrets` only. `appsettings.json` keeps no secret values.
+- **#3 narrows `[AllowAnonymous]`.** The template's fallback policy already requires an authenticated user. Anonymous endpoints are limited to: login, refresh, logout, student and tutor registration, `Users/check-username`, `Cities` list, `Subjects` and `Categories` lists, tutor search and the public tutor card, and the Stripe webhook. Each controller action carries an explicit role requirement, not just authentication, with admin-only, tutor-only and student-only checks in the handlers using `IAppCurrentUser` (and `MarketForbiddenException`). I will list every endpoint with its access rule in the notes of each feature.
+- **#10 and D6.** With `decimal`, nothing is parsed at runtime. "One place" applies only to the one-off conversion of the old seed values (`"25KM/h"` → `25m`), which is written as literal decimals in the new seeder.
+- **#11.** The payment record is created in `ApproveReservationCommandHandler` only. `CreatePaymentIntentCommandHandler` requires the payment to already exist (Approved reservation) and throws `MarketNotFoundException` otherwise. The 10% fee is the single constant `ReservationPaymentEntity.Constraints.SystemFeePercent` used by one calculation method.
+- **#14.** Allowed types are JPEG, PNG, GIF and WebP, detected by magic bytes (not by the client's content type or the file extension). Max size is 5 MB, replacing the 2 MB suggested in §C. The static files middleware gets a `OnPrepareResponse` that sets `X-Content-Type-Options: nosniff` and permits only image content types. Files are saved with a server-chosen extension that matches the detected type, not always `.jpg`.
+- **#15.** Registration builds the user and the profile as one object graph (`user.TutorProfile = ...` or `new TutorEntity { User = user }`) and calls `SaveChangesAsync` once.
+- **#21.** The final grep check at the end looks for `localhost`, `http://`, `https://` in `Market.Frontend/**/src/app` and `Market.Backend/**/*.cs` (excluding tests and launch settings).
+
+---
 
 ## Decisions
-(What we agreed, for example how Admin/Student/Tutor map onto the user entity)
+
+Confirmed by the user on 2026-11-17 (answers to Open questions 1–19). Where a decision differs from the Feature map proposals, the decision wins.
+
+### Auth and users
+- **D1 (Q1)** Proposal §A is accepted: one `MarketUserEntity` (name kept) plus `TutorEntity`/`StudentEntity` profiles. Claims are `is_admin`, `is_tutor`, `is_student`. `IsManager`/`IsEmployee` are replaced by `IsTutor`/`IsStudent`. `Admin` and `MyAuthenticationToken` are dropped.
+- **D2 (Q2)** Login is by **email**. `Username` stays as a unique field on the user. There is **no** username claim, and `GET api/auth/me` is the source for profile data.
+- **D3 (Q3)** Registration (student and tutor) returns the **new id** only. The frontend redirects to the login page. No tokens are issued at registration.
+- **D4 (Q4)** The template fixes are done as a **separate small step (Step 0)** before any feature work. Before changing the guard I show you the file and the lines for finding 13. Every change is listed in this file (see "Step 0 change log" below).
+  - Step 0 covers: guard not enforcing roles (finding 13), `/login` vs `/auth/login` (finding 14), `ExpiresAtUtc` returning the refresh expiry (finding 15), and the "5 vs 6 characters" validator message.
+- **D7 (Q7)** Add `MarketForbiddenException` (→ HTTP 403) in `Application/Common/Exceptions`, and map it in `MarketExceptionHandler`. It is used for "not your reservation / lesson / payment".
+
+### Domain
+- **D5 (Q5)** `TutorSubject` and `TutorSubjectCategory` are merged into one `TutorSubjectEntity` (TutorId, SubjectId, nullable CategoryId). Search, booking and "My subjects" all use it.
+- **D6 (Q6)** `HourlyRate` becomes `decimal`. The in-person filter uses `IsLiveAvailable`. Stripe stays in **EUR** as in the old project. The KM/EUR mismatch goes to Technical debt.
+- **D8 (Q8)** `ReviewEntity`, `AttendanceEntity`, `StudentSubjectEntity`: **entity and EF configuration only**, no commands, queries, controllers or UI.
+- **D9 (Q9)** Booking a lesson creates a **Pending** `ReservationEntity` in the same handler. "Delete lesson" becomes **cancel** (`LessonStatus.Cancelled`; the reservation is rejected/cancelled in the same handler).
+- **D11 (Q11)** No category CRUD. `CategoriesController` has only the list endpoint (`GET Categories?subjectId=`).
+
+### Endpoints and scope
+- **D10 (Q10)** Unused old endpoints are dropped: `MyAppUserEndpoint` GET/GET{id}/POST/PUT/DELETE, `check-password-availability`, `City byName/byPostalCode/DELETE`. **City gets only the list endpoint.** (`Users/check-username` stays, because the registration forms use it.)
+- **D12 (Q12)** The `data-seed` GET/POST endpoints are dropped.
+- **D18 (Q18)** Controllers use `[Route("[controller]")]`, like `ProductCategoriesController` (e.g. `/Tutors`, `/Lessons`). The existing `AuthController` keeps `api/auth`.
+- **D15 (Q15)** Only the **seed data** is migrated. There is no import of data from the old database.
+
+### Packages
+- **D13 (Q13)**
+  - Allowed: NuGet `Stripe.net`; npm `@microsoft/signalr`, `@stripe/stripe-js`.
+  - **Not allowed for now:** `SixLabors.ImageSharp` (images are validated and saved as-is, no resize), `angular-calendar`, `date-fns`.
+  - The tutor/student week view is a **simple Angular Material week grid**, built at the Lesson step.
+  - **Not ported:** `bootstrap`, `@ng-bootstrap/ng-bootstrap`, `ngx-toastr`, `@fullcalendar/*`. Replacements: Angular Material, the template `ToasterService`, `fit-confirm-dialog`.
+  - Any other package still needs a question first.
+- **D14 (Q14)** Port the landing, about-us and contact-us pages. **Skip** dark mode (`ThemeService`) and `KeyboardShortcutsService`; both go to Technical debt as optional.
+
+### Process, time and tests
+- **D16 (Q16)** I do **not** create or edit migration files. You run the `dotnet ef` commands after each feature. In Phase 4 all migrations are replaced by one `Init`. I will say in each feature's notes which model changes need a migration.
+- **D17 (Q17)** All timestamps are **UTC** via `TimeProvider` (tokens, messages, created-at, payments). Lesson `StartTime`/`EndTime` stay **wall-clock**. Comparisons with "now" (future check, today, current week, conflicts with the present) convert "now" to the **Europe/Sarajevo** time zone. This goes to Technical debt.
+- **D19 (Q19)** The old tests are ported to `Market.Tests` **at the end**, after all features build.
+- **D20 (Q20)** `de.json` is kept in the old project and **not ported**. Final decision at the "Public pages" step; the default is to drop it.
+- **D21 (Q21)** The old `Uploads/Images` files are **not copied**. No demo photos for now. `Uploads/` goes into `.gitignore` at the Image step.
+- **D22 (Q22)** Step 0 is reviewed before any edit: every planned change is shown with file, exact lines and proposed change, and applied only after approval. After applying: `dotnet build`, `ng build`, then fill the "Step 0 change log" and stop.
+
+### Revised migration order
+Order from §D with the decisions applied:
+
+0. **Step 0: template fixes** (guard, routes, `ExpiresAtUtc`, validator message). Separate small step; the guard file is shown to you first.
+1. City (list only)
+2. Auth + users (+ `MarketForbiddenException`)
+3. Subject + Category + SubjectCategory (Category list only)
+4. Image upload infrastructure (no resize)
+5. Tutor (+ merged `TutorSubjectEntity`)
+6. Student (+ `StudentSubjectEntity`, entity only)
+7. Lesson (+ `AttendanceEntity`, entity only; Material week grid; cancel)
+8. Reservation (+ `ReviewEntity`, entity only; created Pending at booking)
+9. Payment + ReservationPayment (Stripe, EUR)
+10. Chat (SignalR)
+11. Public pages (landing, about, contact) + seed polish
+12. Tests port
+13. Phase 4 cleanup (products, product categories, orders, `UserProductFavorite`, `IsManager`/`IsEmployee` leftovers, migrations replaced by one `Init`), only when you say so
+
+Each step: `dotnet build` / `ng build`, MIGRATION_NOTES update, then stop. You run the migration and commit.
+
+### Step 0 change log
+Step 0 applied after approval (D22). Paths are relative to `Market.Backend` (BE) and `Market.Frontend/rs1-frontend-2025-26/src/app` (FE). Line numbers are after the change.
+
+| # | Item | File | Line(s) | Change |
+|---|---|---|---|---|
+| 1 | Guard did not enforce roles (finding 13) | `FE/core/guards/my-auth-guard.ts` | 10–14 | The guard now reads the flags from the nested `route.data['auth']` object (`const auth = (route.data['auth'] ?? {}) as MyAuthRouteData;`, then `auth.requireAuth`, `auth.requireAdmin`, `auth.requireManager`, `auth.requireEmployee`). Before, it read them from the top level of `route.data`, so `requireAuth` was always false. `app-routing-module.ts` and `myAuthData()` are unchanged. |
+| 1b | Wrong path comment | `FE/core/guards/my-auth-guard.ts` | 1 | `// src/app/core/guards/auth.guard.ts` → `// src/app/core/guards/my-auth-guard.ts` |
+| 2 | `/login` instead of `/auth/login` | `FE/core/services/auth/auth-facade.service.ts` | 113 | `navigate(['/login'])` → `navigate(['/auth/login'])` (in `redirectToLogin()`) |
+| 2 | same | `FE/core/services/auth/current-user.service.ts` | 24 | `return '/login'` → `return '/auth/login'` (in `getDefaultRoute()`) |
+| 2 | same | `FE/modules/auth/logout/logout.component.ts` | 40 | `navigate(['/login'])` → `navigate(['/auth/login'])` |
+| 3 | `ExpiresAtUtc` held the refresh expiry | `BE/Market.Application/Modules/Auth/Commands/Login/LoginCommandHandler.cs` | 37 | `ExpiresAtUtc = tokens.RefreshTokenExpiresAtUtc` → `ExpiresAtUtc = tokens.AccessTokenExpiresAtUtc`. The field name is unchanged (rename deferred to the Auth step). |
+| 4 | Password rule and message disagreed | `BE/Market.Application/Modules/Auth/Commands/Login/LoginCommandValidator.cs` | 15 | `.MinimumLength(5)` → `.MinimumLength(6)`. The message already said 6. All seed passwords (`Admin123!`, `Manager123!`, `Employee123!`, `Customer123!`, `string`, `test123`) are 6 characters or longer. |
+| 5 | Swagger documented the wrong refresh type | `BE/Market.API/Controllers/AuthController.cs` | 18 | `ActionResult<LoginCommandDto>` → `ActionResult<RefreshTokenCommandDto>` on `Refresh` |
+
+**Not changed:** migrations (none created or edited; Step 0 changes no entities, so there is nothing for you to migrate), `app-routing-module.ts`, git.
+
+**Build results**
+- `dotnet build` in `Market.Backend`: **0 errors**, 22 warnings (nullable warnings in Auth/Product commands, migration type name `novakolona`, one in `Market.Tests`). All existed before; none come from the Step 0 files.
+- `ng build --configuration development`: **succeeds**.
+- `ng build` (default production configuration): **fails on bundle budgets**, not on code. See Technical debt. The failing files are untouched by Step 0.
+
+**Verified:** by grep after editing, each of the lines above shows the new text. Not verified: runtime behavior of the guard (the app was not started). Expected: `/admin` redirects non-admins to `/client` and anonymous users to `/auth/login`; `/client` requires a login.
+
+**Note for the Auth step:** when Auth is done, `MyAuthRouteData` (in `FE/core/guards/my-auth-guard.ts`) and the guard need **`requireTutor`** and **`requireStudent`**. `requireManager`/`requireEmployee` are removed with the flags (D1), and `getDefaultRoute()` returns `/admin`, `/tutor` or `/student` per role.
 
 ## Open questions
 
+**Auth (blocking for step 2)**
+1. Do you accept proposal §A (one `MarketUserEntity` + `TutorEntity`/`StudentEntity` profiles, `is_admin`/`is_tutor`/`is_student` claims, `IsManager`/`IsEmployee` removed, `Admin` and `MyAuthenticationToken` dropped)? Should `MarketUserEntity` keep its name, or be renamed (e.g. `UserEntity`) now or in Phase 4?
+2. Login by **Email** (template) or by **Username** (old)? Or should one field accept either? Should `username` be a JWT claim?
+3. Should student and tutor registration log the user in immediately (return `LoginCommandDto`, as old student registration did), or just return the new id and redirect to login?
+4. May I fix the template issues listed in findings 13–15 (guard never enforcing roles, `/login` vs `/auth/login`, `ExpiresAtUtc`)? Without fixing 13, role-protected routes don't work.
+
+**Domain**
+
+5. Merge `TutorSubject` and `TutorSubjectCategory` into one `TutorSubjectEntity` (TutorId, SubjectId, nullable CategoryId), used by search, booking and "My subjects"?
+6. Change `Tutor.HourlyRate` from a string (`"25KM/h"`) to `decimal` (KM per hour), and use `IsLiveAvailable` for the "in person" filter instead of searching `Availability` text? Should Stripe stay in **EUR** while rates are in KM?
+7. The template has no 403 exception. Should I add `MarketForbiddenException` (→ 403) in `Application/Common/Exceptions` + `MarketExceptionHandler`, or reuse `MarketBusinessRuleException` (→ 409) for "not your reservation/lesson"?
+8. Review, Attendance and StudentSubject have no endpoints or UI in the old project. For each: (a) migrate the entity only, (b) implement minimal CRUD + UI, or (c) drop?
+9. Reservation creation does not exist. Proposal: when a student books a lesson (`CreateLessonCommand`), create the `Reservation` as **Pending** in the same handler. The tutor then approves, which creates the payment, and the student pays. Is that the intended flow? Should "delete lesson" become "cancel" (status Cancelled, reservation Rejected), given soft delete?
+
+**Scope / cleanup of old endpoints**
+
+10. Drop old endpoints that no screen uses: `MyAppUserEndpoint` GET/GET{id}/POST/PUT/DELETE, `City byName/byPostalCode/DELETE`, `check-password-availability` (security issue)? Or should City get full admin CRUD?
+11. Subjects: categories were seed-only. Should the admin be able to create/edit categories and assign them to subjects (new `CategoriesController` CRUD + `CategoryIds` on subject upsert)?
+12. Drop the `data-seed` GET/POST endpoints, since the template seeds automatically at startup in Development?
+
+**Packages (you asked to be consulted)**
+
+13. Which may I add?
+    - NuGet `Stripe.net` (Infrastructure). Required for payments.
+    - NuGet `SixLabors.ImageSharp` (Infrastructure). Only for resizing; otherwise images are saved as-is.
+    - npm `@microsoft/signalr`. Required for realtime chat.
+    - npm `@stripe/stripe-js`. Required for the card form.
+    - npm `angular-calendar` + `date-fns`. Tutor weekly calendar; the alternative is a simple Material/CSS week grid.
+
+    I propose **not** porting `bootstrap`, `@ng-bootstrap/ng-bootstrap`, `ngx-toastr` and `@fullcalendar/*` (unused). They would be replaced by Angular Material, the template `ToasterService` and `fit-confirm-dialog`.
+14. Port the dark-mode `ThemeService` and `KeyboardShortcutsService`, the contact-us page (it has no backend), and the static landing/about texts?
+
+**Data / infrastructure**
+
+15. Should only the seed data be migrated, or does real data from the old `eInstrukcije` database need importing? Old passwords are plain text, so the import would set a known or reset password.
+16. The template already has three migrations (`init-novi1`, `novakolona`, `novakolona2`) and points `Main` to the `eInstrukcije2025` DB. Should I add new migrations on top (one per feature), or do you want to reset them first?
+17. Lesson times are wall-clock local times (Sarajevo). Should they be stored as local `DateTime`, with "today/future" checks done via `TimeProvider.GetLocalNow()`? The template's audit fields stay UTC.
+18. Routes: follow `ProductCategoriesController` (`[Route("[controller]")]` → `/Tutors`, `/Lessons`) or `AuthController` (`api/...`)? I propose `[controller]`, as the reference pattern says.
+19. Should the old xUnit tests (`ReservationEndpointTests`, `StudentEndpointTest`, `SubjectEndpointTests`) be ported to `Market.Tests` (unit tests on handlers, like `ProductCategoryTests`), and if so, per feature or at the end?
+
+*Questions 1–19 were answered on 2026-11-17; see "Decisions". Open from here:*
+
+**New**
+
+20. **`de.json`.** The old frontend has `public/assets/i18n/de.json` (70 lines) next to `bs.json` and `en.json` (69 lines each). The old code only calls `translate.setDefaultLang('bs')` and `translate.use(lang)` in the registration component. Kept for now, not dropped. The template has only `bs.json` and `en.json` in `public/i18n/`. Options: (a) drop German; (b) port it and add a language switch to the template; (c) keep the file in the repo but unused. I recommend deciding at the "Public pages" step, when the i18n keys are merged.
+21. **Old `Uploads/Images` (54 files, about 11 MB, GUID names).** See the recommendation below. Which option do you want?
+22. **Step 0 order.** I will show you the guard file and the exact lines for finding 13 first and wait for your OK before editing it. Is that the point at which you want to review it, or do you also want to see the other three fixes before they are applied?
+
+**Recommendation for Q21 (old uploaded images)**
+- No seed file references an image (`ProfileImageUrl` is not set in any `*Data.cs`). Since only seed data is migrated (D15), these files belong to users registered while testing the old app. They are **orphaned** and would be dead files in the new project.
+- **Do not copy them into the new repo.** Binary files bloat Git history (about 11 MB that can never be removed), and `Uploads/` will be in `.gitignore` (the new uploads folder is runtime data, like logs).
+- If you want demo tutors with photos: choose 5–10 of the files and I will add them to a small tracked `Market.API/SeedAssets/Images/` folder (a few hundred KB), and the dynamic seeder will copy them to `Uploads/Images` through `IFileStorage` and set `ProfileImageUrl`. They are up to about 1.4 MB each, so resizing them by hand first is worth it, because ImageSharp is not allowed. Please choose and copy them yourself (I may not modify, but I can look at, the old folder; tell me if you want me to view them to pick).
+- Everything else: leave in the old project. Nothing to do.
+
 ## Technical debt
+
+- **Currency mismatch (D6).** Tutor rates are in KM (`HourlyRate` decimal), but Stripe charges in **EUR**, as in the old project. The number is charged as-is, so a 25 KM rate becomes 25 EUR. Needs a conversion or a single agreed currency.
+- **Time zones (D17).** Timestamps are UTC through `TimeProvider`. Lesson `StartTime`/`EndTime` are wall-clock and are compared with "now" after conversion to Europe/Sarajevo. Lessons are not stored with a zone; a user in another zone would see wrong times. `TimeZoneInfo` id differs between Windows (`Central Europe Standard Time`) and Linux (`Europe/Sarajevo`), so the conversion must handle both.
+- **No image resize (D13).** `SixLabors.ImageSharp` is not allowed, so uploads are saved as-is. Optional later: add it and resize to 350×350 as the old `UploadImageHelper` did.
+- **Dark mode and keyboard shortcuts (D14).** `ThemeService` and `KeyboardShortcutsService` are not ported. Optional later.
+- **Week view (D13).** A simple Material week grid replaces `angular-calendar` (no drag, no month view).
+- **Review, Attendance, StudentSubject (D8).** Entities only. No endpoints or UI, so the tutor `Rating` is never recalculated.
+- **Migrations (D16).** Three template migrations plus one per feature will exist until the Phase 4 `Init`.
+- **Template: `AuthController.Refresh` is declared as `ActionResult<LoginCommandDto>`** but the handler returns `RefreshTokenCommandDto`. It compiles because `Ok(...)` takes any object, but Swagger documents the wrong response type. Candidate for Step 0; not yet confirmed or changed.
+- **`Users/check-username` is anonymous (D22).** Anyone can test which usernames exist, the same class of problem as professor item 2 (`check-password-availability`). It is kept only because the registration forms need live feedback. Consider rate limiting or removing it later; an alternative is to report "taken" only when the registration command fails.
+- **Production `ng build` fails on size budgets (found at Step 0).** `angular.json` (production configuration, lines ~65–76) has `initial` max error 1 MB and `anyComponentStyle` max error 8 kB. The initial bundle is 1.21 MB (214 kB over), and four admin SCSS files exceed 8 kB by 108 B to 1.41 kB: `products-edit`, `products-add`, `admin-layout`, `product-categories` components. The development build passes. I did not change `angular.json`. Options: raise the budgets, shrink the styles, or let the product screens disappear in the Phase 4 cleanup (three of the four are product screens). Decide before relying on the production build; until then I use `ng build --configuration development` as the check after each feature, and I will tell you when the default `ng build` is also needed.
+- **German translation (D20).** `de.json` from the old frontend is not ported. The default is to drop it at the "Public pages" step.
