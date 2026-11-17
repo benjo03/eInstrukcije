@@ -10,8 +10,8 @@ export const myAuthGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   const auth = (route.data['auth'] ?? {}) as MyAuthRouteData;
   const requireAuth = auth.requireAuth === true;
   const requireAdmin = auth.requireAdmin === true;
-  const requireManager = auth.requireManager === true;
-  const requireEmployee = auth.requireEmployee === true;
+  const requireTutor = auth.requireTutor === true;
+  const requireStudent = auth.requireStudent === true;
 
   const isAuth = currentUser.isAuthenticated();
 
@@ -26,7 +26,7 @@ export const myAuthGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
     return true;
   }
 
-  // 2) role check – admin > manager > employee
+  // 2) role check – admin, tutor, student
   const user = currentUser.snapshot;
   if (!user) {
     router.navigate(['/auth/login']);
@@ -38,12 +38,12 @@ export const myAuthGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
     return false;
   }
 
-  if (requireManager && !user.isManager) {
+  if (requireTutor && !user.isTutor) {
     router.navigate([currentUser.getDefaultRoute()]);
     return false;
   }
 
-  if (requireEmployee && !user.isEmployee) {
+  if (requireStudent && !user.isStudent) {
     router.navigate([currentUser.getDefaultRoute()]);
     return false;
   }
@@ -54,8 +54,8 @@ export const myAuthGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
 export interface MyAuthRouteData {
   requireAuth?: boolean;
   requireAdmin?: boolean;
-  requireManager?: boolean;
-  requireEmployee?: boolean;
+  requireTutor?: boolean;
+  requireStudent?: boolean;
 }
 
 export function myAuthData(data: MyAuthRouteData): { auth: MyAuthRouteData } {

@@ -57,3 +57,26 @@ export interface RefreshTokenCommandDto {
 export interface LogoutCommand {
   refreshToken: string;
 }
+
+// === QUERIES (READ) ===
+
+/**
+ * Response for GET /api/auth/me
+ * Corresponds to: GetMeQueryDto.cs
+ */
+export interface GetMeQueryDto {
+  id: number;
+  username: string;
+  email: string;
+  firstname: string;
+  lastname: string;
+  age?: number | null;
+  phoneNumber?: string | null;
+  gender?: string | null;
+  cityId?: number | null;
+  cityName?: string | null;
+  profileImageUrl?: string | null;
+  isAdmin: boolean;
+  isTutor: boolean;
+  isStudent: boolean;
+}

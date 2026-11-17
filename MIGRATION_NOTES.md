@@ -254,7 +254,7 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 | 4 | No IDOR. Every endpoint takes the user id from the token and checks ownership (tutor profile edit, chat history, payments by student, delete student, etc.). | Auth, Tutor, Student, Lesson, Reservation, Payment, Chat | Auth ✔ (`GetMe` and `CheckUsername` take no id from the client; the current user comes from `IAppCurrentUser`); other features open |
 | 5 | Registration never accepts a user type or role from the client. | Auth (user model); Tutor and Student (the two register commands set their own role) | Auth ✔ (no command or query in `Modules/Auth` or `Modules/Identity` accepts a role flag); Tutor and Student register commands open |
 | 6 | Payment status changes only through a Stripe webhook with signature verification. `MarkComplete` and the admin mark-paid endpoint are removed. The webhook secret is in `dotnet user-secrets`, not `appsettings`. | Payment | |
-| 7 | One auth system only: JWT. The old custom token system (`MyAuthService`, `MyAuthenticationTokens`, `my-auth-token` header) is removed. | Auth (never ported); Step 0 and Auth (frontend interceptor stays Bearer only) | Auth backend ✔ (grep for `MyAuth`, `my-auth-token`, `MyAuthenticationToken` in `*.cs`: 0 hits); frontend interceptor open |
+| 7 | One auth system only: JWT. The old custom token system (`MyAuthService`, `MyAuthenticationTokens`, `my-auth-token` header) is removed. | Auth (never ported); Step 0 and Auth (frontend interceptor stays Bearer only) | Auth ✔ (backend: grep for `MyAuth`, `my-auth-token`, `MyAuthenticationToken` in `*.cs`: 0 hits; frontend: grep for `my-auth-token` in `src`: 0 hits, the only header set is `Authorization: Bearer`, 3 places in the interceptor, which now skips only login/refresh/logout) |
 | 8 | Chat REST endpoints take the sender from the token, never from `senderId` / `userId1` / `userId2` in the request. | Chat | |
 | 9 | The copy-paste fallback bug in user update (LastName/Email/Username falling back to FirstName) is not reproduced. | Tutor and Student (update commands); Auth if profile update is added there | |
 | 10 | `HourlyRate` is `decimal`, parsed in one place only. | Tutor (entity, seed); Reservation and Payment (read the decimal, no parsing) | |
@@ -268,13 +268,13 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 | 18 | Payment create-intent and student payments use the identity from the token, not an id from the URL or body. | Payment | |
 | 19 | The student weekly schedule returns 200 with an empty list, not 404. | Lesson | |
 | 20 | The login response uses a dedicated DTO, never the entity. | Auth (`LoginCommandDto`, `GetMeQueryDto`) | Auth ✔ (`LoginCommandDto` and `GetMeQueryDto` only; no entity is returned) |
-| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`) |
+| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`); Auth frontend ✔ (grep in `src/app`: 0 hits; `auth-api.service.ts` and `users-api.service.ts` use `environment.apiUrl`) |
 | 22 | Tutors are filtered by price in the database, with no `ToListAsync` before filtering. | Tutor (search and admin list) | |
 | 23 | The conversation list finds the last message per conversation in the database (group by), not by loading all messages. | Chat | |
 | 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | Auth ✔ (tokens use `TimeProvider`; the new queries store no times); other features open |
 | 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | City ✔ (handler uses `FromQueryableAsync`; grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(` in `Modules/Lookups`: 0 hits); Auth ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Auth`, `Modules/Identity` and both controllers: 0 hits) |
 | 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either); Auth ✔ (Login, Logout, Refresh and CheckUsername have validators; `GetMeQuery` has no input) |
-| 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | |
+| 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | Auth ✔ (frontend: `login`/`refresh`/`logout`/`me` match `AuthController` `api/auth/*`; `check-username` matches `UsersController` `Users/check-username` with query `username`; checked by reading both sides); Student, Lesson and the rest open |
 | 28 | No dead null checks after `ToList`. | Every feature | |
 | 29 | No duplicate queries (student fetched twice in login). | Auth (login, `GetMe`); every feature | Auth backend ✔ (`LoginCommandHandler` = 1 query, `GetMeQueryHandler` = 1 query); other features open |
 
@@ -470,10 +470,70 @@ Paths relative to `Market.Backend`. Built as in "Auth step plan". No migration c
 
 **Build:** `dotnet build` in `Market.Backend`: 0 errors, 26 warnings. None comes from the new or changed Auth/Identity files (all are nullable warnings in existing code, migration type names, and `Market.Tests`).
 
-**Frontend is not part of this step and is now out of sync:** it still reads `is_manager`/`is_employee` (`jwt-payload.dto.ts`, `current-user.dto.ts`, `auth-facade.service.ts`, `current-user.service.ts`, `my-auth-guard.ts`). Tutor and student flags read as false there until the Auth frontend part. Admin login and `/admin` keep working.
+**(Resolved by "Auth frontend" below.) Frontend was out of sync:** it still reads `is_manager`/`is_employee` (`jwt-payload.dto.ts`, `current-user.dto.ts`, `auth-facade.service.ts`, `current-user.service.ts`, `my-auth-guard.ts`). Tutor and student flags read as false there until the Auth frontend part. Admin login and `/admin` keep working.
 
 **Not verified:** the app was not started and no endpoint was called (the migration does not exist yet), so the policies, the 403 mapping, `GET api/auth/me` and `Users/check-username` are checked by reading and building only. `Market.Tests` was built but not run.
 
+### Auth frontend plan (approved 2026-11-17)
+
+Paths relative to `Market.Frontend/rs1-frontend-2025-26/src/app` (FE). No git, no new packages.
+
+**Findings**
+1. `auth-interceptor.service.ts` skipped every URL containing `/Auth/`, so `GET api/auth/me` would go out without the Bearer token (401). Fix: skip only `/Auth/login`, `/Auth/refresh`, `/Auth/logout`. The interceptor sets only `Authorization: Bearer`.
+2. `/client` has empty routes (blank page).
+3. Bad credentials come back as 409 (`MarketConflictException`); the login screen showed one hard-coded English message for every error.
+4. `login.component.ts` pre-filled `admin@market.local` / `Admin123!`.
+
+**Files**
+| # | File | Change |
+|---|---|---|
+| 1 | `core/services/auth/jwt-payload.dto.ts` | `is_manager`/`is_employee` → `is_tutor`/`is_student` |
+| 2 | `core/services/auth/current-user.dto.ts` | `isManager`/`isEmployee` → `isTutor`/`isStudent` |
+| 3 | `core/services/auth/auth-facade.service.ts` | computed `isTutor`/`isStudent`; `decodeAndSetUser()` reads the new claims |
+| 4 | `core/services/auth/current-user.service.ts` | `isTutor`/`isStudent`; `getDefaultRoute()` per role |
+| 5 | `core/guards/my-auth-guard.ts` | `MyAuthRouteData` with `requireTutor`/`requireStudent`; `requireManager`/`requireEmployee` removed |
+| 6 | `api-services/auth/auth-api.model.ts` | `GetMeQueryDto` (1:1 with backend) |
+| 7 | `api-services/auth/auth-api.service.ts` | `me()` → `GET {apiUrl}/api/Auth/me` |
+| 8 | `api-services/users/users-api.model.ts` (new) | `CheckUsernameRequest`, `CheckUsernameQueryDto` |
+| 9 | `api-services/users/users-api.service.ts` (new) | `checkUsername()` → `GET {apiUrl}/Users/check-username?username=` |
+| 10 | `core/interceptors/auth-interceptor.service.ts` | narrow `isAuthEndpoint()` (finding 1) |
+| 11 | `modules/auth/login/login.component.ts` | 409 → `AUTH.LOGIN.ERROR_INVALID_CREDENTIALS`, status 0 → `ERRORS.NETWORK`, else `ERRORS.GENERIC` (via `TranslateService`); pre-filled credentials removed |
+| 12 | `modules/admin/admin-layout/admin-layout.component.html` | role chips admin / tutor / student |
+| 13 | `public/i18n/bs.json`, `en.json` | add `AUTH.LOGIN.ERROR_INVALID_CREDENTIALS`; `ADMIN_PANEL.ROLES.MANAGER`/`EMPLOYEE` → `TUTOR`/`STUDENT` |
+| 14 | `MIGRATION_NOTES.md` | this section |
+
+**`getDefaultRoute()`:** admin → `/admin`; tutor and student → `/` (public home) until the Tutor and Student modules exist; then only this function changes.
+
+**`isManager`/`isEmployee` hits before the change (17 hits, 6 files):** `admin-layout.component.html` (19, 24), `my-auth-guard.ts` (13, 14, 41, 46, 57, 58), `auth-facade.service.ts` (47, 48, 159, 160), `jwt-payload.dto.ts` (6, 7), `current-user.service.ts` (14, 15), `current-user.dto.ts` (5, 6).
+
+**Checklist items touched / verification:** #2 (grep `check-password`; Tutor frontend stays open), #7 (grep `my-auth-token`, `MyAuth`, `setHeaders`; read interceptor), #13 (api-service only; validator is Tutor), #21 (grep `localhost`, `http(s)://` in `src/app`), #27 (new and existing calls compared with `AuthController` / `UsersController`). Check: `ng build --configuration development`.
+
+**Answers (2026-11-17)**
+1. Tutor and student default route is `/` for now.
+2. Pre-filled admin credentials are removed from the login form.
+3. `me()` is added to the api-service and model only; no caller.
+4. `admin-layout.component.html` may be changed.
+- The interceptor skips only `/Auth/login`, `/Auth/refresh`, `/Auth/logout`.
+
+### Auth frontend (built 2026-11-17, awaiting your browser test)
+
+All 13 file items from the plan were done as written (paths in the plan). No git, no new packages, nothing outside the plan.
+
+- Interceptor: only `/Auth/login`, `/Auth/refresh`, `/Auth/logout` skip the token; `GET api/Auth/me` now gets `Authorization: Bearer`.
+- `getDefaultRoute()`: admin → `/admin`; tutor and student → `/` (TODO comment in the function).
+- `me()` has no caller (answer 3). `UsersApiService.checkUsername()` has no caller yet (Tutor/Student registration).
+- Login: pre-filled credentials removed; errors mapped 409 → `AUTH.LOGIN.ERROR_INVALID_CREDENTIALS`, 0 → `ERRORS.NETWORK`, other → `ERRORS.GENERIC`.
+- **Deviation from the plan to note:** in `admin-layout.component.html` the chip CSS classes stay `manager` / `employee` (only the condition, icon and translation key changed), because `admin-layout.component.scss` (lines 133, 139) styles those class names and that file is outside the plan. Rename together with the scss later if you want.
+- `ng build --configuration development`: exit 0, 0 errors (only the existing Sass deprecation warnings).
+
+**Verification (greps over `src/app`, `src/environments`, `public/i18n`)**
+- `isManager|isEmployee|is_manager|is_employee|requireManager|requireEmployee`: 0 hits.
+- `check-password`: 0 hits.
+- `my-auth-token|MyAuth`: only `MyAuthRouteData` / `myAuthData` in the guard (the guard's own type names, not the old token system).
+- `setHeaders`: 3 hits, all in the interceptor, all `Authorization: Bearer`; no other header is set anywhere.
+- `localhost|http(s)://`: 3 hits, all in `src/environments/*` (allowed). 0 hits in `src/app`.
+- Not verified: behavior in the browser (the app was not started, no endpoint called).
+- Pre-existing template bug fixed during this part: `login.component.html` used `@fadeIn` but `login.component.ts` had no `fadeIn` trigger (NG05105 on a failed login). Added the trigger (1 import, 1 `animations` block) in `FE/modules/auth/login/login.component.ts`; `provideAnimations()` was already in `app-module.ts`.
 ## Open questions
 
 **Auth (blocking for step 2)**

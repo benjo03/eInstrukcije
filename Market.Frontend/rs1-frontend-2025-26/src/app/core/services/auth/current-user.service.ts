@@ -11,19 +11,20 @@ export class CurrentUserService {
 
   isAuthenticated = computed(() => this.auth.isAuthenticated());
   isAdmin = computed(() => this.auth.isAdmin());
-  isManager = computed(() => this.auth.isManager());
-  isEmployee = computed(() => this.auth.isEmployee());
+  isTutor = computed(() => this.auth.isTutor());
+  isStudent = computed(() => this.auth.isStudent());
 
   get snapshot() {
     return this.auth.currentUser();
   }
 
-  /** Pravilo: admin > ostali → client */
+  /** Rule: admin → /admin; tutor and student → / (public home) until their modules exist. */
   getDefaultRoute(): string {
     const user = this.snapshot;
     if (!user) return '/auth/login';
 
     if (user.isAdmin) return '/admin';
-    return '/client';
+    // TODO: /tutor and /student once those modules exist
+    return '/';
   }
 }

@@ -12,7 +12,8 @@
       "PASSWORD_PLACEHOLDER": "Unesite lozinku",
       "REMEMBER_ME": "Zapamti me",
       "BUTTON": "Prijavi se",
-      "LOADING": "Prijavljivanje..."
+      "LOADING": "Prijavljivanje...",
+      "ERROR_INVALID_CREDENTIALS": "Pogrešan email ili lozinka."
     },
     "LOGOUT": {
       "TITLE": "Odjava",
@@ -24,8 +25,8 @@
     "TITLE": "Admin Panel",
     "ROLES": {
       "ADMIN": "Administrator",
-      "MANAGER": "Menadžer",
-      "EMPLOYEE": "Zaposlenik"
+      "TUTOR": "Instruktor",
+      "STUDENT": "Student"
     },
     "MENU": {
       "CATALOG": "KATALOG",

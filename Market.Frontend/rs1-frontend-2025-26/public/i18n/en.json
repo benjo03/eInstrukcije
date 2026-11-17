@@ -12,7 +12,8 @@
       "PASSWORD_PLACEHOLDER": "Enter password",
       "REMEMBER_ME": "Remember me",
       "BUTTON": "Login",
-      "LOADING": "Logging in..."
+      "LOADING": "Logging in...",
+      "ERROR_INVALID_CREDENTIALS": "Invalid email or password."
     },
     "LOGOUT": {
       "TITLE": "Logout",
@@ -24,8 +25,8 @@
     "TITLE": "Admin Panel",
     "ROLES": {
       "ADMIN": "Administrator",
-      "MANAGER": "Manager",
-      "EMPLOYEE": "Employee"
+      "TUTOR": "Tutor",
+      "STUDENT": "Student"
     },
     "MENU": {
       "CATALOG": "CATALOG",

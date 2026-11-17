@@ -7,7 +7,8 @@ import {
   LoginCommandDto,
   RefreshTokenCommand,
   RefreshTokenCommandDto,
-  LogoutCommand
+  LogoutCommand,
+  GetMeQueryDto
 } from './auth-api.model';
 
 @Injectable({
@@ -39,5 +40,13 @@ export class AuthApiService {
    */
   logout(payload: LogoutCommand): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/logout`, payload);
+  }
+
+  /**
+   * GET /api/auth/me
+   * Current user (id comes from the token on the server).
+   */
+  me(): Observable<GetMeQueryDto> {
+    return this.http.get<GetMeQueryDto>(`${this.baseUrl}/me`);
   }
 }

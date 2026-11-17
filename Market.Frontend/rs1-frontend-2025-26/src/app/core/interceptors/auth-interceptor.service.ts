@@ -22,7 +22,7 @@ const refreshTokenSubject = new BehaviorSubject<string | null>(null);
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const auth = inject(AuthFacadeService);
 
-    // 1) Skip auth endpoints (login/refresh/logout)
+    // 1) Skip only the anonymous auth endpoints (login/refresh/logout); /Auth/me needs the Bearer token
     if (isAuthEndpoint(req.url)) {
         return next(req);
     }
@@ -51,10 +51,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 };
 
 /**
- * Check if URL is an auth endpoint that should not be intercepted.
+ * Check if URL is an anonymous auth endpoint (login/refresh/logout) that must not get a token.
  */
 function isAuthEndpoint(url: string): boolean {
-    return url.includes('/Auth/');
+    return ['/Auth/login', '/Auth/refresh', '/Auth/logout'].some((p) => url.includes(p));
 }
 
 /**
