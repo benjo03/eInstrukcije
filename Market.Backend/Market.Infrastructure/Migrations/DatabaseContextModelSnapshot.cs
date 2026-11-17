@@ -251,6 +251,146 @@ namespace Market.Infrastructure.Migrations
                     b.ToTable("RefreshTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Lookups.CityEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostalCode");
+
+                    b.ToTable("Cities", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Sarajevo",
+                            PostalCode = "71000"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Tuzla",
+                            PostalCode = "75000"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Zenica",
+                            PostalCode = "72000"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Mostar",
+                            PostalCode = "88000"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Bijeljina",
+                            PostalCode = "76300"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Brčko",
+                            PostalCode = "76100"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Livno",
+                            PostalCode = "80200"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Doboj",
+                            PostalCode = "74000"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Travnik",
+                            PostalCode = "72290"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Bihać",
+                            PostalCode = "77000"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Goražde",
+                            PostalCode = "73000"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Prijedor",
+                            PostalCode = "79101"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Banja Luka",
+                            PostalCode = "78000"
+                        });
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Sales.OrderEntity", b =>
                 {
                     b.Property<int>("Id")

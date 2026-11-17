@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Sales;
+using Market.Domain.Entities.Lookups;
 
 namespace Market.Application.Abstractions;
 
@@ -9,7 +10,7 @@ public interface IAppDbContext
     DbSet<ProductCategoryEntity> ProductCategories { get; }
     DbSet<MarketUserEntity> Users { get; }
     DbSet<RefreshTokenEntity> RefreshTokens { get; }
-
+    DbSet<CityEntity> Cities { get; }
     DbSet<OrderEntity> Orders{ get; }
     DbSet<OrderItemEntity> OrderItems { get; }
 

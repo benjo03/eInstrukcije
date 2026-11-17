@@ -7,7 +7,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Feature | Backend | Frontend | Commit |
 |---|---|---|---|
 | Auth + users (Admin/Student/Tutor) | todo | todo | |
-| City | todo | todo | |
+| City | reviewed, awaiting your OK (list only; build not run in review) | todo | |
 | Category + Subject + SubjectCategory | todo | todo | |
 | Image upload | todo | todo | |
 | Tutor (profile, admin, registration, search, TutorSubject) | todo | todo | |
@@ -250,7 +250,7 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 |---|---|---|---|
 | 1 | Passwords are never stored as plain text. Use the template's existing `IPasswordHasher<MarketUserEntity>`; no BCrypt without asking. Seed users are hashed too. | Auth (registration, hasher use); Tutor and Student (registration); Auth + Tutor + Student (seed users) | |
 | 2 | `check-password-availability` removed completely: not ported to the backend, and the call in tutor registration removed on the frontend. | Auth (never ported); Tutor (frontend registration) | |
-| 3 | Every endpoint has role-based authorization. | Every feature with a controller (City, Auth, Subjects, Image, Tutor, Student, Lesson, Reservation, Payment, Chat) | |
+| 3 | Every endpoint has role-based authorization. | Every feature with a controller (City, Auth, Subjects, Image, Tutor, Student, Lesson, Reservation, Payment, Chat) | City ✔ (list is `[AllowAnonymous]` by design, see the #3 list above) |
 | 4 | No IDOR. Every endpoint takes the user id from the token and checks ownership (tutor profile edit, chat history, payments by student, delete student, etc.). | Auth, Tutor, Student, Lesson, Reservation, Payment, Chat | |
 | 5 | Registration never accepts a user type or role from the client. | Auth (user model); Tutor and Student (the two register commands set their own role) | |
 | 6 | Payment status changes only through a Stripe webhook with signature verification. `MarkComplete` and the admin mark-paid endpoint are removed. The webhook secret is in `dotnet user-secrets`, not `appsettings`. | Payment | |
@@ -268,12 +268,12 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 | 18 | Payment create-intent and student payments use the identity from the token, not an id from the URL or body. | Payment | |
 | 19 | The student weekly schedule returns 200 with an empty list, not 404. | Lesson | |
 | 20 | The login response uses a dedicated DTO, never the entity. | Auth (`LoginCommandDto`, `GetMeQueryDto`) | |
-| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | |
+| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City backend ✔ (grep for `localhost`/`http(s)://` in City files: 0 hits); City frontend open |
 | 22 | Tutors are filtered by price in the database, with no `ToListAsync` before filtering. | Tutor (search and admin list) | |
 | 23 | The conversation list finds the last message per conversation in the database (group by), not by loading all messages. | Chat | |
 | 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | |
-| 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | |
-| 26 | A FluentValidation validator for every command. | Every feature | |
+| 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | City ✔ (handler uses `FromQueryableAsync`; grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(` in `Modules/Lookups`: 0 hits) |
+| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either) |
 | 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | |
 | 28 | No dead null checks after `ToList`. | Every feature | |
 | 29 | No duplicate queries (student fetched twice in login). | Auth (login, `GetMe`); every feature | |
@@ -385,6 +385,27 @@ Step 0 applied after approval (D22). Paths are relative to `Market.Backend` (BE)
 **Verified:** by grep after editing, each of the lines above shows the new text. Not verified: runtime behavior of the guard (the app was not started). Expected: `/admin` redirects non-admins to `/client` and anonymous users to `/auth/login`; `/client` requires a login.
 
 **Note for the Auth step:** when Auth is done, `MyAuthRouteData` (in `FE/core/guards/my-auth-guard.ts`) and the guard need **`requireTutor`** and **`requireStudent`**. `requireManager`/`requireEmployee` are removed with the flags (D1), and `getDefaultRoute()` returns `/admin`, `/tutor` or `/student` per role.
+
+### City review (backend, read-only comparison with ProductCategories)
+
+Files reviewed: `DOM/Lookups/City.cs`, `CFG/Lookups/CityConfiguration.cs`, `APP/Lookups/Cities/Queries/List/*` (3 files), `API/CitiesController.cs`, `SEED/StaticDataSeeder.SeedCities`, `IAppDbContext`, `DatabaseContext`, migration `20261117184224_wip-city`. Nothing was changed, built or run.
+
+**Differences from the reference pattern**
+1. **File name.** The entity is in `City.cs`, but the class is `CityEntity`. The reference file is `ProductCategoryEntity.cs`. Rename the file to `CityEntity.cs` (class and rule "named XxxEntity" are already fine).
+2. **Extra `using` in `CityConfiguration`** (`using Market.Domain.Entities.Lookups;`). The reference has none and relies on global usings. It is harmless, but it is a style difference; the reference's namespace (`...Configurations.Catelog`) has a typo, which is not copied here (correct).
+3. **Extra index.** `HasIndex(x => x.PostalCode)` (non-unique) has no counterpart in the reference. It is optional and matches the `Search` filter, but `Contains` cannot use it (it only helps equality and prefix searches).
+4. **Search covers two fields.** `ListCitiesQuery.Search` filters Name and PostalCode. The reference filters Name only. This is intended (it replaces old `byName`/`byPostalCode`).
+5. **No `IsEnabled`, no `OnlyEnabled` filter, no commands.** Intended (D10: City gets only the list endpoint).
+6. **Controller.** Same shape as the reference `List` (`[AllowAnonymous]`, `[FromQuery]`, `ISender`, no logic). No difference.
+7. **Entity has no navigation collection** (reference has `Products`). Correct for now; `MarketUserEntity.CityId` comes in the Auth step.
+8. **Seeder.** The 13 cities match the old `CityData` exactly (names, postal codes, Ids 1–13). `CreatedAtUtc` uses the template's shared `DateTime` property, which is `DateTimeKind.Local` and named as UTC. This is a template issue that touches #24, not specific to City. `Seed` is synchronous because `HasData` runs at model-building time (not an async violation).
+9. **Migration.** `20261117184224_wip-city` exists and matches the model (table, lengths, index, 13 rows). You created it (D16); the name `wip-city` is not descriptive, which matters only if you keep it until the Phase 4 `Init`.
+
+**Async check:** nothing sync found. The handler awaits `PageResult.FromQueryableAsync`, uses `AsNoTracking`, projects in the query, and has no `ToList`, `SaveChanges`, `.Result` or `.Wait`.
+
+**Checklist items touched by City:** #3 (anonymous list, allowed by the #3 list), #21 (no hard-coded URLs in the backend; frontend part still open), #25 (async), #26 (n/a, no commands). Not touched: all others. #24 is only indirectly related (seeder timestamp, template code).
+
+**Still open for City:** frontend (`cities-api.service.ts` + model, environment URL), `dotnet build` and `dotnet ef database update` by you, and your confirmation.
 
 ## Open questions
 
