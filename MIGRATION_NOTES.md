@@ -7,7 +7,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Feature | Backend | Frontend | Commit |
 |---|---|---|---|
 | Auth + users (Admin/Student/Tutor) | todo | todo | |
-| City | reviewed, awaiting your OK (list only; build not run in review) | todo | |
+| City | done | done (api-service only; no screen yet) | `989f00e` city backend, `5ae86ce` city frontend api-service |
 | Category + Subject + SubjectCategory | todo | todo | |
 | Image upload | todo | todo | |
 | Tutor (profile, admin, registration, search, TutorSubject) | todo | todo | |
@@ -268,7 +268,7 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 | 18 | Payment create-intent and student payments use the identity from the token, not an id from the URL or body. | Payment | |
 | 19 | The student weekly schedule returns 200 with an empty list, not 404. | Lesson | |
 | 20 | The login response uses a dedicated DTO, never the entity. | Auth (`LoginCommandDto`, `GetMeQueryDto`) | |
-| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City backend ✔ (grep for `localhost`/`http(s)://` in City files: 0 hits); City frontend open |
+| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`) |
 | 22 | Tutors are filtered by price in the database, with no `ToListAsync` before filtering. | Tutor (search and admin list) | |
 | 23 | The conversation list finds the last message per conversation in the database (group by), not by loading all messages. | Chat | |
 | 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | |
@@ -405,7 +405,13 @@ Files reviewed: `DOM/Lookups/City.cs`, `CFG/Lookups/CityConfiguration.cs`, `APP/
 
 **Checklist items touched by City:** #3 (anonymous list, allowed by the #3 list), #21 (no hard-coded URLs in the backend; frontend part still open), #25 (async), #26 (n/a, no commands). Not touched: all others. #24 is only indirectly related (seeder timestamp, template code).
 
-**Still open for City:** frontend (`cities-api.service.ts` + model, environment URL), `dotnet build` and `dotnet ef database update` by you, and your confirmation.
+**Status: City is finished** (backend `989f00e`, frontend api-service `5ae86ce`, confirmed by you).
+
+**Frontend api-service (`FE/api-services/cities/`)**
+- `cities-api.service.ts` has only `list(request?: ListCitiesRequest)` → `GET {environment.apiUrl}/Cities`, 1:1 with `CitiesController` (list only, D10). The URL comes from `environment.apiUrl` (#21 frontend part ✔ for City).
+- `cities-api.model.ts`: `ListCitiesRequest` (extends `BasePagedQuery`, `search?`), `ListCitiesQueryDto` (`id`, `name`, `postalCode`), `ListCitiesResponse`.
+- **Paging:** `BasePagedQuery` creates `new PageRequest()`, whose default is `page = 1, pageSize = 1000`. The backend `PageRequest.MaxPageSize` is 10000 (larger values are clamped, 0 or less becomes 10).
+- **Rule for screens:** to get all cities, call `citiesApi.list(new ListCitiesRequest())`. Do **not** call `list()` without an argument: no query parameters are sent then, and the backend falls back to its own default page size of **10**, so only 10 cities would come back (there are 13 in the seed).
 
 ## Open questions
 
