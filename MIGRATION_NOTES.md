@@ -6,7 +6,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 ## Status
 | Feature | Backend | Frontend | Commit |
 |---|---|---|---|
-| Auth + users (Admin/Student/Tutor) | todo | todo | |
+| Auth + users (Admin/Student/Tutor) | built, awaiting your migration and OK (backend only) | todo | |
 | City | done | done (api-service only; no screen yet) | `989f00e` city backend, `5ae86ce` city frontend api-service |
 | Category + Subject + SubjectCategory | todo | todo | |
 | Image upload | todo | todo | |
@@ -248,35 +248,35 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 
 | # | Requirement | Handled in feature | Done |
 |---|---|---|---|
-| 1 | Passwords are never stored as plain text. Use the template's existing `IPasswordHasher<MarketUserEntity>`; no BCrypt without asking. Seed users are hashed too. | Auth (registration, hasher use); Tutor and Student (registration); Auth + Tutor + Student (seed users) | |
-| 2 | `check-password-availability` removed completely: not ported to the backend, and the call in tutor registration removed on the frontend. | Auth (never ported); Tutor (frontend registration) | |
-| 3 | Every endpoint has role-based authorization. | Every feature with a controller (City, Auth, Subjects, Image, Tutor, Student, Lesson, Reservation, Payment, Chat) | City ✔ (list is `[AllowAnonymous]` by design, see the #3 list above) |
-| 4 | No IDOR. Every endpoint takes the user id from the token and checks ownership (tutor profile edit, chat history, payments by student, delete student, etc.). | Auth, Tutor, Student, Lesson, Reservation, Payment, Chat | |
-| 5 | Registration never accepts a user type or role from the client. | Auth (user model); Tutor and Student (the two register commands set their own role) | |
+| 1 | Passwords are never stored as plain text. Use the template's existing `IPasswordHasher<MarketUserEntity>`; no BCrypt without asking. Seed users are hashed too. | Auth (registration, hasher use); Tutor and Student (registration); Auth + Tutor + Student (seed users) | Auth ✔ (login verifies with `IPasswordHasher`; all 8 seed users are hashed, grep for plain `PasswordHash = "` : 0 hits); registration open (Tutor, Student) |
+| 2 | `check-password-availability` removed completely: not ported to the backend, and the call in tutor registration removed on the frontend. | Auth (never ported); Tutor (frontend registration) | Auth ✔ (grep for `check-password` in `*.cs`: 0 hits); Tutor frontend open |
+| 3 | Every endpoint has role-based authorization. | Every feature with a controller (City, Auth, Subjects, Image, Tutor, Student, Lesson, Reservation, Payment, Chat) | City ✔ (list is `[AllowAnonymous]` by design, see the #3 list above); Auth ✔ (`login`, `refresh`, `logout`, `Users/check-username` are `[AllowAnonymous]`; `GET api/auth/me` is `[Authorize]`; verified by grepping the attributes of both controllers) |
+| 4 | No IDOR. Every endpoint takes the user id from the token and checks ownership (tutor profile edit, chat history, payments by student, delete student, etc.). | Auth, Tutor, Student, Lesson, Reservation, Payment, Chat | Auth ✔ (`GetMe` and `CheckUsername` take no id from the client; the current user comes from `IAppCurrentUser`); other features open |
+| 5 | Registration never accepts a user type or role from the client. | Auth (user model); Tutor and Student (the two register commands set their own role) | Auth ✔ (no command or query in `Modules/Auth` or `Modules/Identity` accepts a role flag); Tutor and Student register commands open |
 | 6 | Payment status changes only through a Stripe webhook with signature verification. `MarkComplete` and the admin mark-paid endpoint are removed. The webhook secret is in `dotnet user-secrets`, not `appsettings`. | Payment | |
-| 7 | One auth system only: JWT. The old custom token system (`MyAuthService`, `MyAuthenticationTokens`, `my-auth-token` header) is removed. | Auth (never ported); Step 0 and Auth (frontend interceptor stays Bearer only) | |
+| 7 | One auth system only: JWT. The old custom token system (`MyAuthService`, `MyAuthenticationTokens`, `my-auth-token` header) is removed. | Auth (never ported); Step 0 and Auth (frontend interceptor stays Bearer only) | Auth backend ✔ (grep for `MyAuth`, `my-auth-token`, `MyAuthenticationToken` in `*.cs`: 0 hits); frontend interceptor open |
 | 8 | Chat REST endpoints take the sender from the token, never from `senderId` / `userId1` / `userId2` in the request. | Chat | |
 | 9 | The copy-paste fallback bug in user update (LastName/Email/Username falling back to FirstName) is not reproduced. | Tutor and Student (update commands); Auth if profile update is added there | |
 | 10 | `HourlyRate` is `decimal`, parsed in one place only. | Tutor (entity, seed); Reservation and Payment (read the decimal, no parsing) | |
 | 11 | Approving a reservation and creating a payment intent never create two payment records. One place creates the payment, one fee calculation. | Reservation (Approve creates the payment); Payment (create-intent only reads it) | |
 | 12 | `Lesson.Duration` uses `TotalMinutes`. | Lesson | |
-| 13 | `CheckUsername` compares `MarketUserEntity` ids, not Tutor ids. | Auth (`CheckUsernameQuery`); Tutor (frontend validator) | |
+| 13 | `CheckUsername` compares `MarketUserEntity` ids, not Tutor ids. | Auth (`CheckUsernameQuery`); Tutor (frontend validator) | Auth backend ✔ (`CheckUsernameQueryHandler` compares `MarketUserEntity` ids and uses `IgnoreQueryFilters` to match the unique index); Tutor frontend validator open |
 | 14 | Image upload validates the real file type by magic bytes, max 5 MB, serves only image content types with `X-Content-Type-Options: nosniff`. No new package. | Image | |
 | 15 | Creating a user and its Tutor/Student profile happens in ONE `SaveChanges` (one transaction). | Tutor, Student (register commands) | |
 | 16 | The frontend student chat uses the user id, not the student id. | Chat (frontend) | |
-| 17 | No `NullReferenceException` risk in login. | Auth | |
+| 17 | No `NullReferenceException` risk in login. | Auth | Auth ✔ (validators `NotEmpty` on Email and Password run in `ValidationBehavior` before the handler; the user lookup uses `?? throw`; no `!.`) |
 | 18 | Payment create-intent and student payments use the identity from the token, not an id from the URL or body. | Payment | |
 | 19 | The student weekly schedule returns 200 with an empty list, not 404. | Lesson | |
-| 20 | The login response uses a dedicated DTO, never the entity. | Auth (`LoginCommandDto`, `GetMeQueryDto`) | |
+| 20 | The login response uses a dedicated DTO, never the entity. | Auth (`LoginCommandDto`, `GetMeQueryDto`) | Auth ✔ (`LoginCommandDto` and `GetMeQueryDto` only; no entity is returned) |
 | 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`) |
 | 22 | Tutors are filtered by price in the database, with no `ToListAsync` before filtering. | Tutor (search and admin list) | |
 | 23 | The conversation list finds the last message per conversation in the database (group by), not by loading all messages. | Chat | |
-| 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | |
-| 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | City ✔ (handler uses `FromQueryableAsync`; grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(` in `Modules/Lookups`: 0 hits) |
-| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either) |
+| 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | Auth ✔ (tokens use `TimeProvider`; the new queries store no times); other features open |
+| 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | City ✔ (handler uses `FromQueryableAsync`; grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(` in `Modules/Lookups`: 0 hits); Auth ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Auth`, `Modules/Identity` and both controllers: 0 hits) |
+| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either); Auth ✔ (Login, Logout, Refresh and CheckUsername have validators; `GetMeQuery` has no input) |
 | 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | |
 | 28 | No dead null checks after `ToList`. | Every feature | |
-| 29 | No duplicate queries (student fetched twice in login). | Auth (login, `GetMe`); every feature | |
+| 29 | No duplicate queries (student fetched twice in login). | Auth (login, `GetMe`); every feature | Auth backend ✔ (`LoginCommandHandler` = 1 query, `GetMeQueryHandler` = 1 query); other features open |
 
 ### How the items interact with earlier proposals
 
@@ -361,6 +361,28 @@ Order from §D with the decisions applied:
 
 Each step: `dotnet build` / `ng build`, MIGRATION_NOTES update, then stop. You run the migration and commit.
 
+### Auth step plan (backend only; approved 2026-11-17)
+
+Paths relative to `Market.Backend`. Frontend for Auth is a later part. No migration created by me, no git.
+
+**Files**
+- Domain: `Market.Domain/Entities/Identity/MarketUserEntity.cs`: add `Username`, `Age`, `PhoneNumber`, `Gender`, `CityId` + `City`, `ProfileImageUrl`; replace `IsManager`/`IsEmployee` with `IsTutor`/`IsStudent`; add `Constraints`. No Tutor/Student entities in this step.
+- Infrastructure: `UserEntityConfiguration.cs` (Username unique, lengths, role defaults, FK City Restrict); `JwtTokenService.cs` (claims `is_tutor`/`is_student`); `AppCurrentUser.cs` (`IsTutor`/`IsStudent`); `MarketExceptionHandler.cs` (`MarketForbiddenException` → 403); `DynamicDataSeeder.cs` (`SeedUsersAsync` only: usernames + role mapping).
+- Application: `IAppCurrentUser.cs`; new `Common/Exceptions/MarketForbiddenException.cs`; `LoginCommandHandler.cs` (generic error); new `Modules/Auth/Queries/GetMe/*` (Query, Handler, Dto); new `Modules/Identity/Users/Queries/CheckUsername/*` (Query, Handler, Validator, Dto).
+- API: `AuthController.cs` (`GET api/auth/me`, explicit attributes); new `UsersController.cs` (`GET Users/check-username`, anonymous); `DependencyInjection.cs` (policies `Admin`, `Tutor`, `Student`).
+
+**Access per endpoint:** anonymous: `login`, `refresh`, `logout`, `Users/check-username`. Any logged-in role: `GET api/auth/me`.
+
+**Migration (you run it):** `Users` gets `Username` (unique), `Age`, `PhoneNumber`, `Gender`, `CityId` (FK to `Cities`), `ProfileImageUrl`, `IsTutor`, `IsStudent`; drops `IsManager`, `IsEmployee`. Suggested name: `wip-auth-users`.
+
+**Answers (2026-11-17)**
+1. Existing DB rows: option (a). The user runs `dotnet ef database drop` and `database update` after the migration (otherwise the 8 seeded users would collide on the unique `Username`).
+2. Seed role mapping accepted: admin stays admin; manager becomes tutor (`tutor@market.local`); employee, `string`, `test` and the 3 customers become students. Order and count of seeded users stay the same, because the order seeder picks users by index.
+3. Login: unknown email and wrong password both return `MarketConflictException("Invalid credentials.")`.
+4. `LoginCommandDto.ExpiresAtUtc` is **not** renamed (see Technical debt).
+5. Policies `Admin`, `Tutor`, `Student` are added now. Controller actions carry an explicit `[Authorize(Policy = ...)]` or `[AllowAnonymous]`; ownership checks stay in handlers with `IAppCurrentUser` and `MarketForbiddenException`.
+- Defaults accepted: the `Username` unique index is not filtered by `IsDeleted` (same as `Email`); `ProfileImageUrl` is added now.
+
 ### Step 0 change log
 Step 0 applied after approval (D22). Paths are relative to `Market.Backend` (BE) and `Market.Frontend/rs1-frontend-2025-26/src/app` (FE). Line numbers are after the change.
 
@@ -412,6 +434,45 @@ Files reviewed: `DOM/Lookups/City.cs`, `CFG/Lookups/CityConfiguration.cs`, `APP/
 - `cities-api.model.ts`: `ListCitiesRequest` (extends `BasePagedQuery`, `search?`), `ListCitiesQueryDto` (`id`, `name`, `postalCode`), `ListCitiesResponse`.
 - **Paging:** `BasePagedQuery` creates `new PageRequest()`, whose default is `page = 1, pageSize = 1000`. The backend `PageRequest.MaxPageSize` is 10000 (larger values are clamped, 0 or less becomes 10).
 - **Rule for screens:** to get all cities, call `citiesApi.list(new ListCitiesRequest())`. Do **not** call `list()` without an argument: no query parameters are sent then, and the backend falls back to its own default page size of **10**, so only 10 cities would come back (there are 13 in the seed).
+
+### Auth backend (built 2026-11-17, awaiting your migration and OK)
+
+Paths relative to `Market.Backend`. Built as in "Auth step plan". No migration created, no git.
+
+| Layer | File | Change |
+|---|---|---|
+| Domain | `Market.Domain/Entities/Identity/MarketUserEntity.cs` | `Username`, `Age`, `PhoneNumber`, `Gender`, `ProfileImageUrl`, `CityId`/`City`; `IsManager`/`IsEmployee` → `IsTutor`/`IsStudent`; `Constraints` |
+| Infrastructure | `Database/Configurations/Identity/UserEntityConfiguration.cs` | Username required + unique, lengths from `Constraints`, FK City (Restrict), role defaults false |
+| Infrastructure | `Common/JwtTokenService.cs` | claims `is_tutor`, `is_student` |
+| Infrastructure | `Common/AppCurrentUser.cs` | `IsTutor`, `IsStudent` |
+| Infrastructure | `Common/MarketExceptionHandler.cs` | `MarketForbiddenException` → 403, code `auth.forbidden` |
+| Infrastructure | `Database/Seeders/DynamicDataSeeder.cs` | usernames + one role per seed user (see below) |
+| Application | `Abstractions/IAppCurrentUser.cs` | `IsTutor`, `IsStudent` |
+| Application | `Common/Exceptions/MarketForbiddenException.cs` | new |
+| Application | `Modules/Auth/Commands/Login/LoginCommandHandler.cs` | unknown email and wrong password both throw `MarketConflictException("Invalid credentials.")` |
+| Application | `Modules/Auth/Queries/GetMe/*` | new: Query, Handler, Dto |
+| Application | `Modules/Identity/Users/Queries/CheckUsername/*` | new: Query, Handler, Validator, Dto |
+| API | `Controllers/AuthController.cs` | `GET api/auth/me` (`[Authorize]`) |
+| API | `Controllers/UsersController.cs` | new: `GET Users/check-username` (`[AllowAnonymous]`) |
+| API | `DependencyInjection.cs` | `AuthPolicies` constants (`Admin`, `Tutor`, `Student`) and the three policies (claims `is_admin`/`is_tutor`/`is_student` = `true`) |
+
+**Seeded users after this step** (same order and count, 8 users)
+| Username | Email | Password | Role |
+|---|---|---|---|
+| admin | `admin@market.local` | `Admin123!` | Admin |
+| tutor | `tutor@market.local` | `Tutor123!` (**changed**, was `manager@market.local` / `Manager123!`) | Tutor |
+| student | `employee@market.local` | `Employee123!` | Student |
+| string | `string` | `string` | Student |
+| test | `test` | `test123` | Student |
+| nina.bijedic, iris.memic, azra.smajic | their emails | `Customer123!` | Student |
+
+**Migration you run:** suggested name `wip-auth-users`. Before `database update`, run `dotnet ef database drop` (the 8 existing rows would all get the same empty `Username`, which breaks the unique index). The app re-seeds in Development.
+
+**Build:** `dotnet build` in `Market.Backend`: 0 errors, 26 warnings. None comes from the new or changed Auth/Identity files (all are nullable warnings in existing code, migration type names, and `Market.Tests`).
+
+**Frontend is not part of this step and is now out of sync:** it still reads `is_manager`/`is_employee` (`jwt-payload.dto.ts`, `current-user.dto.ts`, `auth-facade.service.ts`, `current-user.service.ts`, `my-auth-guard.ts`). Tutor and student flags read as false there until the Auth frontend part. Admin login and `/admin` keep working.
+
+**Not verified:** the app was not started and no endpoint was called (the migration does not exist yet), so the policies, the 403 mapping, `GET api/auth/me` and `Users/check-username` are checked by reading and building only. `Market.Tests` was built but not run.
 
 ## Open questions
 
@@ -482,3 +543,6 @@ Files reviewed: `DOM/Lookups/City.cs`, `CFG/Lookups/CityConfiguration.cs`, `APP/
 - **`Users/check-username` is anonymous (D22).** Anyone can test which usernames exist, the same class of problem as professor item 2 (`check-password-availability`). It is kept only because the registration forms need live feedback. Consider rate limiting or removing it later; an alternative is to report "taken" only when the registration command fails.
 - **Production `ng build` fails on size budgets (found at Step 0).** `angular.json` (production configuration, lines ~65–76) has `initial` max error 1 MB and `anyComponentStyle` max error 8 kB. The initial bundle is 1.21 MB (214 kB over), and four admin SCSS files exceed 8 kB by 108 B to 1.41 kB: `products-edit`, `products-add`, `admin-layout`, `product-categories` components. The development build passes. I did not change `angular.json`. Options: raise the budgets, shrink the styles, or let the product screens disappear in the Phase 4 cleanup (three of the four are product screens). Decide before relying on the production build; until then I use `ng build --configuration development` as the check after each feature, and I will tell you when the default `ng build` is also needed.
 - **German translation (D20).** `de.json` from the old frontend is not ported. The default is to drop it at the "Public pages" step.
+- **`LoginCommandDto.ExpiresAtUtc` keeps its name (Auth step, answer 4).** It holds the access token expiry, so `AccessTokenExpiresAtUtc` would be the accurate name (the refresh endpoint already uses it). Rename later together with the frontend (`auth-facade.service.ts` and the login model).
+- **`check-username` also reveals soft-deleted usernames (Auth step).** The handler ignores the soft-delete filter on purpose, because the unique index on `Username` covers deleted rows too. A deleted user's name stays reserved until Phase 4 or a cleanup.
+- **Exactly-one-role rule is not enforced in the database (Auth step).** `IsAdmin`/`IsTutor`/`IsStudent` are three separate bits. Only the seeder and the future register commands make sure one is set. Consider a check constraint in Phase 4.

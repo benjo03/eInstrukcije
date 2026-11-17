@@ -13,7 +13,28 @@ public sealed class UserEntityConfiguration : IEntityTypeConfiguration<MarketUse
 
         b.Property(x => x.Email)
             .IsRequired()
-            .HasMaxLength(200);
+            .HasMaxLength(MarketUserEntity.Constraints.EmailMaxLength);
+
+        b.HasIndex(x => x.Username)
+            .IsUnique();
+
+        b.Property(x => x.Username)
+            .IsRequired()
+            .HasMaxLength(MarketUserEntity.Constraints.UsernameMaxLength);
+
+        b.Property(x => x.PhoneNumber)
+            .HasMaxLength(MarketUserEntity.Constraints.PhoneNumberMaxLength);
+
+        b.Property(x => x.Gender)
+            .HasMaxLength(MarketUserEntity.Constraints.GenderMaxLength);
+
+        b.Property(x => x.ProfileImageUrl)
+            .HasMaxLength(MarketUserEntity.Constraints.ProfileImageUrlMaxLength);
+
+        b.HasOne(x => x.City)
+            .WithMany()
+            .HasForeignKey(x => x.CityId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         b.Property(x => x.PasswordHash)
             .IsRequired();
@@ -22,11 +43,11 @@ public sealed class UserEntityConfiguration : IEntityTypeConfiguration<MarketUse
         b.Property(x => x.IsAdmin)
             .HasDefaultValue(false);
 
-        b.Property(x => x.IsManager)
+        b.Property(x => x.IsTutor)
             .HasDefaultValue(false);
 
-        b.Property(x => x.IsEmployee)
-            .HasDefaultValue(true); // Default: regular user
+        b.Property(x => x.IsStudent)
+            .HasDefaultValue(false);
 
         b.Property(x => x.TokenVersion)
             .HasDefaultValue(0);

@@ -1,6 +1,7 @@
 ﻿using Market.Application.Modules.Auth.Commands.Login;
 using Market.Application.Modules.Auth.Commands.Logout;
 using Market.Application.Modules.Auth.Commands.Refresh;
+using Market.Application.Modules.Auth.Queries.GetMe;
 
 [ApiController]
 [Route("api/auth")]
@@ -25,5 +26,13 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
     public async Task Logout([FromBody] LogoutCommand command, CancellationToken ct)
     {
         await mediator.Send(command, ct);
+    }
+
+    /// <summary>Profile of the currently logged-in user (any role).</summary>
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<ActionResult<GetMeQueryDto>> GetMe(CancellationToken ct)
+    {
+        return Ok(await mediator.Send(new GetMeQuery(), ct));
     }
 }

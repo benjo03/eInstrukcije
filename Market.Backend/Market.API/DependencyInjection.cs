@@ -8,6 +8,16 @@ using System.Text;
 
 namespace Market.API;
 
+/// <summary>
+/// Names of the authorization policies, used in [Authorize(Policy = ...)].
+/// </summary>
+public static class AuthPolicies
+{
+    public const string Admin = "Admin";
+    public const string Tutor = "Tutor";
+    public const string Student = "Student";
+}
+
 public static class DependencyInjection
 {
     public static IServiceCollection AddAPI(
@@ -68,6 +78,11 @@ public static class DependencyInjection
             o.FallbackPolicy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
                 .Build();
+
+            // Role policies (flags come from the JWT claims is_admin / is_tutor / is_student)
+            o.AddPolicy(AuthPolicies.Admin, p => p.RequireAuthenticatedUser().RequireClaim("is_admin", "true"));
+            o.AddPolicy(AuthPolicies.Tutor, p => p.RequireAuthenticatedUser().RequireClaim("is_tutor", "true"));
+            o.AddPolicy(AuthPolicies.Student, p => p.RequireAuthenticatedUser().RequireClaim("is_student", "true"));
         });
 
         // Swagger with Bearer auth

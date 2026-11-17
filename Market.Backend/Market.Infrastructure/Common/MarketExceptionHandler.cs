@@ -41,6 +41,7 @@ public sealed class MarketExceptionHandler(
         ctx.Response.StatusCode = ex switch
         {
             MarketNotFoundException => StatusCodes.Status404NotFound,
+            MarketForbiddenException => StatusCodes.Status403Forbidden,
             MarketConflictException or MarketBusinessRuleException => StatusCodes.Status409Conflict,
             ValidationException => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status500InternalServerError
@@ -59,6 +60,11 @@ public sealed class MarketExceptionHandler(
 
         switch (ex)
         {
+            case MarketForbiddenException:
+                code = "auth.forbidden";
+                message = ex.Message;
+                break;
+
             case MarketNotFoundException:
             case MarketConflictException:
             case MarketBusinessRuleException:

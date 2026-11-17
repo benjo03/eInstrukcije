@@ -75,8 +75,10 @@ public static class DynamicDataSeeder
 
         var hasher = new PasswordHasher<MarketUserEntity>();
 
+        // Every user has exactly one role: Admin, Tutor or Student.
         var admin = new MarketUserEntity
         {
+            Username = "admin",
             Email = "admin@market.local",
             PasswordHash = hasher.HashPassword(null!, "Admin123!"),
             IsAdmin = true,
@@ -86,36 +88,40 @@ public static class DynamicDataSeeder
 
         var manager = new MarketUserEntity
         {
-            Email = "manager@market.local",
-            PasswordHash = hasher.HashPassword(null!, "Manager123!"),
-            IsManager = true,
+            Username = "tutor",
+            Email = "tutor@market.local",
+            PasswordHash = hasher.HashPassword(null!, "Tutor123!"),
+            IsTutor = true,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
 
         var employee = new MarketUserEntity
         {
+            Username = "student",
             Email = "employee@market.local",
             PasswordHash = hasher.HashPassword(null!, "Employee123!"),
-            IsEmployee = true,
+            IsStudent = true,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
 
         var dummyForSwagger = new MarketUserEntity
         {
+            Username = "string",
             Email = "string",
             PasswordHash = hasher.HashPassword(null!, "string"),
-            IsEmployee = true,
+            IsStudent = true,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
 
         var dummyForTests = new MarketUserEntity
         {
+            Username = "test",
             Email = "test",
             PasswordHash = hasher.HashPassword(null!, "test123"),
-            IsEmployee = true,
+            IsStudent = true,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -123,24 +129,30 @@ public static class DynamicDataSeeder
         // Demo customers for orders
         var customer1 = new MarketUserEntity
         {
+            Username = "nina.bijedic",
             Email = "nina.bijedic@email.com",
             PasswordHash = hasher.HashPassword(null!, "Customer123!"),
+            IsStudent = true,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow.AddDays(-30)
         };
 
         var customer2 = new MarketUserEntity
         {
+            Username = "iris.memic",
             Email = "iris.memic@email.com",
             PasswordHash = hasher.HashPassword(null!, "Customer123!"),
+            IsStudent = true,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow.AddDays(-25)
         };
 
         var customer3 = new MarketUserEntity
         {
+            Username = "azra.smajic",
             Email = "azra.smajic@email.com",
             PasswordHash = hasher.HashPassword(null!, "Customer123!"),
+            IsStudent = true,
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow.AddDays(-20)
         };
