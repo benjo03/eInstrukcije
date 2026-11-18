@@ -10,7 +10,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | City | done | done (api-service only; no screen yet) | `989f00e` city backend, `5ae86ce` city frontend api-service |
 | Category + Subject + SubjectCategory | built, awaiting your migration (`wip-subjects`) and OK | built (`ng build` OK), awaiting browser test and your OK | |
 | Image upload | built (`dotnet build` OK, 22 live request tests run, see "Image upload"), no migration needed, awaiting your OK | built (`ng build` OK), the component has no screen yet, awaiting your OK | |
-| Tutor (profile, admin, registration, search, TutorSubject) | built, migration applied, delete bug fixed, live-tested (see "Tutor backend" and "Tutor backend: delete bug and live test"), awaiting your OK | todo (round 2, waits for your word) | |
+| Tutor (profile, admin, registration, search, TutorSubject) | built, migration applied, delete bug fixed, live-tested (see "Tutor backend" and "Tutor backend: delete bug and live test"), awaiting your OK | round 2a built (api-services, admin tutors list + edit dialog, Subjects MinTutors and TutorCount; `ng build` OK, see "Tutor frontend, round 2a"), awaiting browser test and your OK. Round 2b (tutor module, profile, registration, public search) todo | |
 | Student (+ StudentSubjects) | todo | todo | |
 | Graded extras (dark/light theme, customizable shortcuts) | - | todo (after Student, D23) | |
 | Lesson + Attendance | todo | todo | |
@@ -271,13 +271,13 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 | 18 | Payment create-intent and student payments use the identity from the token, not an id from the URL or body. | Payment | |
 | 19 | The student weekly schedule returns 200 with an empty list, not 404. | Lesson | |
 | 20 | The login response uses a dedicated DTO, never the entity. | Auth (`LoginCommandDto`, `GetMeQueryDto`) | Auth ✔ (`LoginCommandDto` and `GetMeQueryDto` only; no entity is returned) |
-| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`); Auth frontend ✔ (grep in `src/app`: 0 hits; `auth-api.service.ts` and `users-api.service.ts` use `environment.apiUrl`); Subjects backend ✔ (grep for `localhost`/`http(s)://` in all new Subjects files: 0 hits); Subjects frontend ✔ (grep for `localhost` and `http(s)://` in `src/app`: 0 hits; `subjects-api.service.ts` and `categories-api.service.ts` use `environment.apiUrl`); Image backend ✔ (grep for `localhost` and `http(s)://` in all new Image files: 0 hits; only the relative `/uploads/images/{guid}.ext` is stored and returned); Image frontend ✔ (grep in `src/app`: 0 hits; `users-api.service.ts` uses `environment.apiUrl`, the `apiUrl` pipe is the only place that prepends the host); Tutor backend ✔ (grep for `localhost` and `http(s)://` in all new Tutor files, controllers and the seeder: 0 hits; DTOs return the relative `ProfileImageUrl`); Tutor frontend open |
+| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`); Auth frontend ✔ (grep in `src/app`: 0 hits; `auth-api.service.ts` and `users-api.service.ts` use `environment.apiUrl`); Subjects backend ✔ (grep for `localhost`/`http(s)://` in all new Subjects files: 0 hits); Subjects frontend ✔ (grep for `localhost` and `http(s)://` in `src/app`: 0 hits; `subjects-api.service.ts` and `categories-api.service.ts` use `environment.apiUrl`); Image backend ✔ (grep for `localhost` and `http(s)://` in all new Image files: 0 hits; only the relative `/uploads/images/{guid}.ext` is stored and returned); Image frontend ✔ (grep in `src/app`: 0 hits; `users-api.service.ts` uses `environment.apiUrl`, the `apiUrl` pipe is the only place that prepends the host); Tutor backend ✔ (grep for `localhost` and `http(s)://` in all new Tutor files, controllers and the seeder: 0 hits; DTOs return the relative `ProfileImageUrl`); Tutor frontend 2a ✔ (grep in `src/app`: 0 hits; the new api-services use `environment.apiUrl`), 2b open |
 | 22 | Tutors are filtered by price in the database, with no `ToListAsync` before filtering. | Tutor (search and admin list) |; Tutor backend ✔ (`ListTutorsQueryHandler` and `SearchTutorsQueryHandler` keep one `IQueryable` and end in `PageResult.FromQueryableAsync`; price, city, live, category and subject filters are `Where` on the query; grep for `AsEnumerable` and `ToList(` before the paging: 0 hits. The generated SQL was not inspected) |
 | 23 | The conversation list finds the last message per conversation in the database (group by), not by loading all messages. | Chat | |
 | 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | Auth ✔ (tokens use `TimeProvider`; the new queries store no times); Subjects ✔ (no times stored; the seeder uses the shared template `DateTime` property, Kind Local, same as City); other features open; Tutor ✔ (`DeleteTutorCommandHandler` uses `TimeProvider`; no other time is stored) |
 | 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | City ✔ (handler uses `FromQueryableAsync`; grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(` in `Modules/Lookups`: 0 hits); Auth ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Auth`, `Modules/Identity` and both controllers: 0 hits); Subjects ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Subjects` and both controllers: only 4 `ToList()` hits, 2 on the in-memory request id list and 2 inside EF projections that are translated to SQL; no sync DB call); Image ✔ (grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(`, `File.WriteAllBytes(`, `File.ReadAllBytes(` in the new handler and `LocalFileStorage`: 0 hits; file writes use `FileStream` with `useAsync: true`; `File.Delete`/`File.Exists` in the best-effort delete are synchronous but tiny and have no async version); Tutor backend ✔ (grep for `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in the Tutor files: 0 hits; the only `ToList()` calls are on in-memory id lists and inside EF projections that translate to SQL) |
-| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either); Auth ✔ (Login, Logout, Refresh and CheckUsername have validators; `GetMeQuery` has no input); Subjects ✔ (3 commands, 3 command validators; extra validators for GetById, List and ListCategories queries); Subjects frontend ✔ (form validators compared with `CreateSubjectCommandValidator` / `UpdateSubjectCommandValidator`, see "Subjects frontend"); Image ✔ (`UploadMyProfileImageCommandValidator`: required, max `FileStorageOptions.MaxBytes`, magic-byte type; the frontend component checks type and size with the same limits); Tutor backend ✔ (every command has a validator: Register, UpdateMyProfile, Update, Delete, TutorSubjects Add, Remove; the three tutor-field validators share `TutorFieldsValidator<T>`; queries with input also have validators); Tutor frontend open |
-| 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | Auth ✔ (frontend: `login`/`refresh`/`logout`/`me` match `AuthController` `api/auth/*`; `check-username` matches `UsersController` `Users/check-username` with query `username`; checked by reading both sides); Subjects ✔ (6 service methods compared with `SubjectsController` and `CategoriesController`, see "Subjects frontend"); Image ✔ (`uploadMyProfileImage` posts `multipart/form-data`, field `file`, to `Users/me/profile-image`, matching `UsersController.UploadMyProfileImage` and the live test); Student, Lesson and the rest open |
+| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either); Auth ✔ (Login, Logout, Refresh and CheckUsername have validators; `GetMeQuery` has no input); Subjects ✔ (3 commands, 3 command validators; extra validators for GetById, List and ListCategories queries); Subjects frontend ✔ (form validators compared with `CreateSubjectCommandValidator` / `UpdateSubjectCommandValidator`, see "Subjects frontend"); Image ✔ (`UploadMyProfileImageCommandValidator`: required, max `FileStorageOptions.MaxBytes`, magic-byte type; the frontend component checks type and size with the same limits); Tutor backend ✔ (every command has a validator: Register, UpdateMyProfile, Update, Delete, TutorSubjects Add, Remove; the three tutor-field validators share `TutorFieldsValidator<T>`; queries with input also have validators); Tutor frontend 2a ✔ (admin edit dialog validators compared field by field with `TutorFieldsValidator`, see "Tutor frontend, round 2a"), registration and own profile (2b) open |
+| 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | Auth ✔ (frontend: `login`/`refresh`/`logout`/`me` match `AuthController` `api/auth/*`; `check-username` matches `UsersController` `Users/check-username` with query `username`; checked by reading both sides); Subjects ✔ (6 service methods compared with `SubjectsController` and `CategoriesController`, see "Subjects frontend"); Tutor frontend 2a ✔ (11 methods of `TutorsApiService` and `TutorSubjectsApiService` compared with the two controllers, see "Tutor frontend, round 2a"); Image ✔ (`uploadMyProfileImage` posts `multipart/form-data`, field `file`, to `Users/me/profile-image`, matching `UsersController.UploadMyProfileImage` and the live test); Student, Lesson and the rest open |
 | 28 | No dead null checks after `ToList`. | Every feature |; Tutor backend ✔ (no null check after a `ToList` in the Tutor files) |
 | 29 | No duplicate queries (student fetched twice in login). | Auth (login, `GetMe`); every feature | Auth backend ✔ (`LoginCommandHandler` = 1 query, `GetMeQueryHandler` = 1 query); other features open; Tutor backend ✔ (register: one account query + one city query + one save; update: one load + one account query + one city query + one save; list/search/my subjects: one query each plus the count) |
 
@@ -700,7 +700,7 @@ Paths relative to `Market.Frontend/rs1-frontend-2025-26` (FE = `src/app`). No gi
 | Paging | `PageNumber`, `PageSize` 10 | `paging.page`, `paging.pageSize` | yes, size 10 and paginator options |
 | `tutorCount` in the row | yes | **missing** | **missing** (Tutor step) |
 
-Missing: `MinTutors`, sort by `TutorCount`, and the `tutorCount` column. All three wait for the Tutor step (already in Technical debt).
+Missing: `MinTutors`, sort by `TutorCount`, and the `tutorCount` column. All three wait for the Tutor step (already in Technical debt). **Update:** done in "Tutor frontend, round 2a".
 
 **Decisions applied (2026-11-18 answers):** components declared in the existing `AdminModule`; difficulty level is a select with `osnovna skola` / `srednja skola` in the filter **and** in the dialog, from one constant; `subject` block added to `DialogHelperService`; page size 10.
 
@@ -1002,3 +1002,94 @@ Rules as in the Image step: Development database only, test rows cleaned up, pro
 - `amarTutor` (user 14, tutor 7) was not touched. `Subjects` 1 and 7 have `ModifiedAtUtc = NULL` (not modified). No files were created (the tests never upload images).
 
 **Not tested:** the generated SQL was not captured (only result counts were compared with SQL counts); concurrent duplicate registrations (the race in Technical debt); what happens after the access token of a deleted user expires (it stays valid for up to 15 minutes, but every tutor endpoint then answers 404).
+
+## Tutor frontend, round 2a (built 2026-11-18, awaiting browser test and your OK)
+
+Paths relative to `Market.Frontend/rs1-frontend-2025-26` (FE = `src/app`). Scope 2a: api-services, the admin tutors screen, the Subjects additions, translations. Not in 2a (round 2b): tutor module, tutor profile, public registration, public tutor search, tutor "my subjects" screen. No git, no new package, no backend change, no migration.
+
+**Files created**
+- `FE/api-services/tutors/tutors-api.model.ts`, `tutors-api.service.ts`: `register`, `search`, `getPublic`, `getMe`, `updateMe`, `list`, `update`, `delete`.
+- `FE/api-services/tutor-subjects/tutor-subjects-api.model.ts`, `tutor-subjects-api.service.ts`: `listMy`, `addMy`, `removeMy`.
+- `FE/modules/admin/tutors/tutors.component.ts|html|scss`: list screen (`BaseListPagedComponent`, `standalone: false`).
+- `FE/modules/admin/tutors/tutor-edit/tutor-edit.component.ts|html|scss`: edit dialog (`BaseFormComponent`, `standalone: false`). There is no create dialog: tutors register through the public registration (round 2b).
+- `FE/modules/admin/tutors/services/tutor-form.service.ts`: Reactive Form, validators, error keys, `TUTOR_LIMITS`, `TUTOR_PHONE_PATTERN`.
+- `FE/modules/admin/tutors/tutor-constants.ts`: **the shared constants**: `TUTOR_GENDERS` (select values `Muški` / `Ženski`, the values of the old registration form) and the column to `SortBy` map (`TUTOR_SORT_BY_COLUMN` and its reverse).
+
+**Files changed**
+- `FE/api-services/subjects/subjects-api.model.ts` (`minTutors` in the request, `tutorCount` in the row, `TutorCount` in the `sortBy` comment).
+- `FE/modules/admin/subjects/subjects.component.ts|html|scss` (MinTutors filter, `TutorCount` column with `mat-sort-header`).
+- `FE/modules/admin/admin-module.ts` (declares `TutorsComponent`, `TutorEditComponent` in the existing lazy `AdminModule`), `admin-routing-module.ts` (route `tutors`, `myAuthGuard`, `requireAuth` + `requireAdmin`), `admin-layout/admin-layout.component.html` (menu entry under the Subjects section), `shared/services/dialog-helper.service.ts` (`tutor` block), `public/i18n/bs.json` and `en.json` (`TUTORS` block, `ADMIN_PANEL.MENU.TUTORS`, `SUBJECTS.FILTERS.MIN_TUTORS`, `SUBJECTS.TABLE.TUTOR_COUNT`).
+
+**What the tutors screen does**
+- Backend paging with `app-fit-paginator-bar`, page size 10.
+- Live filter: `valueChanges`, `debounceTime(300)`, `distinctUntilChanged`, then a `reload$` Subject with `switchMap` (a stale response is dropped). No search button; any filter change sets the page to 1. Filters: FirstName, LastName, Email (text), City (select, filled from `GET /Cities` with `new ListCitiesRequest()`), MinHourlyRate, MaxHourlyRate (numbers), IsLiveAvailable (select). If min > max or a rate is negative, the form shows the error and **no request is sent** (the backend would answer 400).
+- Sorting: `matSort` headers on FirstName, LastName, City, HourlyRate, YearsOfExperience, Rating, sent as `sortBy` / `sortDir`; `matSortDisableClear`; default `LastName` asc. The Email, live and subject-count columns are not sortable (the backend has no such sort field).
+- Edit dialog: Reactive Form with the backend limits (below). The row from the list already has every field, so the dialog does not call the backend to load. Save sends `PUT /Tutors/{id}`; a backend 400, 404 or 409 (for example an email used by another user) is shown in the dialog. A stored gender that is not one of the two options is kept as an extra option, so the select is never empty.
+- Delete: `fit-confirm-dialog`, then `DELETE /Tutors/{id}`; on failure the backend message (404, 409) is shown in an error dialog; after deleting the last row of a page it goes back one page.
+
+**Subjects additions:** `MinTutors` filter (number input, live like the others; a negative value is blocked and not sent); `TutorCount` column with a sort header (`sortBy=TutorCount`). The conflict message when a tutor uses the subject needed no new code: the Subjects screen already shows the backend text on a failed delete (error dialog) and on a failed update (`serverError` in the dialog), and the backend now returns the 409 for these cases. This is not yet run in the browser (test 8 below).
+
+**Build:** `ng build --configuration development`: exit 0, 0 errors (only the existing Sass deprecation warnings). The production build was not run (known budget failure, see Technical debt).
+
+**Checklist verification (by reading, grep and build)**
+- **#21:** `grep -rnE "localhost|https?://" src/app`: 0 hits. The three services build their URL from `environment.apiUrl`. (The only hosts in the frontend are in `src/environments`.)
+- **#27 (URLs 1:1 with the backend):**
+
+| Frontend method | Request | Backend action |
+|---|---|---|
+| `TutorsApiService.register` | `POST /Tutors/register` | `TutorsController.Register` (`[HttpPost("register")]`, anonymous) |
+| `search` | `GET /Tutors/search` (query) | `Search` (`[HttpGet("search")]`, anonymous) |
+| `getPublic` | `GET /Tutors/{id}/public` | `GetPublicProfile` (`[HttpGet("{id:int}/public")]`, anonymous) |
+| `getMe` | `GET /Tutors/me` | `GetMyProfile` (`[HttpGet("me")]`, Tutor) |
+| `updateMe` | `PUT /Tutors/me` | `UpdateMyProfile` (`[HttpPut("me")]`, Tutor) |
+| `list` | `GET /Tutors` (query) | `List` (`[HttpGet]`, Admin) |
+| `update` | `PUT /Tutors/{id}` (no `id` in the body, it is `[JsonIgnore]`) | `Update` (`[HttpPut("{id:int}")]`, Admin) |
+| `delete` | `DELETE /Tutors/{id}` | `Delete` (`[HttpDelete("{id:int}")]`, Admin) |
+| `TutorSubjectsApiService.listMy` | `GET /TutorSubjects/me` (query) | `TutorSubjectsController.ListMy` |
+| `addMy` | `POST /TutorSubjects/me` body `{ subjectId, categoryIds }` | `Add` (`[HttpPost("me")]`) |
+| `removeMy` | `DELETE /TutorSubjects/me/{id}` | `Remove` (`[HttpDelete("me/{id:int}")]`) |
+| `SubjectsApiService` | unchanged URLs (see "Subjects frontend"); only the model changed | `SubjectsController` |
+
+  11 methods, 11 controller actions, none extra and none missing. Checked by reading both sides and with `grep "this.http"` on the services. The models were written from the backend DTO and command files (field by field).
+- **#26 (frontend validators match the backend `TutorFieldsValidator`, used by `UpdateTutorCommandValidator`):**
+
+| Field | Backend | Frontend (`TutorFormService`) |
+|---|---|---|
+| `firstName`, `lastName` | `NotEmpty`, max 100 | `required` + `notBlank`, `maxLength(100)` |
+| `email` | `NotEmpty`, `EmailAddress`, max 200 | `required` + `notBlank`, `Validators.email`, `maxLength(200)` |
+| `gender` | `NotEmpty`, max 20 | `required` + `notBlank`, `maxLength(20)`; select from the shared list |
+| `age` | between 14 and 100 | `required`, whole number, `min(14)`, `max(100)` |
+| `phoneNumber` | `NotEmpty`, max 30, regex | `required` + `notBlank`, `maxLength(30)`, `pattern` with the same regex (`TUTOR_PHONE_PATTERN`) |
+| `cityId` | `> 0` | `required`, `min(1)`; select from `GET /Cities` |
+| `qualifications` | `NotEmpty`, max 500 | `required` + `notBlank`, `maxLength(500)` |
+| `yearsOfExperience` | between 0 and 60 | `required`, whole number, `min(0)`, `max(60)` |
+| `availability`, `policy` | `NotEmpty`, max 300 | `required` + `notBlank`, `maxLength(300)` |
+| `hourlyRate` | between 0.01 and 1000, at most 2 decimals | `required`, `min(0.01)`, `max(1000)`, custom `maxTwoDecimals` |
+| `isLiveAvailable` | bool | checkbox |
+| `Id` | `> 0` | taken from the row, not typed |
+
+  Known small difference: Angular's `Validators.email` is looser than FluentValidation's `EmailAddress` for a few odd addresses; the backend is the final check and its message is shown. The filter side follows `ListTutorsQueryValidator` (`CityId` from a select, rates `>= 0`, min <= max, `SortBy` and `SortDir` only from the header click). The username and password rules (`RegisterTutorCommandValidator`, `UpdateMyTutorProfileCommand`) are not in 2a; they belong to round 2b.
+- **#2, #13 (validator), and the registration / own-profile parts of #21, #26, #27:** still open for round 2b.
+
+**D25: parameter comparison (each list screen against its backend endpoint and the old screen)**
+
+| List | Backend parameters | Screen sends | Missing |
+|---|---|---|---|
+| Admin tutors `GET Tutors` | `FirstName`, `LastName`, `Email`, `CityId`, `MinHourlyRate`, `MaxHourlyRate`, `IsLiveAvailable`, `SortBy` (6 fields), `SortDir`, `paging.page`, `paging.pageSize` | all of them: 7 live filters, header sort on all 6 sort fields, paginator (size 10) | none. The old admin screen had `FirstName`, `LastName`, `CityId`, `MaxHourlyRate`, `IsLiveAvailable`, an Email filter (in memory), no sort, no paging: nothing from it is dropped |
+| Subjects `GET Subjects` | `Name`, `DifficultyLevel`, `CategoryId`, `HasDescription`, `MinTutors`, `SortBy` (`Name`, `DifficultyLevel`, `TutorCount`), `SortDir`, paging | all of them; `tutorCount` is shown in the row | none. The three items listed as missing in the Subjects frontend report (`MinTutors`, sort by `TutorCount`, `tutorCount` in the row) are now done |
+
+**Graded functionalities touched:** backend paging, backend filters, live filter and column-header sorting (Tutors new, Subjects extended); frontend and backend validation on the tutor edit dialog; Subjects CRUD stays complete.
+
+**Not verified. Browser test list (needs the API running with the `wip-tutors` migration applied and the seeded tutors; log in as admin):**
+1. `/admin/tutors` opens from the menu entry; as tutor or student it redirects to `/`; anonymous redirects to `/auth/login`.
+2. Live filter: type in First name, Last name and Email: one request per pause (about 300 ms), not one per key; no search button; the page goes back to 1; the reset button clears everything.
+3. City select (all cities appear, not only 10), Min and Max rate (min 30 with max 20: message shown, no request; negative: no request), the in-person select (yes / no / all). Compare the counts with the Swagger counts from the Tutor live test.
+4. Sort clicks on First name, Last name, City, Hourly rate, Experience, Rating: asc then desc, the request has `sortBy` / `sortDir`, the arrow matches, the order is right; the other columns do not sort.
+5. Paging: next / previous, page size 5/10/20/50, page 1 after any filter or sort change, the total is right.
+6. Edit: the dialog opens filled; clear each field (message); 101 characters in a name; age 13 and 101; a bad phone (`123`); rate 0, 1000.01 and 10.123; years 61; qualifications 501; availability or policy 301: all blocked with the right message; a valid change saves and the row updates; an email that belongs to another user: the 409 text appears in the dialog; stop the API during a save: a readable message appears.
+7. Delete: confirm dialog, cancel does nothing, confirm removes the row (and that tutor can no longer log in); deleting the last row of the last page goes back a page; delete an id that was already removed in Swagger: the 404 message appears in the error dialog.
+8. Subjects `/admin/subjects`: the Min tutors filter is live (try 1, 2, 0, -1: negative sends nothing); the Tutors column shows the counts; sort by that column asc and desc (`sortBy=TutorCount`); the other sorts still work; delete subject 1: the 409 message in the error dialog; edit subject 1 and remove category 4: the 409 message in the dialog and nothing changes.
+9. The 401 -> refresh -> retry flow on these calls (graded item "JWT + refresh token", still to verify at the end).
+10. Both languages (bs and en): menu, titles, filter labels, table headers, form labels and errors, dialogs.
+
+**Known limits:** the edit dialog works from the list row, so if another admin changed the tutor in the meantime the dialog shows the older values until the list is reloaded (the backend has no admin get-by-id). The tutors table scrolls horizontally on narrow screens (10 columns). The new component styles repeat the layout SCSS of the Subjects screen (same approach as the earlier screens); the `anyComponentStyle` budget was not measured.

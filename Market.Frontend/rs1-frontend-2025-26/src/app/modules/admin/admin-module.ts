@@ -16,6 +16,8 @@ import { OrderDetailsDialogComponent } from './orders/admin-orders-details-dialo
 import { ChangeStatusDialogComponent } from './orders/change-status-dialog/change-status-dialog.component';
 import { SubjectsComponent } from './subjects/subjects.component';
 import { SubjectUpsertComponent } from './subjects/subject-upsert/subject-upsert.component';
+import { TutorsComponent } from './tutors/tutors.component';
+import { TutorEditComponent } from './tutors/tutor-edit/tutor-edit.component';
 
 
 @NgModule({
@@ -32,6 +34,8 @@ import { SubjectUpsertComponent } from './subjects/subject-upsert/subject-upsert
     ChangeStatusDialogComponent,
     SubjectsComponent,
     SubjectUpsertComponent,
+    TutorsComponent,
+    TutorEditComponent,
   ],
   imports: [
     AdminRoutingModule,

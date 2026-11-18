@@ -12,7 +12,9 @@ export class ListSubjectsRequest extends BasePagedQuery {
   difficultyLevel?: string | null;
   categoryId?: number | null;
   hasDescription?: boolean | null;
-  /** 'Name' or 'DifficultyLevel' */
+  /** Only subjects taught by at least this many tutors. */
+  minTutors?: number | null;
+  /** 'Name', 'DifficultyLevel' or 'TutorCount' */
   sortBy: string = 'Name';
   /** 'asc' or 'desc' */
   sortDir: string = 'asc';
@@ -36,6 +38,8 @@ export interface ListSubjectsQueryDto {
   description?: string | null;
   difficultyLevel: string;
   categories: ListSubjectsCategoryDto[];
+  /** Number of distinct tutors who teach this subject. */
+  tutorCount: number;
 }
 
 /**

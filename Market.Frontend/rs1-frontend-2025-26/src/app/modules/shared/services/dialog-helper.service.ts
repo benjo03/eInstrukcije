@@ -264,6 +264,32 @@ export class DialogHelperService {
   };
 
   /**
+   * Tutor specific dialogs
+   */
+  tutor = {
+    confirmDelete: (tutorName: string) => {
+      return this.confirmDelete(
+        tutorName,
+        'TUTORS.DIALOGS.DELETE_MESSAGE'
+      );
+    },
+
+    showUpdateSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'TUTORS.DIALOGS.SUCCESS_UPDATE'
+      );
+    },
+
+    showDeleteSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'TUTORS.DIALOGS.SUCCESS_DELETE'
+      );
+    }
+  };
+
+  /**
    * Product specific dialogs
    */
   product = {

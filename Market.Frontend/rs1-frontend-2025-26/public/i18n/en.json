@@ -36,6 +36,7 @@
       "ORDERS": "Orders Overview",
       "SUBJECTS_SECTION": "SUBJECTS",
       "SUBJECTS": "Subjects",
+      "TUTORS": "Tutors",
       "SYSTEM": "SYSTEM",
       "SETTINGS": "Settings",
       "LOGOUT": "Logout"
@@ -61,6 +62,7 @@
       "ALL": "All",
       "HAS_DESCRIPTION": "Has description",
       "NO_DESCRIPTION": "No description",
+      "MIN_TUTORS": "Min. tutors",
       "RESET": "Reset"
     },
     "TABLE": {
@@ -68,6 +70,7 @@
       "DIFFICULTY": "Difficulty level",
       "DESCRIPTION": "Description",
       "CATEGORIES": "Categories",
+      "TUTOR_COUNT": "Tutors",
       "ACTIONS": "Actions"
     },
     "ACTIONS": {
@@ -92,6 +95,75 @@
       "SUCCESS_UPDATE": "Subject updated successfully.",
       "SUCCESS_DELETE": "Subject deleted successfully.",
       "ERROR_DELETE": "Error deleting subject."
+    }
+  },
+  "TUTORS": {
+    "TITLE": "Tutors",
+    "SUBTITLE": "Manage tutor profiles",
+    "ERROR_LOAD": "Failed to load tutors.",
+    "NO_DATA": "No tutors to display",
+    "NO_DATA_FILTER": "No tutors match the filters",
+    "GENDERS": {
+      "MALE": "Male",
+      "FEMALE": "Female"
+    },
+    "FILTERS": {
+      "FIRST_NAME": "First name",
+      "LAST_NAME": "Last name",
+      "EMAIL": "Email",
+      "CITY": "City",
+      "MIN_RATE": "Min. hourly rate",
+      "MAX_RATE": "Max. hourly rate",
+      "RATE_RANGE": "Minimum rate cannot be greater than maximum rate",
+      "LIVE": "In-person lessons",
+      "LIVE_YES": "Available in person",
+      "LIVE_NO": "Not available in person",
+      "ALL": "All",
+      "RESET": "Reset"
+    },
+    "TABLE": {
+      "FIRST_NAME": "First name",
+      "LAST_NAME": "Last name",
+      "EMAIL": "Email",
+      "CITY": "City",
+      "HOURLY_RATE": "Hourly rate",
+      "YEARS": "Experience (years)",
+      "RATING": "Rating",
+      "LIVE": "In person",
+      "SUBJECTS": "Subjects",
+      "ACTIONS": "Actions"
+    },
+    "ACTIONS": {
+      "EDIT_TOOLTIP": "Edit tutor",
+      "DELETE_TOOLTIP": "Delete tutor"
+    },
+    "FORM": {
+      "TITLE_EDIT": "Edit Tutor",
+      "FIRST_NAME": "First name",
+      "LAST_NAME": "Last name",
+      "EMAIL": "Email",
+      "GENDER": "Gender",
+      "AGE": "Age",
+      "PHONE": "Phone number",
+      "PHONE_HINT": "e.g. 061 123 456 or +387 61 123 456",
+      "CITY": "City",
+      "QUALIFICATIONS": "Qualifications",
+      "YEARS": "Years of experience",
+      "HOURLY_RATE": "Hourly rate",
+      "AVAILABILITY": "Availability",
+      "POLICY": "Cancellation policy",
+      "LIVE": "Gives lessons in person",
+      "CANCEL": "Cancel",
+      "UPDATE": "Update"
+    },
+    "VALIDATION": {
+      "DECIMALS": "At most {{max}} decimal places"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Are you sure you want to delete tutor \"{{name}}\"?",
+      "SUCCESS_UPDATE": "Tutor updated successfully.",
+      "SUCCESS_DELETE": "Tutor deleted successfully.",
+      "ERROR_DELETE": "Error deleting tutor."
     }
   },
   "PRODUCT_CATEGORIES": {

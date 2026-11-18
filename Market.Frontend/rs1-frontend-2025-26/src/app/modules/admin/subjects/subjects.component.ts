@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { Sort } from '@angular/material/sort';
 import { TranslateService } from '@ngx-translate/core';
@@ -26,7 +26,13 @@ import { extractApiErrorMessage } from './services/subject-form.service';
 const SORT_BY_COLUMN: Record<string, string> = {
   name: 'Name',
   difficultyLevel: 'DifficultyLevel',
+  tutorCount: 'TutorCount',
 };
+
+/** Backend SortBy value -> table column id. */
+const COLUMN_BY_SORT: Record<string, string> = Object.fromEntries(
+  Object.entries(SORT_BY_COLUMN).map(([column, sortBy]) => [sortBy, column])
+);
 
 @Component({
   selector: 'app-subjects',
@@ -47,7 +53,7 @@ export class SubjectsComponent
   private destroyRef = inject(DestroyRef);
 
   readonly difficultyLevels = SUBJECT_DIFFICULTY_LEVELS;
-  displayedColumns: string[] = ['name', 'difficultyLevel', 'description', 'categories', 'actions'];
+  displayedColumns: string[] = ['name', 'difficultyLevel', 'description', 'categories', 'tutorCount', 'actions'];
   categories: ListCategoriesQueryDto[] = [];
 
   filterForm = this.fb.group({
@@ -55,6 +61,8 @@ export class SubjectsComponent
     difficultyLevel: [null as string | null],
     categoryId: [null as number | null],
     hasDescription: [null as boolean | null],
+    // Backend: MinTutors >= 0.
+    minTutors: [null as number | null, [Validators.min(0)]],
   });
 
   /** Every reload goes through here; switchMap drops the response of an older request. */
@@ -67,7 +75,7 @@ export class SubjectsComponent
   }
 
   get sortColumn(): string {
-    return this.request.sortBy === 'DifficultyLevel' ? 'difficultyLevel' : 'name';
+    return COLUMN_BY_SORT[this.request.sortBy] ?? 'name';
   }
 
   ngOnInit(): void {
@@ -98,10 +106,14 @@ export class SubjectsComponent
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((value) => {
+        // A negative MinTutors is shown in the form and not sent (the backend answers 400).
+        if (this.filterForm.invalid) return;
+
         this.request.name = value.name?.trim() || null;
         this.request.difficultyLevel = value.difficultyLevel ?? null;
         this.request.categoryId = value.categoryId ?? null;
         this.request.hasDescription = value.hasDescription ?? null;
+        this.request.minTutors = value.minTutors ?? null;
         this.request.paging.page = 1;
         this.loadPagedData();
       });
@@ -136,12 +148,12 @@ export class SubjectsComponent
 
   onResetFilters(): void {
     // Emits valueChanges, which reloads the list after the debounce.
-    this.filterForm.reset({ name: '', difficultyLevel: null, categoryId: null, hasDescription: null });
+    this.filterForm.reset({ name: '', difficultyLevel: null, categoryId: null, hasDescription: null, minTutors: null });
   }
 
   get hasActiveFilter(): boolean {
     const v = this.filterForm.value;
-    return !!(v.name?.trim() || v.difficultyLevel || v.categoryId || (v.hasDescription ?? null) !== null);
+    return !!(v.name?.trim() || v.difficultyLevel || v.categoryId || (v.hasDescription ?? null) !== null || (v.minTutors ?? null) !== null);
   }
 
   // === CRUD actions ===

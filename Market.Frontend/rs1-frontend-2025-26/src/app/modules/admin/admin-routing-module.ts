@@ -9,6 +9,7 @@ import { ProductCategoriesComponent } from './catalogs/product-categories/produc
 import {AdminOrdersComponent} from './orders/admin-orders.component';
 import {AdminSettingsComponent} from './admin-settings/admin-settings.component';
 import { SubjectsComponent } from './subjects/subjects.component';
+import { TutorsComponent } from './tutors/tutors.component';
 import { myAuthGuard, myAuthData } from '../../core/guards/my-auth-guard';
 
 const routes: Routes = [
@@ -40,6 +41,14 @@ const routes: Routes = [
       {
         path: 'subjects',
         component: SubjectsComponent,
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAuth: true, requireAdmin: true }),
+      },
+
+      // TUTORS
+      {
+        path: 'tutors',
+        component: TutorsComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requireAuth: true, requireAdmin: true }),
       },

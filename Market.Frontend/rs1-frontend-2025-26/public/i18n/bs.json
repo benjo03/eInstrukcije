@@ -36,6 +36,7 @@
       "ORDERS": "Pregled Narudžbi",
       "SUBJECTS_SECTION": "PREDMETI",
       "SUBJECTS": "Predmeti",
+      "TUTORS": "Tutori",
       "SYSTEM": "SISTEM",
       "SETTINGS": "Postavke",
       "LOGOUT": "Odjava"
@@ -61,6 +62,7 @@
       "ALL": "Sve",
       "HAS_DESCRIPTION": "Ima opis",
       "NO_DESCRIPTION": "Nema opis",
+      "MIN_TUTORS": "Min. tutora",
       "RESET": "Resetuj"
     },
     "TABLE": {
@@ -68,6 +70,7 @@
       "DIFFICULTY": "Nivo težine",
       "DESCRIPTION": "Opis",
       "CATEGORIES": "Kategorije",
+      "TUTOR_COUNT": "Tutori",
       "ACTIONS": "Akcije"
     },
     "ACTIONS": {
@@ -92,6 +95,75 @@
       "SUCCESS_UPDATE": "Predmet je uspješno ažuriran.",
       "SUCCESS_DELETE": "Predmet je obrisan.",
       "ERROR_DELETE": "Greška pri brisanju predmeta."
+    }
+  },
+  "TUTORS": {
+    "TITLE": "Tutori",
+    "SUBTITLE": "Upravljanje profilima tutora",
+    "ERROR_LOAD": "Greška pri učitavanju tutora.",
+    "NO_DATA": "Nema tutora za prikaz",
+    "NO_DATA_FILTER": "Nijedan tutor ne odgovara filterima",
+    "GENDERS": {
+      "MALE": "Muški",
+      "FEMALE": "Ženski"
+    },
+    "FILTERS": {
+      "FIRST_NAME": "Ime",
+      "LAST_NAME": "Prezime",
+      "EMAIL": "Email",
+      "CITY": "Grad",
+      "MIN_RATE": "Min. cijena po satu",
+      "MAX_RATE": "Maks. cijena po satu",
+      "RATE_RANGE": "Minimalna cijena ne može biti veća od maksimalne",
+      "LIVE": "Časovi uživo",
+      "LIVE_YES": "Dostupan uživo",
+      "LIVE_NO": "Nije dostupan uživo",
+      "ALL": "Svi",
+      "RESET": "Resetuj"
+    },
+    "TABLE": {
+      "FIRST_NAME": "Ime",
+      "LAST_NAME": "Prezime",
+      "EMAIL": "Email",
+      "CITY": "Grad",
+      "HOURLY_RATE": "Cijena po satu",
+      "YEARS": "Iskustvo (godine)",
+      "RATING": "Ocjena",
+      "LIVE": "Uživo",
+      "SUBJECTS": "Predmeti",
+      "ACTIONS": "Akcije"
+    },
+    "ACTIONS": {
+      "EDIT_TOOLTIP": "Uredi tutora",
+      "DELETE_TOOLTIP": "Obriši tutora"
+    },
+    "FORM": {
+      "TITLE_EDIT": "Uredi tutora",
+      "FIRST_NAME": "Ime",
+      "LAST_NAME": "Prezime",
+      "EMAIL": "Email",
+      "GENDER": "Spol",
+      "AGE": "Godine",
+      "PHONE": "Broj telefona",
+      "PHONE_HINT": "npr. 061 123 456 ili +387 61 123 456",
+      "CITY": "Grad",
+      "QUALIFICATIONS": "Kvalifikacije",
+      "YEARS": "Godine iskustva",
+      "HOURLY_RATE": "Cijena po satu",
+      "AVAILABILITY": "Dostupnost",
+      "POLICY": "Politika otkazivanja",
+      "LIVE": "Drži časove uživo",
+      "CANCEL": "Odustani",
+      "UPDATE": "Ažuriraj"
+    },
+    "VALIDATION": {
+      "DECIMALS": "Najviše {{max}} decimalna mjesta"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati tutora \"{{name}}\"?",
+      "SUCCESS_UPDATE": "Tutor je uspješno ažuriran.",
+      "SUCCESS_DELETE": "Tutor je obrisan.",
+      "ERROR_DELETE": "Greška pri brisanju tutora."
     }
   },
   "PRODUCT_CATEGORIES": {

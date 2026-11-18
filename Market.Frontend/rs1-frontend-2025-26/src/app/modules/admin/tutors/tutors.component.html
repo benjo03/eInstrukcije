@@ -1,0 +1,169 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header-card">
+    <div class="title-row">
+      <div class="title-section">
+        <div class="title-icon">
+          <mat-icon>school</mat-icon>
+        </div>
+        <div>
+          <h1>{{ 'TUTORS.TITLE' | translate }}</h1>
+          <p class="subtitle">{{ 'TUTORS.SUBTITLE' | translate }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live filters: the list reloads while typing, there is no search button -->
+    <form [formGroup]="filterForm" class="filters">
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'TUTORS.FILTERS.FIRST_NAME' | translate }}</mat-label>
+        <input matInput formControlName="firstName" autocomplete="off" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'TUTORS.FILTERS.LAST_NAME' | translate }}</mat-label>
+        <input matInput formControlName="lastName" autocomplete="off" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'TUTORS.FILTERS.EMAIL' | translate }}</mat-label>
+        <input matInput formControlName="email" autocomplete="off" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'TUTORS.FILTERS.CITY' | translate }}</mat-label>
+        <mat-select formControlName="cityId">
+          <mat-option [value]="null">{{ 'TUTORS.FILTERS.ALL' | translate }}</mat-option>
+          <mat-option *ngFor="let city of cities" [value]="city.id">{{ city.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="filter-rate">
+        <mat-label>{{ 'TUTORS.FILTERS.MIN_RATE' | translate }}</mat-label>
+        <input matInput type="number" min="0" step="0.01" formControlName="minHourlyRate" />
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="filter-rate">
+        <mat-label>{{ 'TUTORS.FILTERS.MAX_RATE' | translate }}</mat-label>
+        <input matInput type="number" min="0" step="0.01" formControlName="maxHourlyRate" />
+      </mat-form-field>
+
+      <!-- A group-level error does not trigger mat-error, so it is shown as plain text. -->
+      <span class="range-error" *ngIf="filterForm.hasError('rateRange')">
+        <mat-icon>error_outline</mat-icon>{{ 'TUTORS.FILTERS.RATE_RANGE' | translate }}
+      </span>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'TUTORS.FILTERS.LIVE' | translate }}</mat-label>
+        <mat-select formControlName="isLiveAvailable">
+          <mat-option [value]="null">{{ 'TUTORS.FILTERS.ALL' | translate }}</mat-option>
+          <mat-option [value]="true">{{ 'TUTORS.FILTERS.LIVE_YES' | translate }}</mat-option>
+          <mat-option [value]="false">{{ 'TUTORS.FILTERS.LIVE_NO' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-stroked-button type="button" (click)="onResetFilters()" [disabled]="!hasActiveFilter">
+        <mat-icon>filter_alt_off</mat-icon>
+        {{ 'TUTORS.FILTERS.RESET' | translate }}
+      </button>
+    </form>
+  </div>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+  <!-- Error -->
+  <div *ngIf="!isLoading && errorMessage" class="error-container">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card" *ngIf="!errorMessage">
+    <table mat-table [dataSource]="items" matSort
+           [matSortActive]="sortColumn" [matSortDirection]="request.sortDir === 'desc' ? 'desc' : 'asc'"
+           matSortDisableClear (matSortChange)="onSortChange($event)">
+
+      <ng-container matColumnDef="firstName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'TUTORS.TABLE.FIRST_NAME' | translate }}</th>
+        <td mat-cell *matCellDef="let tutor"><span class="tutor-name">{{ tutor.firstName }}</span></td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'TUTORS.TABLE.LAST_NAME' | translate }}</th>
+        <td mat-cell *matCellDef="let tutor"><span class="tutor-name">{{ tutor.lastName }}</span></td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>{{ 'TUTORS.TABLE.EMAIL' | translate }}</th>
+        <td mat-cell *matCellDef="let tutor" class="muted-cell">{{ tutor.email }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'TUTORS.TABLE.CITY' | translate }}</th>
+        <td mat-cell *matCellDef="let tutor">{{ tutor.cityName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="hourlyRate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'TUTORS.TABLE.HOURLY_RATE' | translate }}</th>
+        <td mat-cell *matCellDef="let tutor">{{ tutor.hourlyRate | number: '1.2-2' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="yearsOfExperience">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'TUTORS.TABLE.YEARS' | translate }}</th>
+        <td mat-cell *matCellDef="let tutor">{{ tutor.yearsOfExperience }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="rating">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'TUTORS.TABLE.RATING' | translate }}</th>
+        <td mat-cell *matCellDef="let tutor">{{ tutor.rating | number: '1.1-1' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="isLiveAvailable">
+        <th mat-header-cell *matHeaderCellDef>{{ 'TUTORS.TABLE.LIVE' | translate }}</th>
+        <td mat-cell *matCellDef="let tutor">
+          <mat-icon [class.live-yes]="tutor.isLiveAvailable" [class.live-no]="!tutor.isLiveAvailable">
+            {{ tutor.isLiveAvailable ? 'check_circle' : 'cancel' }}
+          </mat-icon>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="subjectCount">
+        <th mat-header-cell *matHeaderCellDef>{{ 'TUTORS.TABLE.SUBJECTS' | translate }}</th>
+        <td mat-cell *matCellDef="let tutor">{{ tutor.subjectCount }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>{{ 'TUTORS.TABLE.ACTIONS' | translate }}</th>
+        <td mat-cell *matCellDef="let tutor">
+          <button mat-icon-button color="primary" (click)="onEdit(tutor)"
+                  [matTooltip]="'TUTORS.ACTIONS.EDIT_TOOLTIP' | translate">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="onDelete(tutor)"
+                  [matTooltip]="'TUTORS.ACTIONS.DELETE_TOOLTIP' | translate">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <tr class="mat-row no-data-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          <div class="no-data-content">
+            <mat-icon>inbox</mat-icon>
+            <p>{{ (hasActiveFilter ? 'TUTORS.NO_DATA_FILTER' : 'TUTORS.NO_DATA') | translate }}</p>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="paginator-wrapper">
+      <app-fit-paginator-bar [vm]="this"></app-fit-paginator-bar>
+    </div>
+  </div>
+</div>
