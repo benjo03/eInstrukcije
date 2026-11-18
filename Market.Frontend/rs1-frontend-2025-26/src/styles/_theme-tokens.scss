@@ -1,0 +1,103 @@
+// Theme tokens (D23).
+// RULE: new SCSS uses these --app-* tokens or Angular Material's --mat-sys-* variables.
+// No hard-coded colours (hex, rgb, white, black) in component styles.
+//
+// The values under :root are the original light colours (the light theme must look exactly as before).
+// :root.theme-dark overrides them. ThemeService sets the class on <html>.
+
+:root {
+  // Page and surfaces
+  --app-page-bg: linear-gradient(135deg, #f0f5fb 0%, #e3ecf7 100%);
+  --app-card-bg: #ffffff;
+  --app-surface-hover: #f5f8fc;
+  --app-surface-disabled: #f5f5f5;
+  --app-table-head-bg: linear-gradient(135deg, #e8f0f9 0%, #f5f9fd 100%);
+
+  // Borders
+  --app-border: #e3e8ef;
+  --app-border-soft: rgba(73, 118, 181, 0.15);
+  --app-border-disabled: #e0e0e0;
+  --app-divider-primary: rgba(73, 118, 181, 0.3);
+
+  // Text
+  --app-text: #212121;
+  --app-text-strong: #2c3e50;
+  --app-text-secondary: #546e7a;
+  --app-text-muted: #757575;
+  --app-text-light: #9e9e9e;
+  --app-error-text: #d32f2f;
+
+  // Brand (the brand colours are the same in both themes; -text is used for text/icons on a surface)
+  --app-primary: #4976b5;
+  --app-primary-rgb: 73, 118, 181;
+  --app-primary-light: #6b96d1;
+  --app-primary-dark: #365a8f;
+  --app-primary-lighter: #e8f0f9;
+  --app-primary-text: #4976b5;
+  --app-selected-text: #3a5e91;
+  --app-on-primary: #ffffff;
+  --app-on-primary-overlay: rgba(255, 255, 255, 0.15);
+  --app-on-primary-overlay-hover: rgba(255, 255, 255, 0.25);
+
+  // Status
+  --app-success: #66bb6a;
+  --app-error: #ef5350;
+  --app-warning: #ffa726;
+  --app-info: #42a5f5;
+
+  // Shadows
+  --app-shadow-color: rgba(73, 118, 181, 0.08);
+  --app-shadow-card: 0 2px 8px rgba(73, 118, 181, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --app-shadow-button: 0 4px 12px rgba(73, 118, 181, 0.25);
+  --app-shadow-button-hover: 0 6px 16px rgba(73, 118, 181, 0.35);
+
+  // Skeleton loaders
+  --app-skeleton: #e0e0e0;
+  --app-skeleton-head-cell: rgba(73, 118, 181, 0.1);
+  --app-shimmer-edge: rgba(255, 255, 255, 0.3);
+  --app-shimmer-mid: rgba(255, 255, 255, 0.5);
+}
+
+:root.theme-dark {
+  --app-page-bg: linear-gradient(135deg, #1a1f2e 0%, #242b3d 100%);
+  --app-card-bg: #1e2530;
+  --app-surface-hover: #2d3548;
+  --app-surface-disabled: #262d3b;
+  --app-table-head-bg: linear-gradient(135deg, #2a3550 0%, #232c40 100%);
+
+  --app-border: #3a4255;
+  --app-border-soft: rgba(143, 179, 230, 0.2);
+  --app-border-disabled: #3a4255;
+  --app-divider-primary: rgba(143, 179, 230, 0.35);
+
+  --app-text: #e4e7eb;
+  --app-text-strong: #e4e7eb;
+  --app-text-secondary: #aab2c0;
+  --app-text-muted: #8891a0;
+  --app-text-light: #6f7889;
+  --app-error-text: #ef9a9a;
+
+  --app-primary-lighter: rgba(73, 118, 181, 0.25);
+  --app-primary-text: #8fb3e6;
+  --app-selected-text: #a9c4ec;
+
+  --app-shadow-color: rgba(0, 0, 0, 0.4);
+  --app-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --app-shadow-button: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --app-shadow-button-hover: 0 6px 16px rgba(0, 0, 0, 0.5);
+
+  --app-skeleton: #3a4255;
+  --app-skeleton-head-cell: rgba(143, 179, 230, 0.15);
+  --app-shimmer-edge: rgba(255, 255, 255, 0.06);
+  --app-shimmer-mid: rgba(255, 255, 255, 0.12);
+}
+
+// Angular Material follows color-scheme (mat.theme() uses light-dark()).
+// html.theme-* has a higher specificity than the `html` rule of mat.theme().
+html.theme-light {
+  color-scheme: light;
+}
+
+html.theme-dark {
+  color-scheme: dark;
+}

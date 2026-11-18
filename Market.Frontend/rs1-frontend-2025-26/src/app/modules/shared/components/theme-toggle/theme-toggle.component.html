@@ -1,0 +1,13 @@
+<button
+  type="button"
+  mat-icon-button
+  class="theme-toggle-button"
+  (click)="theme.toggle()"
+  [attr.aria-label]="(theme.isDark() ? 'THEME.SWITCH_TO_LIGHT' : 'THEME.SWITCH_TO_DARK') | translate"
+  [matTooltip]="(theme.isDark() ? 'THEME.SWITCH_TO_LIGHT' : 'THEME.SWITCH_TO_DARK') | translate"
+>
+  <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  @if (variant() === 'sidebar') {
+    <span class="theme-toggle-label">{{ (theme.isDark() ? 'THEME.LIGHT' : 'THEME.DARK') | translate }}</span>
+  }
+</button>

@@ -11,9 +11,11 @@ $error-color: #ef5350;
 $warning-color: #ffa726;
 $info-color: #42a5f5;
 
-$text-primary: #2c3e50;
-$text-secondary: #546e7a;
-$border-color: rgba(73, 118, 181, 0.15);
+// Surface, text and border colours come from the theme tokens (D23).
+// The status and brand colours above are the same in both themes (white icon on colour).
+$text-primary: var(--app-text-strong);
+$text-secondary: var(--app-text-secondary);
+$border-color: var(--app-border-soft);
 
 .confirm-dialog {
   padding: 8px;
@@ -34,7 +36,7 @@ $border-color: rgba(73, 118, 181, 0.15);
       font-size: 48px;
       width: 48px;
       height: 48px;
-      color: white;
+      color: var(--app-on-primary);
     }
 
     &.icon-success {
@@ -110,11 +112,11 @@ $border-color: rgba(73, 118, 181, 0.15);
 
       // Raised buttons
       &[mat-raised-button] {
-        box-shadow: 0 4px 12px rgba(73, 118, 181, 0.25);
+        box-shadow: var(--app-shadow-button);
 
         &:hover {
           transform: translateY(-2px);
-          box-shadow: 0 6px 16px rgba(73, 118, 181, 0.35);
+          box-shadow: var(--app-shadow-button-hover);
         }
 
         &.mat-warn {
@@ -131,7 +133,7 @@ $border-color: rgba(73, 118, 181, 0.15);
         border: 2px solid $border-color;
 
         &:hover {
-          background-color: rgba(73, 118, 181, 0.04);
+          background-color: rgba(var(--app-primary-rgb), 0.04);
           border-color: $text-secondary;
           transform: translateY(-2px);
         }

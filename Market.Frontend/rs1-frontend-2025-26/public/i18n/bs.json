@@ -591,6 +591,12 @@
       "CANNOT_CHANGE_STATUS": "Status ove narudžbe ne može se promijeniti"
     }
   },
+  "THEME": {
+    "SWITCH_TO_DARK": "Prebaci na tamnu temu",
+    "SWITCH_TO_LIGHT": "Prebaci na svijetlu temu",
+    "LIGHT": "Svijetla tema",
+    "DARK": "Tamna tema"
+  },
   "COMMON": {
     "YES": "Da",
     "NO": "Ne",

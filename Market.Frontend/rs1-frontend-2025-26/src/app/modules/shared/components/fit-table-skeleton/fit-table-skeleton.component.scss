@@ -1,29 +1,29 @@
 // Table Skeleton Component Styles
 // Matches your existing table card design
 
-$primary-lighter: #e8f0f9;
-$border-color: rgba(73, 118, 181, 0.15);
-$skeleton-bg: #e0e0e0;
+// Colours come from the theme tokens (D23).
+$border-color: var(--app-border-soft);
+$skeleton-bg: var(--app-skeleton);
 
 .skeleton-table {
-  background: white;
+  background: var(--app-card-bg);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(73, 118, 181, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--app-shadow-card);
   border: 1px solid $border-color;
 
   .skeleton-header {
     display: flex;
     gap: 16px;
     padding: 20px 16px;
-    background: linear-gradient(135deg, $primary-lighter 0%, #f5f9fd 100%);
-    border-bottom: 2px solid rgba(73, 118, 181, 0.15);
+    background: var(--app-table-head-bg);
+    border-bottom: 2px solid var(--app-border-soft);
 
     .skeleton-cell {
       flex: 1;
       height: 24px;
       border-radius: 4px;
-      background: rgba(73, 118, 181, 0.1);
+      background: var(--app-skeleton-head-cell);
     }
   }
 
@@ -73,11 +73,11 @@ $skeleton-bg: #e0e0e0;
     transform: translateX(-100%);
     background: linear-gradient(
         90deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.3) 20%,
-        rgba(255, 255, 255, 0.5) 50%,
-        rgba(255, 255, 255, 0.3) 80%,
-        rgba(255, 255, 255, 0) 100%
+        transparent 0%,
+        var(--app-shimmer-edge) 20%,
+        var(--app-shimmer-mid) 50%,
+        var(--app-shimmer-edge) 80%,
+        transparent 100%
     );
     animation: shimmer 2s infinite;
   }

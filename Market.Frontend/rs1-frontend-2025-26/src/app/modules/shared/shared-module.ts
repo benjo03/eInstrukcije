@@ -10,6 +10,7 @@ import { FitLoadingBarComponent } from './components/fit-loading-bar/fit-loading
 import { FitTableSkeletonComponent } from './components/fit-table-skeleton/fit-table-skeleton.component';
 import { FitImageUploadComponent } from './components/fit-image-upload/fit-image-upload.component';
 import { ApiUrlPipe } from './pipes/api-url.pipe';
+import { ThemeToggleComponent } from './components/theme-toggle/theme-toggle.component';
 
 
 
@@ -20,6 +21,7 @@ import { ApiUrlPipe } from './pipes/api-url.pipe';
     FitLoadingBarComponent,
     FitTableSkeletonComponent,
     FitImageUploadComponent,
+    ThemeToggleComponent,
     ApiUrlPipe
   ],
   imports: [
@@ -41,6 +43,7 @@ import { ApiUrlPipe } from './pipes/api-url.pipe';
     FitLoadingBarComponent,
     FitTableSkeletonComponent,
     FitImageUploadComponent,
+    ThemeToggleComponent,
     ApiUrlPipe,
     materialModules
   ]
