@@ -14,7 +14,10 @@ public sealed class ListSubjectsQuery : BasePagedQuery<ListSubjectsQueryDto>
     /// <summary>true = only subjects with a description, false = only without.</summary>
     public bool? HasDescription { get; init; }
 
-    /// <summary>Name or DifficultyLevel.</summary>
+    /// <summary>Only subjects taught by at least this many tutors.</summary>
+    public int? MinTutors { get; init; }
+
+    /// <summary>Name, DifficultyLevel or TutorCount.</summary>
     public string SortBy { get; init; } = SortByName;
 
     /// <summary>asc or desc.</summary>
@@ -22,4 +25,5 @@ public sealed class ListSubjectsQuery : BasePagedQuery<ListSubjectsQueryDto>
 
     public const string SortByName = "Name";
     public const string SortByDifficultyLevel = "DifficultyLevel";
+    public const string SortByTutorCount = "TutorCount";
 }

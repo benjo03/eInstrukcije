@@ -31,6 +31,21 @@ public sealed class UpdateSubjectCommandHandler(IAppDbContext ctx)
         if (found != categoryIds.Count)
             throw new MarketNotFoundException("One or more categories were not found.");
 
+        // A category cannot be removed from the subject while a tutor still teaches it.
+        var removedCategoryIds = subject.SubjectCategories
+            .Where(x => !categoryIds.Contains(x.CategoryId))
+            .Select(x => x.CategoryId)
+            .ToList();
+
+        if (removedCategoryIds.Count > 0
+            && await ctx.TutorSubjects.AnyAsync(
+                x => x.SubjectId == subject.Id
+                     && x.CategoryId != null
+                     && removedCategoryIds.Contains(x.CategoryId.Value), ct))
+        {
+            throw new MarketConflictException("A category cannot be removed because a tutor still teaches it in this subject.");
+        }
+
         subject.Name = name;
         subject.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
         subject.DifficultyLevel = level;

@@ -1,6 +1,7 @@
 ﻿using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Lookups;
 using Market.Domain.Entities.Subjects;
+using Market.Domain.Entities.Tutoring;
 
 namespace Market.Application.Abstractions;
 
@@ -15,6 +16,8 @@ public interface IAppDbContext
     DbSet<SubjectEntity> Subjects { get; }
     DbSet<CategoryEntity> Categories { get; }
     DbSet<SubjectCategoryEntity> SubjectCategories { get; }
+    DbSet<TutorEntity> Tutors { get; }
+    DbSet<TutorSubjectEntity> TutorSubjects { get; }
     DbSet<OrderEntity> Orders{ get; }
     DbSet<OrderItemEntity> OrderItems { get; }
 

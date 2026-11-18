@@ -7,6 +7,9 @@ public sealed class ListSubjectsQueryDto
     public string? Description { get; init; }
     public required string DifficultyLevel { get; init; }
     public required List<ListSubjectsCategoryDto> Categories { get; init; }
+
+    /// <summary>Number of distinct tutors who teach this subject.</summary>
+    public required int TutorCount { get; init; }
 }
 
 public sealed class ListSubjectsCategoryDto

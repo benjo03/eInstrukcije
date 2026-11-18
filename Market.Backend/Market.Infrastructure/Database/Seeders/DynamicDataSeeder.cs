@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Market.Domain.Entities.Catalog;
 using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Identity;
+using Market.Domain.Entities.Tutoring;
 
 namespace Market.Infrastructure.Database.Seeders;
 
@@ -22,6 +23,109 @@ public static class DynamicDataSeeder
         await SeedUsersAsync(context);
         await SeedProductsAsync(context);
         await SeedOrdersAsync(context);
+
+        // After orders on purpose: the order seeder picks users by list position,
+        // so the users added here must come after the existing ones.
+        await SeedTutorsAsync(context);
+    }
+
+    private sealed record TutorSeed(
+        string Username, string Email, string Password, string FirstName, string LastName,
+        int Age, string Phone, string Gender, int CityId,
+        string Qualifications, int YearsOfExperience, string Availability, string Policy,
+        decimal HourlyRate, bool IsLiveAvailable, int[] SubjectIds);
+
+    /// <summary>
+    /// Tutors from the old eInstrukcije seed (rates converted from "25KM/h" to 25m, passwords hashed),
+    /// plus a profile for the existing tutor@market.local. Subject ids are the static seed ids.
+    /// Runs once: skipped when any tutor exists. IsLiveAvailable was empty in the old seed; set here so the in-person filter has data.
+    /// </summary>
+    private static async Task SeedTutorsAsync(DatabaseContext context)
+    {
+        if (await context.Tutors.AnyAsync())
+            return;
+
+        var hasher = new PasswordHasher<MarketUserEntity>();
+
+        var seeds = new List<TutorSeed>
+        {
+            new("liamTutor", "liam.brown@example.com", "liam123", "Liam", "Brown", 40, "060000102", "Muško", 1,
+                "Profesor matematike", 10, "Radnim danima od 17:00 do 20:00", "Potrebno otkazati 24 sata ranije", 25m, true, [1, 10, 11]),
+            new("oliviaTutor", "olivia.davis@example.com", "olivia123", "Olivia", "Davis", 29, "060000103", "Žensko", 1,
+                "Magistar Engleskog jezika", 4, "Vikendom od 14:00 - 18:00", "Otkazivanje u roku od 48 sati", 30m, false, [2, 4, 21]),
+            new("mirzaProf", "mirza.omerovic@example.com", "mirza123", "Mirza", "Omerović", 34, "062222201", "Muško", 2,
+                "Diplomirani fizičar", 7, "Ponedjeljak - Srijeda od 16:00 do 19:00", "Bez otkazivanja u istom danu", 28m, true, [7, 17, 18]),
+            new("sabinaProf", "sabina.delic@example.com", "sabina123", "Sabina", "Delić", 42, "062222202", "Žensko", 3,
+                "Profesorica hemije", 12, "Radnim danima poslije 18:00", "Otkazivanje najkasnije 24h ranije", 35m, false, [9, 12, 13]),
+            new("edinProf", "edin.colic@example.com", "edin123", "Edin", "Čolić", 39, "062222203", "Muško", 9,
+                "Master informatike", 6, "Subotom i nedjeljom 09:00-14:00", "Mogućnost pomjeranja termina", 32m, true, [3, 6, 5]),
+        };
+
+        var existingEmails = await context.Users.Select(x => x.Email).ToListAsync();
+        var existingUsernames = await context.Users.Select(x => x.Username).ToListAsync();
+
+        foreach (var s in seeds)
+        {
+            if (existingEmails.Contains(s.Email) || existingUsernames.Contains(s.Username))
+                continue;
+
+            var user = new MarketUserEntity
+            {
+                Username = s.Username,
+                Email = s.Email,
+                Firstname = s.FirstName,
+                Lastname = s.LastName,
+                Age = s.Age,
+                PhoneNumber = s.Phone,
+                Gender = s.Gender,
+                CityId = s.CityId,
+                IsTutor = true,
+                IsEnabled = true
+            };
+            user.PasswordHash = hasher.HashPassword(user, s.Password);
+
+            var tutor = new TutorEntity
+            {
+                User = user,
+                Qualifications = s.Qualifications,
+                YearsOfExperience = s.YearsOfExperience,
+                Availability = s.Availability,
+                Policy = s.Policy,
+                HourlyRate = s.HourlyRate,
+                IsLiveAvailable = s.IsLiveAvailable
+            };
+            context.Tutors.Add(tutor);
+
+            foreach (var subjectId in s.SubjectIds)
+                context.TutorSubjects.Add(new TutorSubjectEntity { Tutor = tutor, SubjectId = subjectId });
+        }
+
+        // The existing demo tutor login (tutor@market.local) also needs a profile.
+        var demoUser = await context.Users.FirstOrDefaultAsync(x => x.Email == "tutor@market.local" && x.IsTutor);
+        if (demoUser is not null)
+        {
+            if (string.IsNullOrWhiteSpace(demoUser.Firstname)) demoUser.Firstname = "Demo";
+            if (string.IsNullOrWhiteSpace(demoUser.Lastname)) demoUser.Lastname = "Tutor";
+            demoUser.CityId ??= 1;
+
+            var demoTutor = new TutorEntity
+            {
+                User = demoUser,
+                Qualifications = "Profesor matematike i fizike",
+                YearsOfExperience = 5,
+                Availability = "Radnim danima od 16:00 do 20:00",
+                Policy = "Otkazivanje najkasnije 24h ranije",
+                HourlyRate = 20m,
+                IsLiveAvailable = true
+            };
+            context.Tutors.Add(demoTutor);
+
+            foreach (var subjectId in new[] { 7, 27 })
+                context.TutorSubjects.Add(new TutorSubjectEntity { Tutor = demoTutor, SubjectId = subjectId });
+        }
+
+        await context.SaveChangesAsync();
+        Console.WriteLine("✅ Dynamic seed: tutors added.");
     }
 
     private static async Task SeedProductCategoriesAsync(DatabaseContext context)

@@ -31,11 +31,24 @@ public sealed class ListSubjectsQueryHandler(IAppDbContext ctx)
         else if (request.HasDescription is false)
             q = q.Where(x => x.Description == null || x.Description == "");
 
+        if (request.MinTutors is not null)
+        {
+            var minTutors = request.MinTutors.Value;
+            q = q.Where(x => x.TutorSubjects.Select(ts => ts.TutorId).Distinct().Count() >= minTutors);
+        }
+
         bool desc = request.SortDir == "desc";
 
-        IOrderedQueryable<Domain.Entities.Subjects.SubjectEntity> ordered = request.SortBy == ListSubjectsQuery.SortByDifficultyLevel
-            ? (desc ? q.OrderByDescending(x => x.DifficultyLevel) : q.OrderBy(x => x.DifficultyLevel))
-            : (desc ? q.OrderByDescending(x => x.Name) : q.OrderBy(x => x.Name));
+        IOrderedQueryable<Domain.Entities.Subjects.SubjectEntity> ordered = request.SortBy switch
+        {
+            ListSubjectsQuery.SortByDifficultyLevel =>
+                desc ? q.OrderByDescending(x => x.DifficultyLevel) : q.OrderBy(x => x.DifficultyLevel),
+            ListSubjectsQuery.SortByTutorCount =>
+                desc
+                    ? q.OrderByDescending(x => x.TutorSubjects.Select(ts => ts.TutorId).Distinct().Count())
+                    : q.OrderBy(x => x.TutorSubjects.Select(ts => ts.TutorId).Distinct().Count()),
+            _ => desc ? q.OrderByDescending(x => x.Name) : q.OrderBy(x => x.Name)
+        };
 
         var projectedQuery = ordered
             .ThenBy(x => x.Id)
@@ -45,6 +58,7 @@ public sealed class ListSubjectsQueryHandler(IAppDbContext ctx)
                 Name = x.Name,
                 Description = x.Description,
                 DifficultyLevel = x.DifficultyLevel,
+                TutorCount = x.TutorSubjects.Select(ts => ts.TutorId).Distinct().Count(),
                 Categories = x.SubjectCategories
                     .OrderBy(sc => sc.Category!.Name)
                     .Select(sc => new ListSubjectsCategoryDto

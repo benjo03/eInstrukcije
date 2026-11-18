@@ -2,6 +2,7 @@
 using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Lookups;
 using Market.Domain.Entities.Subjects;
+using Market.Domain.Entities.Tutoring;
 
 namespace Market.Infrastructure.Database;
 
@@ -15,6 +16,9 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<SubjectEntity> Subjects => Set<SubjectEntity>();
     public DbSet<CategoryEntity> Categories => Set<CategoryEntity>();
     public DbSet<SubjectCategoryEntity> SubjectCategories => Set<SubjectCategoryEntity>();
+
+    public DbSet<TutorEntity> Tutors => Set<TutorEntity>();
+    public DbSet<TutorSubjectEntity> TutorSubjects => Set<TutorSubjectEntity>();
 
     public DbSet<OrderEntity> Orders => Set<OrderEntity>();
     public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();

@@ -10,7 +10,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | City | done | done (api-service only; no screen yet) | `989f00e` city backend, `5ae86ce` city frontend api-service |
 | Category + Subject + SubjectCategory | built, awaiting your migration (`wip-subjects`) and OK | built (`ng build` OK), awaiting browser test and your OK | |
 | Image upload | built (`dotnet build` OK, 22 live request tests run, see "Image upload"), no migration needed, awaiting your OK | built (`ng build` OK), the component has no screen yet, awaiting your OK | |
-| Tutor (profile, admin, registration, search, TutorSubject) | todo | todo | |
+| Tutor (profile, admin, registration, search, TutorSubject) | built, migration applied, delete bug fixed, live-tested (see "Tutor backend" and "Tutor backend: delete bug and live test"), awaiting your OK | todo (round 2, waits for your word) | |
 | Student (+ StudentSubjects) | todo | todo | |
 | Graded extras (dark/light theme, customizable shortcuts) | - | todo (after Student, D23) | |
 | Lesson + Attendance | todo | todo | |
@@ -251,35 +251,35 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 
 | # | Requirement | Handled in feature | Done |
 |---|---|---|---|
-| 1 | Passwords are never stored as plain text. Use the template's existing `IPasswordHasher<MarketUserEntity>`; no BCrypt without asking. Seed users are hashed too. | Auth (registration, hasher use); Tutor and Student (registration); Auth + Tutor + Student (seed users) | Auth ✔ (login verifies with `IPasswordHasher`; all 8 seed users are hashed, grep for plain `PasswordHash = "` : 0 hits); registration open (Tutor, Student) |
+| 1 | Passwords are never stored as plain text. Use the template's existing `IPasswordHasher<MarketUserEntity>`; no BCrypt without asking. Seed users are hashed too. | Auth (registration, hasher use); Tutor and Student (registration); Auth + Tutor + Student (seed users) | Auth ✔ (login verifies with `IPasswordHasher`; all 8 seed users are hashed, grep for plain `PasswordHash = "` : 0 hits); registration open (Tutor, Student); Tutor backend ✔ (`RegisterTutorCommandHandler` hashes with `IPasswordHasher`; the 5 new seed tutors are hashed by the seeder; grep for plain `PasswordHash = "` in Infrastructure and Application: 0 hits); Student open |
 | 2 | `check-password-availability` removed completely: not ported to the backend, and the call in tutor registration removed on the frontend. | Auth (never ported); Tutor (frontend registration) | Auth ✔ (grep for `check-password` in `*.cs`: 0 hits); Tutor frontend open |
-| 3 | Every endpoint has role-based authorization. | Every feature with a controller (City, Auth, Subjects, Image, Tutor, Student, Lesson, Reservation, Payment, Chat) | City ✔ (list is `[AllowAnonymous]` by design, see the #3 list above); Auth ✔ (`login`, `refresh`, `logout`, `Users/check-username` are `[AllowAnonymous]`; `GET api/auth/me` is `[Authorize]`; verified by grepping the attributes of both controllers); Subjects ✔ (`SubjectsController`: `GET` `[AllowAnonymous]`, `GET {id}`/`POST`/`PUT`/`DELETE` `[Authorize(Policy = AuthPolicies.Admin)]`; `CategoriesController`: `GET` `[AllowAnonymous]`; every action has an attribute, checked by grep); Image ✔ (`UsersController.UploadMyProfileImage` has `[Authorize]` (any role); request without a token returned 401 in the live test) |
-| 4 | No IDOR. Every endpoint takes the user id from the token and checks ownership (tutor profile edit, chat history, payments by student, delete student, etc.). | Auth, Tutor, Student, Lesson, Reservation, Payment, Chat | Auth ✔ (`GetMe` and `CheckUsername` take no id from the client; the current user comes from `IAppCurrentUser`); Image ✔ (the upload endpoint has no id in route, query or body; `UploadMyProfileImageCommandHandler` loads the user from `IAppCurrentUser.UserId`, and `LocalFileStorage` never accepts a client file name); other features open |
-| 5 | Registration never accepts a user type or role from the client. | Auth (user model); Tutor and Student (the two register commands set their own role) | Auth ✔ (no command or query in `Modules/Auth` or `Modules/Identity` accepts a role flag); Tutor and Student register commands open |
+| 3 | Every endpoint has role-based authorization. | Every feature with a controller (City, Auth, Subjects, Image, Tutor, Student, Lesson, Reservation, Payment, Chat) | City ✔ (list is `[AllowAnonymous]` by design, see the #3 list above); Auth ✔ (`login`, `refresh`, `logout`, `Users/check-username` are `[AllowAnonymous]`; `GET api/auth/me` is `[Authorize]`; verified by grepping the attributes of both controllers); Subjects ✔ (`SubjectsController`: `GET` `[AllowAnonymous]`, `GET {id}`/`POST`/`PUT`/`DELETE` `[Authorize(Policy = AuthPolicies.Admin)]`; `CategoriesController`: `GET` `[AllowAnonymous]`; every action has an attribute, checked by grep); Image ✔ (`UsersController.UploadMyProfileImage` has `[Authorize]` (any role); request without a token returned 401 in the live test); Tutor ✔ (`TutorsController`: `register`, `search`, `{id}/public` are `[AllowAnonymous]`; `me` GET/PUT policy Tutor; list/update/delete policy Admin. `TutorSubjectsController`: `GET me`, `POST me`, `DELETE me/{id}` policy Tutor; every action has an attribute, checked by grep) |
+| 4 | No IDOR. Every endpoint takes the user id from the token and checks ownership (tutor profile edit, chat history, payments by student, delete student, etc.). | Auth, Tutor, Student, Lesson, Reservation, Payment, Chat | Auth ✔ (`GetMe` and `CheckUsername` take no id from the client; the current user comes from `IAppCurrentUser`); Image ✔ (the upload endpoint has no id in route, query or body; `UploadMyProfileImageCommandHandler` loads the user from `IAppCurrentUser.UserId`, and `LocalFileStorage` never accepts a client file name); other features open; Tutor backend ✔ (no `me` route or command has an id; the tutor is found from `IAppCurrentUser.UserId`; `RemoveMyTutorSubject` loads the row and throws `MarketForbiddenException` if `Tutor.UserId` is not the caller; read, and live-tested: a tutor removing another tutor's row got 403, ids in a `PUT Tutors/me` body were ignored, see "Tutor backend: delete bug and live test") |
+| 5 | Registration never accepts a user type or role from the client. | Auth (user model); Tutor and Student (the two register commands set their own role) | Auth ✔ (no command or query in `Modules/Auth` or `Modules/Identity` accepts a role flag); Tutor and Student register commands open; Tutor ✔ (`RegisterTutorCommand` has no role, id or photo property, grep: 0 hits; the handler sets `IsTutor = true` itself); Student open |
 | 6 | Payment status changes only through a Stripe webhook with signature verification. `MarkComplete` and the admin mark-paid endpoint are removed. The webhook secret is in `dotnet user-secrets`, not `appsettings`. | Payment | |
 | 7 | One auth system only: JWT. The old custom token system (`MyAuthService`, `MyAuthenticationTokens`, `my-auth-token` header) is removed. | Auth (never ported); Step 0 and Auth (frontend interceptor stays Bearer only) | Auth ✔ (backend: grep for `MyAuth`, `my-auth-token`, `MyAuthenticationToken` in `*.cs`: 0 hits; frontend: grep for `my-auth-token` in `src`: 0 hits, the only header set is `Authorization: Bearer`, 3 places in the interceptor, which now skips only login/refresh/logout) |
 | 8 | Chat REST endpoints take the sender from the token, never from `senderId` / `userId1` / `userId2` in the request. | Chat | |
-| 9 | The copy-paste fallback bug in user update (LastName/Email/Username falling back to FirstName) is not reproduced. | Tutor and Student (update commands); Auth if profile update is added there | |
-| 10 | `HourlyRate` is `decimal`, parsed in one place only. | Tutor (entity, seed); Reservation and Payment (read the decimal, no parsing) | |
+| 9 | The copy-paste fallback bug in user update (LastName/Email/Username falling back to FirstName) is not reproduced. | Tutor and Student (update commands); Auth if profile update is added there |; Tutor ✔ (`UpdateMyTutorProfileCommandHandler` and `UpdateTutorCommandHandler` assign each field from its own request field, no `??` fallbacks; read line by line); Student open |
+| 10 | `HourlyRate` is `decimal`, parsed in one place only. | Tutor (entity, seed); Reservation and Payment (read the decimal, no parsing) |; Tutor ✔ (`HourlyRate` is `decimal(10,2)` in entity, commands, DTOs and filters; grep for `Parse`, `TakeWhile`, `IndexOf("KM`, `string HourlyRate` in the Tutor files: 0 hits; seed uses 25m, 30m, ...); Reservation and Payment open |
 | 11 | Approving a reservation and creating a payment intent never create two payment records. One place creates the payment, one fee calculation. | Reservation (Approve creates the payment); Payment (create-intent only reads it) | |
 | 12 | `Lesson.Duration` uses `TotalMinutes`. | Lesson | |
 | 13 | `CheckUsername` compares `MarketUserEntity` ids, not Tutor ids. | Auth (`CheckUsernameQuery`); Tutor (frontend validator) | Auth backend ✔ (`CheckUsernameQueryHandler` compares `MarketUserEntity` ids and uses `IgnoreQueryFilters` to match the unique index); Tutor frontend validator open |
 | 14 | Image upload validates the real file type by magic bytes, max 5 MB, serves only image content types with `X-Content-Type-Options: nosniff`. No new package. | Image | Image ✔ (live test on the Development database, 22 requests, see "Image upload": real PNG/JPEG/GIF/WebP accepted by magic bytes; a text file sent as `image/png`, SVG, an SVG renamed `.png`, an empty file and a PNG header with 5 MB + 70 bytes all rejected with 400; a 7 MB body rejected with 413; served files carry `Content-Type: image/*`, `X-Content-Type-Options: nosniff`; a `.txt` file in the folder is not served; grep for `ImageSharp` in `*.cs`/`*.csproj`: 0 hits) |
-| 15 | Creating a user and its Tutor/Student profile happens in ONE `SaveChanges` (one transaction). | Tutor, Student (register commands) | |
+| 15 | Creating a user and its Tutor/Student profile happens in ONE `SaveChanges` (one transaction). | Tutor, Student (register commands) |; Tutor ✔ (`RegisterTutorCommandHandler` builds `new TutorEntity { User = user }` and calls `SaveChangesAsync` once, `grep -c SaveChangesAsync` shows 2 lines: the single call and a comment); Student open |
 | 16 | The frontend student chat uses the user id, not the student id. | Chat (frontend) | |
 | 17 | No `NullReferenceException` risk in login. | Auth | Auth ✔ (validators `NotEmpty` on Email and Password run in `ValidationBehavior` before the handler; the user lookup uses `?? throw`; no `!.`) |
 | 18 | Payment create-intent and student payments use the identity from the token, not an id from the URL or body. | Payment | |
 | 19 | The student weekly schedule returns 200 with an empty list, not 404. | Lesson | |
 | 20 | The login response uses a dedicated DTO, never the entity. | Auth (`LoginCommandDto`, `GetMeQueryDto`) | Auth ✔ (`LoginCommandDto` and `GetMeQueryDto` only; no entity is returned) |
-| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`); Auth frontend ✔ (grep in `src/app`: 0 hits; `auth-api.service.ts` and `users-api.service.ts` use `environment.apiUrl`); Subjects backend ✔ (grep for `localhost`/`http(s)://` in all new Subjects files: 0 hits); Subjects frontend ✔ (grep for `localhost` and `http(s)://` in `src/app`: 0 hits; `subjects-api.service.ts` and `categories-api.service.ts` use `environment.apiUrl`); Image backend ✔ (grep for `localhost` and `http(s)://` in all new Image files: 0 hits; only the relative `/uploads/images/{guid}.ext` is stored and returned); Image frontend ✔ (grep in `src/app`: 0 hits; `users-api.service.ts` uses `environment.apiUrl`, the `apiUrl` pipe is the only place that prepends the host) |
-| 22 | Tutors are filtered by price in the database, with no `ToListAsync` before filtering. | Tutor (search and admin list) | |
+| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`); Auth frontend ✔ (grep in `src/app`: 0 hits; `auth-api.service.ts` and `users-api.service.ts` use `environment.apiUrl`); Subjects backend ✔ (grep for `localhost`/`http(s)://` in all new Subjects files: 0 hits); Subjects frontend ✔ (grep for `localhost` and `http(s)://` in `src/app`: 0 hits; `subjects-api.service.ts` and `categories-api.service.ts` use `environment.apiUrl`); Image backend ✔ (grep for `localhost` and `http(s)://` in all new Image files: 0 hits; only the relative `/uploads/images/{guid}.ext` is stored and returned); Image frontend ✔ (grep in `src/app`: 0 hits; `users-api.service.ts` uses `environment.apiUrl`, the `apiUrl` pipe is the only place that prepends the host); Tutor backend ✔ (grep for `localhost` and `http(s)://` in all new Tutor files, controllers and the seeder: 0 hits; DTOs return the relative `ProfileImageUrl`); Tutor frontend open |
+| 22 | Tutors are filtered by price in the database, with no `ToListAsync` before filtering. | Tutor (search and admin list) |; Tutor backend ✔ (`ListTutorsQueryHandler` and `SearchTutorsQueryHandler` keep one `IQueryable` and end in `PageResult.FromQueryableAsync`; price, city, live, category and subject filters are `Where` on the query; grep for `AsEnumerable` and `ToList(` before the paging: 0 hits. The generated SQL was not inspected) |
 | 23 | The conversation list finds the last message per conversation in the database (group by), not by loading all messages. | Chat | |
-| 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | Auth ✔ (tokens use `TimeProvider`; the new queries store no times); Subjects ✔ (no times stored; the seeder uses the shared template `DateTime` property, Kind Local, same as City); other features open |
-| 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | City ✔ (handler uses `FromQueryableAsync`; grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(` in `Modules/Lookups`: 0 hits); Auth ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Auth`, `Modules/Identity` and both controllers: 0 hits); Subjects ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Subjects` and both controllers: only 4 `ToList()` hits, 2 on the in-memory request id list and 2 inside EF projections that are translated to SQL; no sync DB call); Image ✔ (grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(`, `File.WriteAllBytes(`, `File.ReadAllBytes(` in the new handler and `LocalFileStorage`: 0 hits; file writes use `FileStream` with `useAsync: true`; `File.Delete`/`File.Exists` in the best-effort delete are synchronous but tiny and have no async version) |
-| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either); Auth ✔ (Login, Logout, Refresh and CheckUsername have validators; `GetMeQuery` has no input); Subjects ✔ (3 commands, 3 command validators; extra validators for GetById, List and ListCategories queries); Subjects frontend ✔ (form validators compared with `CreateSubjectCommandValidator` / `UpdateSubjectCommandValidator`, see "Subjects frontend"); Image ✔ (`UploadMyProfileImageCommandValidator`: required, max `FileStorageOptions.MaxBytes`, magic-byte type; the frontend component checks type and size with the same limits) |
+| 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | Auth ✔ (tokens use `TimeProvider`; the new queries store no times); Subjects ✔ (no times stored; the seeder uses the shared template `DateTime` property, Kind Local, same as City); other features open; Tutor ✔ (`DeleteTutorCommandHandler` uses `TimeProvider`; no other time is stored) |
+| 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | City ✔ (handler uses `FromQueryableAsync`; grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(` in `Modules/Lookups`: 0 hits); Auth ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Auth`, `Modules/Identity` and both controllers: 0 hits); Subjects ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Subjects` and both controllers: only 4 `ToList()` hits, 2 on the in-memory request id list and 2 inside EF projections that are translated to SQL; no sync DB call); Image ✔ (grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(`, `File.WriteAllBytes(`, `File.ReadAllBytes(` in the new handler and `LocalFileStorage`: 0 hits; file writes use `FileStream` with `useAsync: true`; `File.Delete`/`File.Exists` in the best-effort delete are synchronous but tiny and have no async version); Tutor backend ✔ (grep for `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in the Tutor files: 0 hits; the only `ToList()` calls are on in-memory id lists and inside EF projections that translate to SQL) |
+| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either); Auth ✔ (Login, Logout, Refresh and CheckUsername have validators; `GetMeQuery` has no input); Subjects ✔ (3 commands, 3 command validators; extra validators for GetById, List and ListCategories queries); Subjects frontend ✔ (form validators compared with `CreateSubjectCommandValidator` / `UpdateSubjectCommandValidator`, see "Subjects frontend"); Image ✔ (`UploadMyProfileImageCommandValidator`: required, max `FileStorageOptions.MaxBytes`, magic-byte type; the frontend component checks type and size with the same limits); Tutor backend ✔ (every command has a validator: Register, UpdateMyProfile, Update, Delete, TutorSubjects Add, Remove; the three tutor-field validators share `TutorFieldsValidator<T>`; queries with input also have validators); Tutor frontend open |
 | 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | Auth ✔ (frontend: `login`/`refresh`/`logout`/`me` match `AuthController` `api/auth/*`; `check-username` matches `UsersController` `Users/check-username` with query `username`; checked by reading both sides); Subjects ✔ (6 service methods compared with `SubjectsController` and `CategoriesController`, see "Subjects frontend"); Image ✔ (`uploadMyProfileImage` posts `multipart/form-data`, field `file`, to `Users/me/profile-image`, matching `UsersController.UploadMyProfileImage` and the live test); Student, Lesson and the rest open |
-| 28 | No dead null checks after `ToList`. | Every feature | |
-| 29 | No duplicate queries (student fetched twice in login). | Auth (login, `GetMe`); every feature | Auth backend ✔ (`LoginCommandHandler` = 1 query, `GetMeQueryHandler` = 1 query); other features open |
+| 28 | No dead null checks after `ToList`. | Every feature |; Tutor backend ✔ (no null check after a `ToList` in the Tutor files) |
+| 29 | No duplicate queries (student fetched twice in login). | Auth (login, `GetMe`); every feature | Auth backend ✔ (`LoginCommandHandler` = 1 query, `GetMeQueryHandler` = 1 query); other features open; Tutor backend ✔ (register: one account query + one city query + one save; update: one load + one account query + one city query + one save; list/search/my subjects: one query each plus the count) |
 
 ### How the items interact with earlier proposals
 
@@ -337,7 +337,7 @@ Total: 2 + 11 + 4 + 4 + 3 + 6 + 3 + 15 + 4 + 4 = **56**.
 
 ### Parameters per graded list (the student needs at least 5)
 
-- **Subjects, new:** 4 filters now (`Name`, `DifficultyLevel`, `CategoryId`, `HasDescription`) plus `SortBy`, `SortDir` and paging. `MinTutors` is the 5th filter and arrives at the Tutor step (D-note in Technical debt). Counting sort and paging parameters, there are 8 today.
+- **Subjects, new:** 4 filters now (`Name`, `DifficultyLevel`, `CategoryId`, `HasDescription`) plus `SortBy`, `SortDir` and paging. `MinTutors` is the 5th filter and arrives at the Tutor step (D-note in Technical debt). Counting sort and paging parameters, there are 8 today. **Update (Tutor backend):** `MinTutors` and sort by `TutorCount` (plus `TutorCount` in the row) are built, so Subjects now has 5 filters, 2 sort fields and 2 paging parameters. The frontend part is in round 2.
 - **ReservationPayments, new:** the 7 old filters are kept. Sort and paging are added at the Payment step.
 
 ## Decisions
@@ -726,7 +726,13 @@ No open questions at the moment.
 
 ## Technical debt
 
-- **Subject delete ignores tutors (Subjects step).** Delete soft-deletes the subject and its `SubjectCategory` rows without checking use. When `TutorSubjectEntity` exists (Tutor step), `DeleteSubjectCommandHandler` must throw `MarketConflictException` if a tutor still uses the subject. Same for `ListSubjectsQuery`: add `MinTutors`, `TutorCount` and sort by `TutorCount` then.
+- **Subject delete and update now check tutors (done in the Tutor backend).** `DeleteSubjectCommandHandler` throws `MarketConflictException` when a `TutorSubject` row uses the subject, and `UpdateSubjectCommandHandler` throws it when a category that a tutor still teaches would be removed. `ListSubjectsQuery` has `MinTutors`, `TutorCount` and sort by `TutorCount`.
+
+- **Tutor delete does not look at lessons yet (Tutor step).** `DeleteTutorCommandHandler` soft-deletes the tutor, its subject rows and its user, and revokes the refresh tokens. When Lesson and Reservation exist, it must refuse or cancel them (the old code cascaded by hand). TODO is in the handler.
+- **Duplicate Username or Email race on registration (Tutor step).** The handler checks first and throws `MarketConflictException`, but two simultaneous registrations can both pass the check, and the second one then fails on the unique index. `MarketExceptionHandler` has no `DbUpdateException` mapping, so that case is a 500.
+- **Anonymous registration has no rate limit (Tutor step).** `POST Tutors/register` is public by design. Same class of problem as `Users/check-username`.
+- **`Users.Firstname` and `Lastname` have no length limit in the database (Tutor step).** The tutor validators limit them to 100, but the `Users` table columns are `nvarchar(max)`. Changing them is a `Users` migration, so it is left for Phase 4.
+- **Rating is never updated (D8, Tutor step).** `TutorEntity.Rating` is a `double` that stays 0 for new tutors. The search sorts by it by default, so with no reviews the order falls back to the id.
 
 - **Currency mismatch (D6).** Tutor rates are in KM (`HourlyRate` decimal), but Stripe charges in **EUR**, as in the old project. The number is charged as-is, so a 25 KM rate becomes 25 EUR. Needs a conversion or a single agreed currency.
 - **Time zones (D17).** Timestamps are UTC through `TimeProvider`. Lesson `StartTime`/`EndTime` are wall-clock and are compared with "now" after conversion to Europe/Sarajevo. Lessons are not stored with a zone; a user in another zone would see wrong times. `TimeZoneInfo` id differs between Windows (`Central Europe Standard Time`) and Linux (`Europe/Sarajevo`), so the conversion must handle both.
@@ -852,3 +858,147 @@ Rows 1 to 9 and 11 to 14 are from the first run. Row 10 was run again after the 
 **Professor's checklist, verified here:** #14 (the main one), #3, #4, #21, #25, #26, #27. Details are in the checklist table. Items not touched: #1, #2, #5 to #13, #15 to #20, #22 to #24, #28, #29. Item #24 (UTC): no time is stored by this step.
 
 **Graded functionalities:** untouched; nothing was dropped.
+
+## Tutor backend (built 2026-11-18, round 1, awaiting your migration and OK)
+
+Paths relative to `Market.Backend`. Plan approved with your answers: option A for the seed, public search only (student search comes with Student/Lesson), category filter as planned, Subject update conflict, validation defaults, Email filter. No migration created by me, no git, no new package, no frontend file.
+
+**Files created**
+- Domain: `Market.Domain/Entities/Tutoring/TutorEntity.cs`, `TutorSubjectEntity.cs`.
+- Infrastructure: `Database/Configurations/Tutoring/TutorConfiguration.cs`, `TutorSubjectConfiguration.cs`.
+- Application, `Modules/Tutoring/Tutors/`: `ITutorFields.cs`, `TutorFieldsValidator.cs` (rules shared by the three tutor commands), `TutorAccountChecks.cs` (username/email uniqueness in one query, city check); `Commands/Register`, `UpdateMyProfile`, `Update`, `Delete`; `Queries/GetMyProfile`, `GetPublicProfile`, `List`, `Search`. `Modules/Tutoring/TutorSubjects/`: `Commands/Add`, `Remove`; `Queries/ListMy`. Every folder has the Command or Query, Handler and Validator (plus Dto for queries; `GetMyProfile` has no input, so no validator).
+- API: `Controllers/TutorsController.cs`, `Controllers/TutorSubjectsController.cs`.
+
+**Files changed**
+- `Market.Domain/Entities/Subjects/SubjectEntity.cs` (read-only `TutorSubjects` navigation, no column).
+- `Market.Infrastructure/Database/DatabaseContext.cs`, `Market.Application/Abstractions/IAppDbContext.cs` (two DbSets).
+- `Market.Infrastructure/Database/Seeders/DynamicDataSeeder.cs` (`SeedTutorsAsync`, called after `SeedOrdersAsync`).
+- Subjects leftovers: `ListSubjectsQuery`, `ListSubjectsQueryDto`, `ListSubjectsQueryHandler`, `ListSubjectsQueryValidator` (`MinTutors`, `TutorCount`, sort `TutorCount`), `DeleteSubjectCommandHandler` (conflict when a tutor uses the subject), `UpdateSubjectCommandHandler` (conflict when a removed category is used by a tutor).
+
+**Endpoints and access** (`[Route("[controller]")]`)
+
+| Route | Access | Command / query |
+|---|---|---|
+| `POST Tutors/register` | anonymous | `RegisterTutorCommand`, returns `{ id }` |
+| `GET Tutors/search` | anonymous | `SearchTutorsQuery` |
+| `GET Tutors/{id}/public` | anonymous | `GetTutorPublicProfileQuery` |
+| `GET Tutors/me` | Tutor | `GetMyTutorProfileQuery` |
+| `PUT Tutors/me` | Tutor | `UpdateMyTutorProfileCommand` |
+| `GET Tutors` | Admin | `ListTutorsQuery` |
+| `PUT Tutors/{id}` | Admin | `UpdateTutorCommand` (id from the route) |
+| `DELETE Tutors/{id}` | Admin | `DeleteTutorCommand` |
+| `GET TutorSubjects/me` | Tutor | `ListMyTutorSubjectsQuery` |
+| `POST TutorSubjects/me` | Tutor | `AddMyTutorSubjectCommand` (`subjectId`, `categoryIds[]`) |
+| `DELETE TutorSubjects/me/{id}` | Tutor | `RemoveMyTutorSubjectCommand` |
+
+**Rules in the handlers**
+- Register: duplicate Username or Email gives `MarketConflictException` (checked with `IgnoreQueryFilters`, because the unique indexes include soft-deleted users); unknown city gives `MarketNotFoundException`; password hashed with `IPasswordHasher`; user and tutor are one object graph and one `SaveChangesAsync`. No photo (D26), no role from the client, returns the id only (D3).
+- Update (own and admin): all fields explicit; email (and username for the own update) is unique except for the user itself; admin update does not touch username, password or photo.
+- Delete: soft-deletes tutor, its `TutorSubject` rows and its user; sets `IsEnabled = false`; revokes the user's refresh tokens. The Lesson/Reservation check is a TODO (Technical debt).
+- Add subject: unknown subject is 404; a category that does not belong to the subject gives `MarketBusinessRuleException("category_not_in_subject")`; an existing row gives `MarketConflictException`; empty `categoryIds` means the whole subject (`CategoryId` null).
+- Remove subject: 404 for an unknown id, `MarketForbiddenException` when the row is not the caller's.
+- Public search, public profile: only tutors whose user is enabled. The public profile has no email, phone, username or age.
+- Search category rule (answer 3): `CategoryId` matches a row with that category, or a whole-subject row on a subject linked to it; with `SubjectId` and `CategoryId` together, the same row must match both.
+- Validation (answer 5): password 6 to 100; age 14 to 100; `HourlyRate` 0.01 to 1000 with at most 2 decimals; phone regex from the old form; `EmailAddress`; username 3 to 50 of `A-Z a-z 0-9 . _ -`; names 100; qualifications 500; availability and policy 300; years of experience 0 to 60.
+
+**Entities and database**
+- `Tutors`: `UserId` (FK `Users`, Restrict, unique filtered `[IsDeleted] = 0`), `Qualifications` 500, `YearsOfExperience`, `Availability` 300, `Policy` 300, `HourlyRate` `decimal(10,2)`, `IsLiveAvailable`, `Rating` (float).
+- `TutorSubjects`: `TutorId`, `SubjectId`, `CategoryId` (nullable); all three FKs Restrict; unique filtered index on (`TutorId`, `SubjectId`, `CategoryId`) (a NULL category counts as one value in SQL Server, so a second whole-subject row is rejected); index on `SubjectId`.
+
+**Seed (dynamic seeder, development only, runs when `Tutors` is empty)**
+- 5 old tutors with users (`liamTutor`, `oliviaTutor`, `mirzaProf`, `sabinaProf`, `edinProf`; emails and old passwords kept, hashed), rates 25, 30, 28, 35, 32 as `decimal`, 15 `TutorSubject` rows with `CategoryId = null` using the static subject ids.
+- Deviations to note: the old `IsLiveAvailable` was empty in the old seed, so I set it (liam, mirza, edin: true; olivia, sabina: false) to give the in-person filter data. The existing `tutor@market.local` gets a profile (subjects 7 and 27, rate 20, live true), and its empty first and last name are filled with "Demo" and "Tutor", and its city with 1 if empty. Passwords of the new users: `liam123`, `olivia123`, `mirza123`, `sabina123`, `edin123`.
+- No `HasData` for tutors, so the migration has **no seed rows**.
+
+**Migration you run** (from `Market.Backend`; adjust the project names if you used other ones for `wip-subjects`):
+
+```
+dotnet ef migrations add wip-tutors --project Market.Infrastructure --startup-project Market.API
+dotnet ef database update --project Market.Infrastructure --startup-project Market.API
+```
+
+It creates the tables `Tutors` and `TutorSubjects` with their filtered unique indexes and the `SubjectId` index. `Users` is unchanged, so no `database drop`. On the next start the dynamic seeder fills the tables. Do not start the API before the migration is applied: the seeder would fail on the missing table.
+
+**Build:** `dotnet build` in `Market.Backend`: 0 errors, 33 warnings (the same existing ones; none from the new Tutoring files; the three CS8618 warnings in `SubjectEntity`/`CategoryEntity` existed before).
+
+**Parameter comparison (rule D25)**
+
+| List | Old | New | Missing |
+|---|---|---|---|
+| Admin `GET Tutors` | filters `FirstName`, `LastName`, `CityId`, `MaxHourlyRate` (string), `IsLiveAvailable`; the old UI also had an email filter (in memory); no sort, no paging | 7 filters: `FirstName`, `LastName`, `Email`, `CityId`, `MinHourlyRate`, `MaxHourlyRate`, `IsLiveAvailable`; `SortBy` (`FirstName`, `LastName`, `City`, `HourlyRate`, `YearsOfExperience`, `Rating`), `SortDir`; `paging.page`, `paging.pageSize` | none |
+| Search `GET Tutors/search` | filters `SubjectId`, `CategoryId`, `MinPrice`, `MaxPrice`, `CityId`, `InPersonAvailable` (POST body); fixed order by `Rating`; no paging | those 6 plus `Search` (name); `SortBy` (`Rating` default, `HourlyRate`, `YearsOfExperience`, `Name`), `SortDir` (default `desc`); paging. The result now has `Id` | none |
+| My subjects `GET TutorSubjects/me` | `tutorId`, `page`, `pageSize` | `Search`, `SubjectId`, `CategoryId`, `SortBy` (`SubjectName`, `DifficultyLevel`, `CategoryName`), `SortDir`, paging; `tutorId` is gone (token) | none |
+| Subjects `GET Subjects` (leftover) | `MinTutors`, sort `TutorCount`, `TutorCount` in the row | built | none left |
+
+Note on the "7 filters": my plan already counted `Email` among 6 admin filters, so I added `MinHourlyRate` as the 7th (the old admin screen only had a maximum). Tell me if you prefer a different 7th filter.
+
+**Professor's checklist, verified here (backend):** #1, #3, #4 (by reading), #5, #9, #10, #15, #21 (backend), #22 (by reading, SQL not inspected), #24, #25, #26 (backend), #28, #29. Greps run: `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(`, `AsEnumerable`, `localhost`, `http(s)://`, `Parse`, `TakeWhile`, `string HourlyRate`, `PasswordHash = "`, `check-password`, role properties in the register command, and the controller attributes. Open for the frontend (round 2): #2, #13 (validator), #21, #26, #27.
+
+**Not verified:** no endpoint was called and the app was not started (the tables do not exist until you migrate). The generated SQL (especially `TutorCount` and the category predicate) was not inspected. The seeder was not run. `Market.Tests` was built but not run.
+
+**Live test plan (after your migration, same rules as the Image step):** Development database only, test rows and files cleaned up, process stopped, real status codes reported. Planned cases: register (valid, duplicate username, duplicate email, bad phone, role field in the body ignored, 2 users rows checked after one registration), login as the new tutor, `GET/PUT Tutors/me`, search with each filter and each sort, public profile (and 404 for an unknown id), admin list with filters, sort and paging, admin update and delete (and login refused after delete), `TutorSubjects/me` add, duplicate (409), wrong category (400), remove another tutor's row (403), and anonymous and wrong-role calls (401, 403), plus `DELETE Subjects/{id}` for a subject with tutors (409), `MinTutors` and sort `TutorCount`.
+
+## Tutor backend: delete bug and live test (2026-11-18)
+
+### Bug: `DELETE /Tutors/{id}` returned 500 (found by you in Swagger)
+
+- **Error:** `InvalidOperationException: The association between entity types 'MarketUserEntity' and 'TutorEntity' has been severed...` in `DeleteTutorCommandHandler`.
+- **Cause:** the handler called `ctx.Users.Remove(tutor.User)` while the tutor still pointed to that user. EF marks the principal (`User`) as Deleted, nulls the required `Tutor.User` navigation of the tracked dependent, and throws.
+- **About the soft-delete mechanism:** the entities have no `Remove()` method of their own (`BaseEntity` has only `Id`, `IsDeleted`, `CreatedAtUtc`, `ModifiedAtUtc`). The template soft delete is `DbSet.Remove(entity)`, and `DatabaseContext.ApplyAuditAndSoftDelete` (`Database/DatabaseConfiguration.cs`, the `EntityState.Deleted` case) turns it into `IsDeleted = true` at `SaveChanges`. `DeleteSubjectCommandHandler` uses the same `DbSet.Remove`. So `Remove` itself was not the mistake; removing the **principal** was.
+- **Fix (`Market.Application/Modules/Tutoring/Tutors/Commands/Delete/DeleteTutorCommandHandler.cs`):** the user is no longer passed to `Remove`. The handler sets `tutor.User.IsEnabled = false` and `tutor.User.IsDeleted = true` directly (the same flag the soft-delete step sets; `ModifiedAtUtc` is set by the Modified branch). The tutor and its `TutorSubject` rows still go through `DbSet.Remove` (they are dependents, so EF has no association to sever). The refresh tokens are revoked (`IsRevoked`, `RevokedAtUtc`). Everything is one `SaveChangesAsync`. A comment in the handler explains why.
+- **Grep for the same mistake** (`.Remove(` and `RemoveRange` on DbSets, in the Tutoring files and the seeder):
+  - `DeleteTutorCommandHandler`: `ctx.TutorSubjects.Remove(link)` (dependent, fine), `ctx.Tutors.Remove(tutor)` (dependent of User, fine), and the broken `ctx.Users.Remove(tutor.User)` (fixed).
+  - `RemoveMyTutorSubjectCommandHandler`: `ctx.TutorSubjects.Remove(row)` (a leaf, fine).
+  - `DynamicDataSeeder`: no `Remove`, no `RemoveRange`.
+  - `RemoveRange` exists only in the template's `UpdateOrderCommandHandler` (`OrderItems`, a leaf); not touched. The existing `DeleteSubjectCommandHandler` removes the join rows and then the subject in one call; the live test below (delete of a subject) passed.
+- **Rule for later steps (Student, Lesson, Reservation):** do not `Remove` a principal while its dependents are tracked and not removed; for a user, set the flags.
+
+### Live test (Development database `eInstrukcije2025`, API on `http://localhost:5177`)
+
+Rules as in the Image step: Development database only, test rows cleaned up, process stopped, real status codes. About 150 requests, run with three scripts in the session scratchpad. Test users `zztutor1`, `zztutor2`, `zztutor3`; the tutor `amarTutor` you created was not touched.
+
+**Results (all expected codes matched, except the three cases explained below the table)**
+
+| Area | Cases and real codes |
+|---|---|
+| Register | valid 200 (new `{id}`); body with `isAdmin`, `isStudent`, `role`, `userId` 200 and the DB row has `IsAdmin=0`, `IsStudent=0`, `IsTutor=1` (extra fields ignored); duplicate username 409, other case 409, duplicate email 409, other case 409, duplicate seed username 409; bad phone 400, bad email 400, short password 400, age 10 400, rate 0 / 1001 / 10.123 all 400, username with a space 400, empty body 400; unknown city 404. DB: password hashes 84 chars, never the plain text; one user row and one tutor row per registration |
+| Login, `Tutors/me` | login 200; `GET /Tutors/me` 200 (tutor), 401 (no token), 403 (student), 403 (admin); `PUT /Tutors/me` 200, changes visible; email of another user 409; username of another user 409; bad phone 400; no token 401; student 403; `id`, `userId`, `tutorId` in the body ignored (200) and tutors 1 and 2 unchanged |
+| TutorSubjects | add whole subject 200, duplicate 409, with category 200, `[3,4]` with 4 existing 409, category not in subject 409 (see below), unknown subject 404, duplicate ids 400, subjectId 0 400, student 403, no token 401, admin 403; list 200 with sort (`DifficultyLevel`, `CategoryName`), `search`, `subjectId`, `categoryId`, paging (page 2 size 1: total 4, 4 pages, 1 item), bad sort 400, student 403, no token 401; remove own row 200 (DB: `IsDeleted=1`), again 404, id 0 400, another tutor's row **403** (DB: that row untouched), student 403, no token 401; adding the same subject again after the soft delete 200 |
+| Search (anonymous) | no filter: total 9, equal to the SQL count; `subjectId`, `subjectId+categoryId` (4 and 3: a tutor with an explicit category row and a tutor with a whole-subject row were both found, as planned), `categoryId` only, `minPrice`, `maxPrice`, both, `cityId`, `inPersonAvailable=true` (7, equal to SQL), `false` (no filter), `search`: all 200, and each total equal to the SQL count where one was compared; all 4 sort fields and both directions in the right order; paging 200; bad `sortBy`, bad `sortDir`, min > max, negative price, `subjectId=0` all 400; the result has no email or phone and the image URL is relative |
+| Public profile | 200 (no email, phone, username, age), unknown id 404, id 0 400 |
+| Admin list | no filter 9 (SQL 9); `firstName`, `lastName`, `email`, `cityId`, `minHourlyRate+maxHourlyRate`, `maxHourlyRate`, `isLiveAvailable=false` all 200 and equal to the SQL counts; the 6 sort fields desc 200; paging page 2 size 3 200; bad `sortBy` 400, min > max 400; tutor 403, student 403, no token 401 |
+| Admin update | valid 200 (DB checked); email of another user 409; unknown tutor 404; age 3 400; unknown city 404; tutor 403; no token 401; `username` and `password` in the body ignored (username still `zztutor2`) |
+| Subjects leftovers | `minTutors=2` sorted by `TutorCount` desc: `7:3 1:2 2:2`, equal to the SQL; `minTutors=1`: 16 subjects, equal to SQL; sort asc 200; `minTutors=-1` 400; `DELETE /Subjects/1` (tutors teach it) **409**; `PUT /Subjects/1` removing category 4 (a tutor teaches it) **409** and the subject unchanged (`ModifiedAtUtc` still NULL) |
+
+**The delete flow you asked for (register, delete as admin, check everything)**
+
+| Step | Real result |
+|---|---|
+| register `zztutor3`, login (2 refresh tokens), add 2 subjects | 200, 200, 200, 200 |
+| `DELETE /Tutors/{id}` as tutor / student / no token / id 0 / unknown id | 403 / 403 / 401 / 400 / 404 |
+| **`DELETE /Tutors/{id}` as admin** | **200** (before the fix: 500) |
+| DB after | `Users`: `IsDeleted=1`, `IsEnabled=0`, `ModifiedAtUtc` set; `Tutors`: `IsDeleted=1`; `TutorSubjects`: 2 rows, both `IsDeleted=1`; `RefreshTokens`: 2 rows, both `IsRevoked=1` with `RevokedAtUtc` set. All in one save |
+| login with the deleted user | 409 (invalid credentials) |
+| refresh with its old refresh token | 409 (invalid or expired) |
+| old access token on `GET /Tutors/me` | 404 (the token itself stays valid until it expires, 15 minutes; the profile is gone) |
+| `GET /Tutors` (admin) and `GET /Tutors/search` | the tutor is missing (9 rows, as before the registration) |
+| `GET /Tutors/{id}/public` | 404 |
+| delete the same tutor again | 404 |
+| **register the same username again / the same email again** | **409 / 409** (not 500) |
+| `GET /Users/check-username?username=zztutor3` | `isAvailable=false` (the unique index still reserves it) |
+| a subject only that tutor taught: delete before / after the tutor delete | 409 / 200 (soft-deleted tutor rows no longer block) |
+| delete of `zztutor2` (a tutor without subjects) as admin | 200 |
+
+**Three mismatches, none of them a backend bug**
+1. `POST /TutorSubjects/me` with a category not linked to the subject returns **409**, not 400, because the template's `MarketExceptionHandler` maps `MarketBusinessRuleException` to 409. My plan said 400. (A first run showed 200 for subject 2 + category 3, but subject 2 is linked to category 3 in the seed; a rerun with category 1, which is not linked, gave 409 with "One or more categories do not belong to this subject.")
+2. A login with the wrong password "wrong" gave 400, because the login validator requires at least 6 characters (Step 0). With "wrong123" it returned 409.
+3. A first run of the registration cases failed with 400 for every request, because my curl script sent the letter s-caron in a non-UTF-8 encoding; this was a test-script problem. The script now sends a JSON escape. Nothing was created in that run (checked in the database).
+
+**Fixes made during this round:** one, the `DeleteTutorCommandHandler` fix above. No other code changed.
+
+**Clean-up (checked with queries)**
+- The API process I started (PID 3944) was stopped; nothing listens on 5177.
+- Removed with SQL (ids above the baseline, `sqlcmd -I`): my 3 test users, 3 test tutors, their `TutorSubjects`, all `RefreshTokens` created by my logins (including those of `admin`, `student` and `tutor@market.local`), and the test subject `ZzTestSubject` (id 30). Identity columns of `Users`, `Tutors`, `TutorSubjects` and `RefreshTokens` were reseeded to the baseline. Counts are back to the baseline: Users 14, Tutors 7, TutorSubjects 17, RefreshTokens 18, 0 soft-deleted `TutorSubjects`. `Subjects` has 27 rows (your ids 28 and 29 untouched; the `Subjects.Id` identity was not reseeded).
+- `amarTutor` (user 14, tutor 7) was not touched. `Subjects` 1 and 7 have `ModifiedAtUtc = NULL` (not modified). No files were created (the tests never upload images).
+
+**Not tested:** the generated SQL was not captured (only result counts were compared with SQL counts); concurrent duplicate registrations (the race in Technical debt); what happens after the access token of a deleted user expires (it stays valid for up to 15 minutes, but every tutor endpoint then answers 404).

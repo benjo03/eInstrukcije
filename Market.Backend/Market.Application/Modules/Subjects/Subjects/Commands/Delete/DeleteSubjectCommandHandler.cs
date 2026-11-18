@@ -12,7 +12,8 @@ public class DeleteSubjectCommandHandler(IAppDbContext context)
         if (subject is null)
             throw new MarketNotFoundException("Subject not found.");
 
-        // TODO (Tutor step): throw MarketConflictException if a tutor still uses this subject.
+        if (await context.TutorSubjects.AnyAsync(x => x.SubjectId == request.Id, cancellationToken))
+            throw new MarketConflictException("The subject cannot be deleted because a tutor still teaches it.");
 
         // Soft delete does not cascade, so the join rows are removed here.
         foreach (var link in subject.SubjectCategories)

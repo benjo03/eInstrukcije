@@ -8,9 +8,15 @@ public sealed class ListSubjectsQueryValidator : AbstractValidator<ListSubjectsQ
             .GreaterThan(0).When(x => x.CategoryId.HasValue)
             .WithMessage("CategoryId must be a positive value.");
 
+        RuleFor(x => x.MinTutors)
+            .GreaterThanOrEqualTo(0).When(x => x.MinTutors.HasValue)
+            .WithMessage("MinTutors cannot be negative.");
+
         RuleFor(x => x.SortBy)
-            .Must(v => v == ListSubjectsQuery.SortByName || v == ListSubjectsQuery.SortByDifficultyLevel)
-            .WithMessage($"SortBy must be '{ListSubjectsQuery.SortByName}' or '{ListSubjectsQuery.SortByDifficultyLevel}'.");
+            .Must(v => v == ListSubjectsQuery.SortByName
+                    || v == ListSubjectsQuery.SortByDifficultyLevel
+                    || v == ListSubjectsQuery.SortByTutorCount)
+            .WithMessage($"SortBy must be '{ListSubjectsQuery.SortByName}', '{ListSubjectsQuery.SortByDifficultyLevel}' or '{ListSubjectsQuery.SortByTutorCount}'.");
 
         RuleFor(x => x.SortDir)
             .Must(v => v == "asc" || v == "desc")

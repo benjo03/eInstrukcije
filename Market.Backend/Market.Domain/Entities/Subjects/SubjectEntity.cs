@@ -1,4 +1,5 @@
 using Market.Domain.Common;
+using Market.Domain.Entities.Tutoring;
 
 namespace Market.Domain.Entities.Subjects;
 
@@ -26,6 +27,11 @@ public class SubjectEntity : BaseEntity
     /// Categories (topics) linked to this subject. Read-only: changes are made through <see cref="SubjectCategoryEntity"/>.
     /// </summary>
     public IReadOnlyCollection<SubjectCategoryEntity> SubjectCategories { get; private set; } = new List<SubjectCategoryEntity>();
+
+    /// <summary>
+    /// Tutors teaching this subject. Read-only: changes are made through <see cref="TutorSubjectEntity"/>.
+    /// </summary>
+    public IReadOnlyCollection<TutorSubjectEntity> TutorSubjects { get; private set; } = new List<TutorSubjectEntity>();
 
     /// <summary>
     /// Single source of truth for technical/business constraints.
