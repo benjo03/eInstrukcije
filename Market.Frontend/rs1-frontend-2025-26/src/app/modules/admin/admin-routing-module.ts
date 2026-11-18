@@ -8,6 +8,8 @@ import { ProductsEditComponent } from './catalogs/products/products-edit/product
 import { ProductCategoriesComponent } from './catalogs/product-categories/product-categories.component';
 import {AdminOrdersComponent} from './orders/admin-orders.component';
 import {AdminSettingsComponent} from './admin-settings/admin-settings.component';
+import { SubjectsComponent } from './subjects/subjects.component';
+import { myAuthGuard, myAuthData } from '../../core/guards/my-auth-guard';
 
 const routes: Routes = [
   {
@@ -32,6 +34,14 @@ const routes: Routes = [
       {
         path: 'product-categories',
         component: ProductCategoriesComponent,
+      },
+
+      // SUBJECTS (the parent 'admin' route already requires admin; repeated here to be explicit)
+      {
+        path: 'subjects',
+        component: SubjectsComponent,
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAuth: true, requireAdmin: true }),
       },
 
       {

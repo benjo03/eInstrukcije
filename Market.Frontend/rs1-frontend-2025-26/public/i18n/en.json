@@ -34,9 +34,64 @@
       "PRODUCTS": "Products",
       "ORDERS_SECTION": "ORDERS",
       "ORDERS": "Orders Overview",
+      "SUBJECTS_SECTION": "SUBJECTS",
+      "SUBJECTS": "Subjects",
       "SYSTEM": "SYSTEM",
       "SETTINGS": "Settings",
       "LOGOUT": "Logout"
+    }
+  },
+  "SUBJECTS": {
+    "TITLE": "Subjects",
+    "SUBTITLE": "Manage subjects and their categories",
+    "NEW_SUBJECT": "New Subject",
+    "ERROR_LOAD": "Failed to load subjects.",
+    "NO_DATA": "No subjects to display",
+    "NO_DATA_FILTER": "No subjects match the filters",
+    "LEVELS": {
+      "PRIMARY": "Primary school",
+      "SECONDARY": "Secondary school"
+    },
+    "FILTERS": {
+      "NAME": "Name",
+      "NAME_PLACEHOLDER": "Type to filter...",
+      "DIFFICULTY": "Difficulty level",
+      "CATEGORY": "Category",
+      "DESCRIPTION": "Description",
+      "ALL": "All",
+      "HAS_DESCRIPTION": "Has description",
+      "NO_DESCRIPTION": "No description",
+      "RESET": "Reset"
+    },
+    "TABLE": {
+      "NAME": "Name",
+      "DIFFICULTY": "Difficulty level",
+      "DESCRIPTION": "Description",
+      "CATEGORIES": "Categories",
+      "ACTIONS": "Actions"
+    },
+    "ACTIONS": {
+      "EDIT_TOOLTIP": "Edit subject",
+      "DELETE_TOOLTIP": "Delete subject"
+    },
+    "FORM": {
+      "TITLE_CREATE": "New Subject",
+      "TITLE_EDIT": "Edit Subject",
+      "NAME": "Name",
+      "DIFFICULTY": "Difficulty level",
+      "DESCRIPTION": "Description",
+      "CATEGORIES": "Categories",
+      "LOADING": "Loading...",
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "UPDATE": "Update"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Are you sure you want to delete subject \"{{name}}\"?",
+      "SUCCESS_CREATE": "Subject created successfully.",
+      "SUCCESS_UPDATE": "Subject updated successfully.",
+      "SUCCESS_DELETE": "Subject deleted successfully.",
+      "ERROR_DELETE": "Error deleting subject."
     }
   },
   "PRODUCT_CATEGORIES": {

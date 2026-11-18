@@ -8,7 +8,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 |---|---|---|---|
 | Auth + users (Admin/Student/Tutor) | done | done (login, guard, roles, `me()` and `checkUsername()` api-services; no registration yet) | `c2c4651` auth backend, `9fa6158` auth frontend |
 | City | done | done (api-service only; no screen yet) | `989f00e` city backend, `5ae86ce` city frontend api-service |
-| Category + Subject + SubjectCategory | built, awaiting your migration (`wip-subjects`) and OK | todo | |
+| Category + Subject + SubjectCategory | built, awaiting your migration (`wip-subjects`) and OK | built (`ng build` OK), awaiting browser test and your OK | |
 | Image upload | todo | todo | |
 | Tutor (profile, admin, registration, search, TutorSubject) | todo | todo | |
 | Student (+ StudentSubjects) | todo | todo | |
@@ -269,13 +269,13 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 | 18 | Payment create-intent and student payments use the identity from the token, not an id from the URL or body. | Payment | |
 | 19 | The student weekly schedule returns 200 with an empty list, not 404. | Lesson | |
 | 20 | The login response uses a dedicated DTO, never the entity. | Auth (`LoginCommandDto`, `GetMeQueryDto`) | Auth ✔ (`LoginCommandDto` and `GetMeQueryDto` only; no entity is returned) |
-| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`); Auth frontend ✔ (grep in `src/app`: 0 hits; `auth-api.service.ts` and `users-api.service.ts` use `environment.apiUrl`); Subjects backend ✔ (grep for `localhost`/`http(s)://` in all new Subjects files: 0 hits); Subjects frontend open |
+| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`); Auth frontend ✔ (grep in `src/app`: 0 hits; `auth-api.service.ts` and `users-api.service.ts` use `environment.apiUrl`); Subjects backend ✔ (grep for `localhost`/`http(s)://` in all new Subjects files: 0 hits); Subjects frontend ✔ (grep for `localhost` and `http(s)://` in `src/app`: 0 hits; `subjects-api.service.ts` and `categories-api.service.ts` use `environment.apiUrl`) |
 | 22 | Tutors are filtered by price in the database, with no `ToListAsync` before filtering. | Tutor (search and admin list) | |
 | 23 | The conversation list finds the last message per conversation in the database (group by), not by loading all messages. | Chat | |
 | 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | Auth ✔ (tokens use `TimeProvider`; the new queries store no times); Subjects ✔ (no times stored; the seeder uses the shared template `DateTime` property, Kind Local, same as City); other features open |
 | 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | City ✔ (handler uses `FromQueryableAsync`; grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(` in `Modules/Lookups`: 0 hits); Auth ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Auth`, `Modules/Identity` and both controllers: 0 hits); Subjects ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Subjects` and both controllers: only 4 `ToList()` hits, 2 on the in-memory request id list and 2 inside EF projections that are translated to SQL; no sync DB call) |
-| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either); Auth ✔ (Login, Logout, Refresh and CheckUsername have validators; `GetMeQuery` has no input); Subjects ✔ (3 commands, 3 command validators; extra validators for GetById, List and ListCategories queries) |
-| 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | Auth ✔ (frontend: `login`/`refresh`/`logout`/`me` match `AuthController` `api/auth/*`; `check-username` matches `UsersController` `Users/check-username` with query `username`; checked by reading both sides); Student, Lesson and the rest open |
+| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either); Auth ✔ (Login, Logout, Refresh and CheckUsername have validators; `GetMeQuery` has no input); Subjects ✔ (3 commands, 3 command validators; extra validators for GetById, List and ListCategories queries); Subjects frontend ✔ (form validators compared with `CreateSubjectCommandValidator` / `UpdateSubjectCommandValidator`, see "Subjects frontend") |
+| 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | Auth ✔ (frontend: `login`/`refresh`/`logout`/`me` match `AuthController` `api/auth/*`; `check-username` matches `UsersController` `Users/check-username` with query `username`; checked by reading both sides); Subjects ✔ (6 service methods compared with `SubjectsController` and `CategoriesController`, see "Subjects frontend"); Student, Lesson and the rest open |
 | 28 | No dead null checks after `ToList`. | Every feature | |
 | 29 | No duplicate queries (student fetched twice in login). | Auth (login, `GetMe`); every feature | Auth backend ✔ (`LoginCommandHandler` = 1 query, `GetMeQueryHandler` = 1 query); other features open |
 
@@ -308,7 +308,7 @@ The student's graded functionalities (56 points). Old project read only; "old" p
 |---|---|---|---|---|
 | Login and logout | 2 | BE: Auth (done). FE: Auth (done) | `POST api/Login/login` (FE `login/login.component.ts`); logout `POST auth/logout` (legacy token system, `modules/auth/logout`) | none (list n/a) |
 | JWT + refresh token | 11 | BE: Auth (done: login, `RefreshTokenEntity`, `refresh`, `logout`, policies). FE: Auth (done: interceptor, guard, roles). **To verify at the end:** automatic refresh on 401 in the interceptor | `POST api/Login/login` (JWT), `POST api/RefreshTokenEndpoint/refresh`. The old frontend stores `refreshToken` in `localStorage` but **never calls refresh** (grep: no caller) | none |
-| CRUD with filters and FE + BE validation: **Subjects** | 4 | BE: Subjects (built, awaiting migration). FE: Subjects frontend (todo): `admin/subjects` list + `subject-upsert` dialog, Reactive Forms with validators matching the backend validators | `SubjectEndpoint`: `GET search`, `GET {id}`, `POST`, `PUT {id}`, `DELETE {id}`; FE `admin/subject-management` | **Filters (5):** `Name`, `DifficultyLevel`, `CategoryId`, `HasDescription`, `MinTutors`. **Sort (2):** `SortBy` (`Name`/`DifficultyLevel`/`TutorCount`), `SortDir`. **Paging (2):** `PageNumber`, `PageSize` (default 20, clamped 1–100). The old screen sent `PageSize` 10 and had a search button, no live filter, no sort UI. |
+| CRUD with filters and FE + BE validation: **Subjects** | 4 | BE: Subjects (built, awaiting migration). FE: Subjects frontend (built, browser test pending): `admin/subjects` list + `subject-upsert` dialog, Reactive Forms with validators matching the backend validators | `SubjectEndpoint`: `GET search`, `GET {id}`, `POST`, `PUT {id}`, `DELETE {id}`; FE `admin/subject-management` | **Filters (5):** `Name`, `DifficultyLevel`, `CategoryId`, `HasDescription`, `MinTutors`. **Sort (2):** `SortBy` (`Name`/`DifficultyLevel`/`TutorCount`), `SortDir`. **Paging (2):** `PageNumber`, `PageSize` (default 20, clamped 1–100). The old screen sent `PageSize` 10 and had a search button, no live filter, no sort UI. |
 | CRUD with filters and FE + BE validation: **ReservationPayments** | 4 | BE: Payment (todo). FE: Payment (todo): `admin/reservation-payments` list + edit dialog. Status stays read-only (see D24); the exact editable fields are decided at the Payment step | `ReservationPaymentsAdminEndpoint` (`api/admin/reservation-payments`): `GET`, `GET {id}`, `PUT {id}`, `DELETE {id}`. **There is no create in the old project**, so create is new work. FE `admin/reservation-payment-management` | **Filters (7):** `Status`, `StudentId`, `TutorId`, `DateFrom`, `DateTo` (both on `Reservation.ReservationDate`, not on `PaymentDate`), `MinAmount`, `MaxAmount`. Backend checks `DateFrom <= DateTo` and `MinAmount <= MaxAmount`. **Sort:** none (fixed `OrderByDescending(ReservationDate)`). **Paging:** none (returns a full `List`). |
 | Backend paging and backend filter | 3 | Every list endpoint, graded on Subjects and ReservationPayments. Subjects BE: Subjects (built, `PageResult` + filters in the database). ReservationPayments BE: Payment. **Paging and sort must be added** to ReservationPayments, because the old endpoint has none | see rows above and "Other old list endpoints" below | see rows above |
 | Live filter | 6 | FE: Subjects frontend (new: the old screen needed a button); FE: Payment (ReservationPayments); also tutor search at the Tutor step. `valueChanges` with `debounceTime` (300 ms) and `distinctUntilChanged`, `switchMap` so old responses are dropped, no page reload | Old live filters: `admin/reservation-payment-management` (`valueChanges`, `debounceTime(300)`), `admin/tutor-management`, `public/tutor-search`, `student/tutor-search`. Old subject screen: button only | n/a (same parameters as the list) |
@@ -629,6 +629,91 @@ Built as in "Subjects step plan". No migration created, no git, no new packages.
 **Build:** `dotnet build` in `Market.Backend`: 0 errors, 31 warnings. The 4 new ones are CS8618 on the non-nullable `Name` and `DifficultyLevel` of the new entities, the same as in `CityEntity` and `ProductCategoryEntity`.
 
 **Not verified:** the app was not started and no endpoint was called (the tables do not exist until you migrate). The filtered unique index uses `[IsDeleted] = 0`, SQL Server syntax, and the SQL that EF generates for the list query was not inspected.
+
+### Subjects frontend (built 2026-11-18, awaiting browser test and your OK)
+
+Paths relative to `Market.Frontend/rs1-frontend-2025-26` (FE = `src/app`). No git, no new packages, no backend change, no migration.
+
+**Files created**
+- `FE/api-services/subjects/subjects-api.model.ts`, `subjects-api.service.ts`: `list`, `getById`, `create`, `update`, `delete`.
+- `FE/api-services/categories/categories-api.model.ts`, `categories-api.service.ts`: `list` only (D11).
+- `FE/modules/admin/subjects/subjects.component.ts|html|scss`: list screen (`BaseListPagedComponent`, `standalone: false`).
+- `FE/modules/admin/subjects/subject-upsert/subject-upsert.component.ts|html|scss`: create/edit dialog (`BaseFormComponent`, `standalone: false`).
+- `FE/modules/admin/subjects/services/subject-form.service.ts`: Reactive Form, validators, error keys, `extractApiErrorMessage`.
+- `FE/modules/admin/subjects/subject-difficulty-levels.ts`: **the one shared constant** (`osnovna skola`, `srednja skola`) used by the list filter and the dialog select.
+
+**Files changed**
+- `FE/modules/admin/admin-module.ts` (declares both components in the existing lazy `AdminModule`), `admin-routing-module.ts` (route `subjects` with `myAuthGuard` and `requireAuth` + `requireAdmin`, repeated on the child although the parent `admin` route already has them), `admin-layout/admin-layout.component.html` (menu section + entry to `/admin/subjects`), `shared/services/dialog-helper.service.ts` (`subject` block), `public/i18n/bs.json` and `en.json` (`SUBJECTS` block, `ADMIN_PANEL.MENU.SUBJECTS_SECTION`, `ADMIN_PANEL.MENU.SUBJECTS`).
+
+**What the screen does**
+- Backend paging with `app-fit-paginator-bar`, page size 10 (paginator options 5/10/20/50).
+- Live filter: `valueChanges` of the filter form, `debounceTime(300)`, `distinctUntilChanged`, then a `reload$` Subject with `switchMap`, so a stale response is dropped. No search button. Filters: Name (text), DifficultyLevel (select), Category (select, filled from `GET /Categories` with `new ListCategoriesRequest()`), HasDescription (select).
+- Sorting: `matSort` on the Name and DifficultyLevel headers, sent as `sortBy` (`Name` / `DifficultyLevel`) and `sortDir` (`asc` / `desc`); `matSortDisableClear` so there is no unsorted state. Any filter, sort or page size change resets the page to 1.
+- Create / edit in a dialog, delete with `fit-confirm-dialog` (after deleting the last row of a page it goes back one page).
+- Errors: validation messages per field (translated); a backend error (400 validation, 404, 409) is shown as text in the dialog (`serverError`), and a failed delete shows the backend message in an error dialog.
+
+**Access.** Admin: menu entry "Predmeti / Subjects" -> `/admin/subjects`. Anonymous: redirected to `/auth/login`. Tutor and student: redirected to their default route (`/`) by the guard. Backend: `POST`, `PUT`, `DELETE` and `GET /Subjects/{id}` return 403 for a non-admin token.
+
+**Build:** `ng build --configuration development`: exit 0, 0 errors (only the existing Sass deprecation warnings). The production build was not run (known budget failure, see Technical debt). The new component styles are small; the `anyComponentStyle` budget was not measured.
+
+**Checklist verification (by reading, grep and build)**
+- **#21:** grep for `localhost` and `https?://` in `src/app`: 0 hits. Both api-services build the URL from `environment.apiUrl`.
+- **#27 (URLs 1:1 with the backend):**
+
+| Frontend method | Request | Backend action |
+|---|---|---|
+| `SubjectsApiService.list` | `GET {apiUrl}/Subjects` (query `name`, `difficultyLevel`, `categoryId`, `hasDescription`, `sortBy`, `sortDir`, `paging.page`, `paging.pageSize`) | `SubjectsController.List` (`[HttpGet]`, `[FromQuery] ListSubjectsQuery`, anonymous) |
+| `getById` | `GET /Subjects/{id}` | `GetById` (`[HttpGet("{id:int}")]`, admin) |
+| `create` | `POST /Subjects` body `CreateSubjectCommand`; returns `{ id }` | `Create` (`CreatedAtAction` with `new { id }`, admin) |
+| `update` | `PUT /Subjects/{id}` body `UpdateSubjectCommand` (no `Id` in the body: it is `[JsonIgnore]` and comes from the route) | `Update` (admin) |
+| `delete` | `DELETE /Subjects/{id}` | `Delete` (admin) |
+| `CategoriesApiService.list` | `GET /Categories` (query `search`, `subjectId`, `paging.*`) | `CategoriesController.List` (anonymous) |
+
+- **#26 (frontend validators match the backend):**
+
+| Field | Backend (`Create` and `Update` validators, identical apart from `Id`) | Frontend |
+|---|---|---|
+| `name` | `NotEmpty`, max 100 | `required` + `notBlank`, `maxLength(100)` |
+| `description` | max 300 (optional) | `maxLength(300)` |
+| `difficultyLevel` | `NotEmpty`, max 40 | `required` + `notBlank`, `maxLength(40)`; value comes from the shared select |
+| `categoryIds` | not null, no duplicates, each > 0 | always an array; a multi-select cannot produce duplicates and the ids come from `GET /Categories`. No separate validator (the backend still checks) |
+| `Id` (Update) | `GreaterThan(0)` | taken from the loaded row, not typed |
+
+  The old frontend limits (min 2, max 40/40/60, nothing required) were **not** carried over.
+- **#3:** frontend part only: the route requires admin (the backend part was ticked in the Subjects backend step).
+- **#24, #25:** not applicable on the frontend.
+
+**D25: parameter comparison with the old screen**
+
+| Parameter | Old `GET search` screen | New `ListSubjectsQuery` | New screen |
+|---|---|---|---|
+| `Name` | yes (text) | yes | yes (text, live) |
+| `DifficultyLevel` | yes (text) | yes (exact match) | yes (select, live) |
+| `CategoryId` | yes (number input) | yes | yes (select, live) |
+| `HasDescription` | yes | yes | yes (select, live) |
+| `MinTutors` | yes | **missing** | **missing** (Tutor step) |
+| `SortBy` | `Name`, `DifficultyLevel`, `TutorCount` (backend only, no UI) | `Name`, `DifficultyLevel` | yes, header click; `TutorCount` **missing** (Tutor step) |
+| `SortDir` | yes (no UI) | yes | yes |
+| Paging | `PageNumber`, `PageSize` 10 | `paging.page`, `paging.pageSize` | yes, size 10 and paginator options |
+| `tutorCount` in the row | yes | **missing** | **missing** (Tutor step) |
+
+Missing: `MinTutors`, sort by `TutorCount`, and the `tutorCount` column. All three wait for the Tutor step (already in Technical debt).
+
+**Decisions applied (2026-11-18 answers):** components declared in the existing `AdminModule`; difficulty level is a select with `osnovna skola` / `srednja skola` in the filter **and** in the dialog, from one constant; `subject` block added to `DialogHelperService`; page size 10.
+
+**Not verified. Browser test list (after you run the migration `wip-subjects`):**
+1. Live filter: type in Name and watch one request per pause (about 300 ms), not one per key; change the selects; the reset button; the page goes back to 1.
+2. Sort clicks: Name and DifficultyLevel, asc then desc; the request has `sortBy` / `sortDir`; the arrow matches; the other columns are not sortable.
+3. Paging: next / previous, page size 5/10/20/50, the page resets to 1 on filter or sort change, the total count is right (25 seed subjects).
+4. Create: valid input; an empty name or level shows the messages; 101 characters in the name and 301 in the description are blocked; a duplicate (same name and level) shows the backend 409 message in the dialog.
+5. Edit: the dialog loads the subject with its categories; save updates the row and its chips.
+6. Delete: confirm dialog, cancel does nothing, confirm removes the row; deleting the last row of the last page goes back a page.
+7. Backend error display: for example stop the API during a save and check that a readable message appears.
+8. Non-admin: log in as tutor and as student and open `/admin/subjects` (redirected to `/`); anonymous (redirected to `/auth/login`); the menu entry is only in the admin layout.
+9. The 401 -> refresh -> retry flow on these calls (graded item "JWT + refresh token", still to verify at the end).
+10. Both languages (bs and en): menu, titles, filter labels, form errors, dialogs.
+
+**Known limits:** if a subject has a difficulty level that is not one of the two values (not possible with the seed, possible through direct API calls), the edit dialog shows an empty select and the admin must pick a value. The delete conflict check for tutors waits for the Tutor step.
 
 ## Open questions
 

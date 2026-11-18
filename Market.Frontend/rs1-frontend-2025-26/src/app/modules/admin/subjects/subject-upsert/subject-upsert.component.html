@@ -1,0 +1,59 @@
+<h2 mat-dialog-title>
+  {{ (isEditMode ? 'SUBJECTS.FORM.TITLE_EDIT' : 'SUBJECTS.FORM.TITLE_CREATE') | translate }}
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" *ngIf="!isLoading">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'SUBJECTS.FORM.NAME' | translate }}</mat-label>
+      <input matInput formControlName="name" [maxlength]="limits.nameMaxLength" autocomplete="off" />
+      <mat-hint align="end">{{ form.get('name')?.value?.length || 0 }}/{{ limits.nameMaxLength }}</mat-hint>
+      <mat-error *ngIf="error('name') as e">{{ e.key | translate: e.params }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'SUBJECTS.FORM.DIFFICULTY' | translate }}</mat-label>
+      <mat-select formControlName="difficultyLevel">
+        <mat-option *ngFor="let level of difficultyLevels" [value]="level.value">
+          {{ level.labelKey | translate }}
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="error('difficultyLevel') as e">{{ e.key | translate: e.params }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'SUBJECTS.FORM.DESCRIPTION' | translate }}</mat-label>
+      <textarea matInput rows="4" formControlName="description" [maxlength]="limits.descriptionMaxLength"></textarea>
+      <mat-hint align="end">{{ form.get('description')?.value?.length || 0 }}/{{ limits.descriptionMaxLength }}</mat-hint>
+      <mat-error *ngIf="error('description') as e">{{ e.key | translate: e.params }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'SUBJECTS.FORM.CATEGORIES' | translate }}</mat-label>
+      <mat-select formControlName="categoryIds" multiple>
+        <mat-option *ngFor="let category of categories" [value]="category.id">{{ category.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <div class="server-error" *ngIf="serverError">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ serverError | translate }}</span>
+    </div>
+  </form>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>{{ 'SUBJECTS.FORM.LOADING' | translate }}</p>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">
+    {{ 'SUBJECTS.FORM.CANCEL' | translate }}
+  </button>
+  <button mat-raised-button color="primary" type="button" (click)="onSubmit()"
+          [disabled]="isLoading || isSaving || form.invalid">
+    <mat-spinner *ngIf="isSaving" diameter="20"></mat-spinner>
+    {{ (isEditMode ? 'SUBJECTS.FORM.UPDATE' : 'SUBJECTS.FORM.SAVE') | translate }}
+  </button>
+</mat-dialog-actions>

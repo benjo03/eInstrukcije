@@ -72,6 +72,18 @@
 
       <mat-divider></mat-divider>
 
+      <!-- SUBJECTS SECTION -->
+      <div class="nav-section-title">
+        {{ 'ADMIN_PANEL.MENU.SUBJECTS_SECTION' | translate }}
+      </div>
+
+      <a mat-list-item routerLink="/admin/subjects" routerLinkActive="active">
+        <mat-icon matListItemIcon>menu_book</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.SUBJECTS' | translate }}</span>
+      </a>
+
+      <mat-divider></mat-divider>
+
       <!-- ORDERS SECTION -->
       <div class="nav-section-title">
         {{ 'ADMIN_PANEL.MENU.ORDERS_SECTION' | translate }}

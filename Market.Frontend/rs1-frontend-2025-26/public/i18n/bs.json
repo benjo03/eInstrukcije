@@ -34,9 +34,64 @@
       "PRODUCTS": "Proizvodi",
       "ORDERS_SECTION": "NARUDŽBE",
       "ORDERS": "Pregled Narudžbi",
+      "SUBJECTS_SECTION": "PREDMETI",
+      "SUBJECTS": "Predmeti",
       "SYSTEM": "SISTEM",
       "SETTINGS": "Postavke",
       "LOGOUT": "Odjava"
+    }
+  },
+  "SUBJECTS": {
+    "TITLE": "Predmeti",
+    "SUBTITLE": "Upravljanje predmetima i njihovim kategorijama",
+    "NEW_SUBJECT": "Novi predmet",
+    "ERROR_LOAD": "Greška pri učitavanju predmeta.",
+    "NO_DATA": "Nema predmeta za prikaz",
+    "NO_DATA_FILTER": "Nijedan predmet ne odgovara filterima",
+    "LEVELS": {
+      "PRIMARY": "Osnovna škola",
+      "SECONDARY": "Srednja škola"
+    },
+    "FILTERS": {
+      "NAME": "Naziv",
+      "NAME_PLACEHOLDER": "Upišite za filtriranje...",
+      "DIFFICULTY": "Nivo težine",
+      "CATEGORY": "Kategorija",
+      "DESCRIPTION": "Opis",
+      "ALL": "Sve",
+      "HAS_DESCRIPTION": "Ima opis",
+      "NO_DESCRIPTION": "Nema opis",
+      "RESET": "Resetuj"
+    },
+    "TABLE": {
+      "NAME": "Naziv",
+      "DIFFICULTY": "Nivo težine",
+      "DESCRIPTION": "Opis",
+      "CATEGORIES": "Kategorije",
+      "ACTIONS": "Akcije"
+    },
+    "ACTIONS": {
+      "EDIT_TOOLTIP": "Uredi predmet",
+      "DELETE_TOOLTIP": "Obriši predmet"
+    },
+    "FORM": {
+      "TITLE_CREATE": "Novi predmet",
+      "TITLE_EDIT": "Uredi predmet",
+      "NAME": "Naziv",
+      "DIFFICULTY": "Nivo težine",
+      "DESCRIPTION": "Opis",
+      "CATEGORIES": "Kategorije",
+      "LOADING": "Učitavanje...",
+      "CANCEL": "Odustani",
+      "SAVE": "Sačuvaj",
+      "UPDATE": "Ažuriraj"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Da li ste sigurni da želite obrisati predmet \"{{name}}\"?",
+      "SUCCESS_CREATE": "Predmet je uspješno dodan.",
+      "SUCCESS_UPDATE": "Predmet je uspješno ažuriran.",
+      "SUCCESS_DELETE": "Predmet je obrisan.",
+      "ERROR_DELETE": "Greška pri brisanju predmeta."
     }
   },
   "PRODUCT_CATEGORIES": {
