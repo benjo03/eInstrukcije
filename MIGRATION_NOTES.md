@@ -12,6 +12,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Image upload | todo | todo | |
 | Tutor (profile, admin, registration, search, TutorSubject) | todo | todo | |
 | Student (+ StudentSubjects) | todo | todo | |
+| Graded extras (dark/light theme, customizable shortcuts) | - | todo (after Student, D23) | |
 | Lesson + Attendance | todo | todo | |
 | Reservation + Review | todo | todo | |
 | Payment + ReservationPayment (Stripe) | todo | todo | |
@@ -244,7 +245,7 @@ Each step: one EF migration, `dotnet build`, `ng build`, MIGRATION_NOTES update,
 
 The 29 required fixes from the professor. The new code must contain none of these problems. After each feature I tick the items that feature fixed and list which ones I verified (by reading the code, grepping, or building). "Done" is ticked only after verification, and it is filled in per feature (for example `Auth ✔, Tutor ✔`). An item that spans several features stays open until the last one.
 
-Feature names follow the revised migration order in Decisions: **Step 0**, **City**, **Auth**, **Subjects**, **Image**, **Tutor**, **Student**, **Lesson**, **Reservation**, **Payment**, **Chat**, **Public**, **Tests**.
+Feature names follow the revised migration order in Decisions: **Step 0**, **City**, **Auth**, **Subjects**, **Image**, **Tutor**, **Student**, **Extras** (Graded extras, D23), **Lesson**, **Reservation**, **Payment**, **Chat**, **Public**, **Tests**.
 
 | # | Requirement | Handled in feature | Done |
 |---|---|---|---|
@@ -299,6 +300,44 @@ These points change the Feature map; where they conflict, this checklist wins.
 
 ---
 
+## Graded functionalities
+
+The student's graded functionalities (56 points). Old project read only; "old" parameters were read from the old code on 2026-11-18. "BE" = backend step, "FE" = frontend step. Step names follow the migration order below (new step **Graded extras** after Student).
+
+| Item | Pts | Delivered in | Old endpoint / screen | Old filter / sort / paging parameters |
+|---|---|---|---|---|
+| Login and logout | 2 | BE: Auth (done). FE: Auth (done) | `POST api/Login/login` (FE `login/login.component.ts`); logout `POST auth/logout` (legacy token system, `modules/auth/logout`) | none (list n/a) |
+| JWT + refresh token | 11 | BE: Auth (done: login, `RefreshTokenEntity`, `refresh`, `logout`, policies). FE: Auth (done: interceptor, guard, roles). **To verify at the end:** automatic refresh on 401 in the interceptor | `POST api/Login/login` (JWT), `POST api/RefreshTokenEndpoint/refresh`. The old frontend stores `refreshToken` in `localStorage` but **never calls refresh** (grep: no caller) | none |
+| CRUD with filters and FE + BE validation: **Subjects** | 4 | BE: Subjects (built, awaiting migration). FE: Subjects frontend (todo): `admin/subjects` list + `subject-upsert` dialog, Reactive Forms with validators matching the backend validators | `SubjectEndpoint`: `GET search`, `GET {id}`, `POST`, `PUT {id}`, `DELETE {id}`; FE `admin/subject-management` | **Filters (5):** `Name`, `DifficultyLevel`, `CategoryId`, `HasDescription`, `MinTutors`. **Sort (2):** `SortBy` (`Name`/`DifficultyLevel`/`TutorCount`), `SortDir`. **Paging (2):** `PageNumber`, `PageSize` (default 20, clamped 1–100). The old screen sent `PageSize` 10 and had a search button, no live filter, no sort UI. |
+| CRUD with filters and FE + BE validation: **ReservationPayments** | 4 | BE: Payment (todo). FE: Payment (todo): `admin/reservation-payments` list + edit dialog. Status stays read-only (see D24); the exact editable fields are decided at the Payment step | `ReservationPaymentsAdminEndpoint` (`api/admin/reservation-payments`): `GET`, `GET {id}`, `PUT {id}`, `DELETE {id}`. **There is no create in the old project**, so create is new work. FE `admin/reservation-payment-management` | **Filters (7):** `Status`, `StudentId`, `TutorId`, `DateFrom`, `DateTo` (both on `Reservation.ReservationDate`, not on `PaymentDate`), `MinAmount`, `MaxAmount`. Backend checks `DateFrom <= DateTo` and `MinAmount <= MaxAmount`. **Sort:** none (fixed `OrderByDescending(ReservationDate)`). **Paging:** none (returns a full `List`). |
+| Backend paging and backend filter | 3 | Every list endpoint, graded on Subjects and ReservationPayments. Subjects BE: Subjects (built, `PageResult` + filters in the database). ReservationPayments BE: Payment. **Paging and sort must be added** to ReservationPayments, because the old endpoint has none | see rows above and "Other old list endpoints" below | see rows above |
+| Live filter | 6 | FE: Subjects frontend (new: the old screen needed a button); FE: Payment (ReservationPayments); also tutor search at the Tutor step. `valueChanges` with `debounceTime` (300 ms) and `distinctUntilChanged`, `switchMap` so old responses are dropped, no page reload | Old live filters: `admin/reservation-payment-management` (`valueChanges`, `debounceTime(300)`), `admin/tutor-management`, `public/tutor-search`, `student/tutor-search`. Old subject screen: button only | n/a (same parameters as the list) |
+| Sort by clicking a table column header | 3 | FE: Subjects frontend and Payment (Material `matSort` headers, sending `SortBy`/`SortDir` to the backend). BE: Subjects (done: `Name`, `DifficultyLevel`; `TutorCount` at Tutor step); Payment (to add: sort fields for amount, date, status, names) | **Not in the old project.** No `mat-sort-header` or `matSort` anywhere; Subject had `SortBy`/`SortDir` in the backend only, with no UI | Subjects: `SortBy`, `SortDir`. ReservationPayments: none |
+| Stripe card payments | 15 | BE: Payment (todo: `IPaymentGateway`, intent, **webhook with signature check**, professor #6, #11, #18). FE: Payment (todo: Stripe Elements, polling `GET Payments/me`). Needs `Stripe.net` and `@stripe/stripe-js` (D13) | `PaymentEndpoint` (`api/Payments`): `POST reservations/{id}/create-intent`, `GET student/{studentId}`, `PUT reservation-payments/{id}/complete`; FE `student-payments-tab` + `reservation-payment` | `GET student/{studentId}`: none (no filter, sort or paging) |
+| Dark/light theme | 4 | FE: **Graded extras** (new step after Student) | `services/theme.service.ts`: body class `theme-dark`, saved in `localStorage` key `theme`, `initTheme()` at startup, `toggle()`; also bound to `Alt+T` | n/a |
+| Custom keyboard shortcuts | 4 | FE: **Graded extras** | `services/keyboard-shortcuts.service.ts`: global `keydown` listener (ignores typing fields). **Fixed keys only, not customizable.** Global: `Alt+H` home, `Alt+L` login, `Alt+R` register, `Alt+S` tutor search, `Alt+A` about, `Alt+T` theme. Admin: `Alt+1..4`. Student: `Alt+1..5`. `/` (no modifier). **"Customizable" is new work**: a settings dialog to rebind keys, saved in `localStorage` | n/a |
+
+Total: 2 + 11 + 4 + 4 + 3 + 6 + 3 + 15 + 4 + 4 = **56**.
+
+### Other old list endpoints (parameters read from the old code)
+
+| Old endpoint | Filters | Sort | Paging |
+|---|---|---|---|
+| `TutorAdminEndpoint GET get-all` | `FirstName`, `LastName`, `CityId`, `MaxHourlyRate` (string), `IsLiveAvailable` (5) | none | none. Partly filtered in memory after `ToList()` (professor #22) |
+| `StudentEndpoints GET` | `SearchTerm`, `Grade`, `EducationLevel`, `CityId`, `PrefferedMode` (typo), `IsUserIncluded` (6) | none | `Page` (default 1), `PageSize` (default 5 in the search object, 10 fallback), paged with `MyPagedList` |
+| `SearchEndpoint POST search-tutors` | `SubjectId`, `CategoryId`, `MinPrice`, `MaxPrice`, `CityId`, `InPersonAvailable` (6; body, not query) | fixed `OrderByDescending(Rating)` | none |
+| `ReservationEndpoint GET tutor/{tutorId}` | `status`, `date`, `search` (3) | fixed `OrderByDescending(ReservationDate)` | none |
+| `TutorSubjectCategory GET paged` | `tutorId` | none | `page` (default 1), `pageSize` (default 5) |
+| `CityEndpoint GET` | none (`byName`, `byPostalCode` dropped, D10) | none | none |
+| `LessonScheduleEndpoint` (`all`, `schedule/{tutorId}`, `lessons/{studentId}`), `LessonGetTodayByTutorIdEndpoint` | none (route id only) | none | none |
+| `PaymentEndpoint GET student/{studentId}` | none | fixed by `ReservationDate` | none |
+| `MessageController` (`history`, `conversations`, `available-users`) | `userId1`/`userId2`/`userId` (identity, replaced by the token) | none | none |
+
+### Parameters per graded list (the student needs at least 5)
+
+- **Subjects, new:** 4 filters now (`Name`, `DifficultyLevel`, `CategoryId`, `HasDescription`) plus `SortBy`, `SortDir` and paging. `MinTutors` is the 5th filter and arrives at the Tutor step (D-note in Technical debt). Counting sort and paging parameters, there are 8 today.
+- **ReservationPayments, new:** the 7 old filters are kept. Sort and paging are added at the Payment step.
+
 ## Decisions
 
 Confirmed by the user on 2026-11-17 (answers to Open questions 1–19). Where a decision differs from the Feature map proposals, the decision wins.
@@ -331,7 +370,7 @@ Confirmed by the user on 2026-11-17 (answers to Open questions 1–19). Where a 
   - The tutor/student week view is a **simple Angular Material week grid**, built at the Lesson step.
   - **Not ported:** `bootstrap`, `@ng-bootstrap/ng-bootstrap`, `ngx-toastr`, `@fullcalendar/*`. Replacements: Angular Material, the template `ToasterService`, `fit-confirm-dialog`.
   - Any other package still needs a question first.
-- **D14 (Q14)** Port the landing, about-us and contact-us pages. **Skip** dark mode (`ThemeService`) and `KeyboardShortcutsService`; both go to Technical debt as optional.
+- **D14 (Q14)** Port the landing, about-us and contact-us pages. ~~Skip dark mode and `KeyboardShortcutsService`.~~ **Reversed on 2026-11-18 (D23):** both are ported, because they are graded.
 
 ### Process, time and tests
 - **D16 (Q16)** I do **not** create or edit migration files. You run the `dotnet ef` commands after each feature. In Phase 4 all migrations are replaced by one `Init`. I will say in each feature's notes which model changes need a migration.
@@ -340,6 +379,12 @@ Confirmed by the user on 2026-11-17 (answers to Open questions 1–19). Where a 
 - **D20 (Q20)** `de.json` is kept in the old project and **not ported**. Final decision at the "Public pages" step; the default is to drop it.
 - **D21 (Q21)** The old `Uploads/Images` files are **not copied**. No demo photos for now. `Uploads/` goes into `.gitignore` at the Image step.
 - **D22 (Q22)** Step 0 is reviewed before any edit: every planned change is shown with file, exact lines and proposed change, and applied only after approval. After applying: `dotnet build`, `ng build`, then fill the "Step 0 change log" and stop.
+
+### Graded functionalities and process (2026-11-18)
+- **D23 (reverses D14)** `ThemeService` (dark/light) and `KeyboardShortcutsService` (**customizable** keyboard shortcuts) are ported as their own step **Graded extras**, after the Student step. See "Graded functionalities" for the old behaviour and the new work.
+- **D24** The admin ReservationPayments form keeps create, update, delete, list and filters. The payment **status is read-only** there (professor #6; only the Stripe webhook changes it). The exact editable fields are decided at the Payment step.
+- **D25 (rule, Way of working)** At the end of every feature, compare the parameters (filters, sort, paging) of each new list endpoint with the old one and report any that are missing. The old parameters are in "Graded functionalities" and "Other old list endpoints".
+- **Revised order:** the step "Graded extras" is item **6a** below.
 
 ### Revised migration order
 Order from §D with the decisions applied:
@@ -351,6 +396,7 @@ Order from §D with the decisions applied:
 4. Image upload infrastructure (no resize)
 5. Tutor (+ merged `TutorSubjectEntity`). **Also in this step:** `DeleteSubjectCommandHandler` must throw `MarketConflictException` if a tutor still uses the subject; `ListSubjectsQuery` gets `MinTutors`, `TutorCount` and sort by `TutorCount`.
 6. Student (+ `StudentSubjectEntity`, entity only)
+6a. **Graded extras** (D23): `ThemeService` (dark/light) and customizable `KeyboardShortcutsService`, frontend only, texts in `bs.json`/`en.json`
 7. Lesson (+ `AttendanceEntity`, entity only; Material week grid; cancel)
 8. Reservation (+ `ReviewEntity`, entity only; created Pending at booking)
 9. Payment + ReservationPayment (Stripe, EUR)
@@ -597,7 +643,6 @@ No open questions at the moment.
 - **Currency mismatch (D6).** Tutor rates are in KM (`HourlyRate` decimal), but Stripe charges in **EUR**, as in the old project. The number is charged as-is, so a 25 KM rate becomes 25 EUR. Needs a conversion or a single agreed currency.
 - **Time zones (D17).** Timestamps are UTC through `TimeProvider`. Lesson `StartTime`/`EndTime` are wall-clock and are compared with "now" after conversion to Europe/Sarajevo. Lessons are not stored with a zone; a user in another zone would see wrong times. `TimeZoneInfo` id differs between Windows (`Central Europe Standard Time`) and Linux (`Europe/Sarajevo`), so the conversion must handle both.
 - **No image resize (D13).** `SixLabors.ImageSharp` is not allowed, so uploads are saved as-is. Optional later: add it and resize to 350×350 as the old `UploadImageHelper` did.
-- **Dark mode and keyboard shortcuts (D14).** `ThemeService` and `KeyboardShortcutsService` are not ported. Optional later.
 - **Week view (D13).** A simple Material week grid replaces `angular-calendar` (no drag, no month view).
 - **Review, Attendance, StudentSubject (D8).** Entities only. No endpoints or UI, so the tutor `Rating` is never recalculated.
 - **Migrations (D16).** Three template migrations plus one per feature will exist until the Phase 4 `Init`.
