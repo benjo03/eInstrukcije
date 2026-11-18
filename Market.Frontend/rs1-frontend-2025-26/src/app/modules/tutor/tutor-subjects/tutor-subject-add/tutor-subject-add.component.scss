@@ -1,0 +1,39 @@
+$primary: #4976b5;
+$error: #ef5350;
+
+::ng-deep .tutor-subject-dialog .mat-mdc-dialog-container {
+  border-radius: 16px;
+}
+
+h2[mat-dialog-title] {
+  background: linear-gradient(135deg, $primary 0%, #365a8f 100%);
+  color: white;
+  margin: 0;
+  padding: 20px 28px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+mat-dialog-content {
+  padding: 24px 28px 8px;
+
+  .full-width {
+    width: 100%;
+    margin-top: 8px;
+  }
+}
+
+.server-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $error;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+mat-dialog-actions {
+  padding: 12px 28px 20px;
+  gap: 12px;
+}

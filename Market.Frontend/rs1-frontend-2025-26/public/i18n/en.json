@@ -168,6 +168,65 @@
       "ERROR_DELETE": "Error deleting tutor."
     }
   },
+  "TUTOR_PANEL": {
+    "LAYOUT": {
+      "AVATAR_ALT": "Profile picture"
+    },
+    "MENU": {
+      "DASHBOARD": "Dashboard",
+      "PROFILE": "My profile",
+      "SUBJECTS": "My subjects"
+    },
+    "DASHBOARD": {
+      "WELCOME": "Welcome back, {{name}}!",
+      "CITY": "City",
+      "HOURLY_RATE": "Hourly rate",
+      "LIVE": "In-person lessons",
+      "RATING": "Rating",
+      "SUBJECTS": "My subjects",
+      "ERROR_LOAD": "Error while loading the data."
+    },
+    "PROFILE": {
+      "TITLE": "My profile",
+      "SAVE_PHOTO": "Save photo",
+      "SAVED": "Profile saved successfully.",
+      "ERROR_LOAD": "Error while loading the profile."
+    },
+    "SUBJECTS": {
+      "TITLE": "My subjects",
+      "SUBTITLE": "Subjects and categories you teach",
+      "ADD": "Add subject",
+      "ERROR_LOAD": "Error while loading subjects.",
+      "NO_DATA": "You have not added any subject yet",
+      "NO_DATA_FILTER": "No subject matches the filters",
+      "WHOLE_SUBJECT": "Whole subject",
+      "REMOVE_TOOLTIP": "Remove",
+      "FILTERS": {
+        "SEARCH": "Subject name",
+        "SUBJECT": "Subject",
+        "CATEGORY": "Category",
+        "CATEGORY_HINT": "Choose a subject first"
+      },
+      "TABLE": {
+        "SUBJECT": "Subject",
+        "LEVEL": "Level",
+        "CATEGORY": "Category"
+      },
+      "ADD_DIALOG": {
+        "TITLE": "Add subject",
+        "SUBJECT": "Subject",
+        "CATEGORIES": "Categories (optional)",
+        "CATEGORIES_HINT": "If you choose none, the whole subject is added",
+        "NO_CATEGORIES": "This subject has no categories, the whole subject is added"
+      },
+      "DIALOGS": {
+        "REMOVE_MESSAGE": "Are you sure you want to remove \"{{name}}\" from your subjects?",
+        "SUCCESS_ADD": "Subject added.",
+        "SUCCESS_REMOVE": "Subject removed.",
+        "ERROR_REMOVE": "Error while removing the subject."
+      }
+    }
+  },
   "TUTOR_REGISTRATION": {
     "TITLE": "Become a tutor on our team",
     "STEPS": {

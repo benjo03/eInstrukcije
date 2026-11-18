@@ -1,0 +1,56 @@
+<div class="container">
+  <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-container">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <ng-container *ngIf="profile">
+    <div class="header-card">
+      <div class="avatar">
+        <img *ngIf="profile.profileImageUrl; else noPhoto" [src]="profile.profileImageUrl | apiUrl"
+             [alt]="'TUTOR_PANEL.LAYOUT.AVATAR_ALT' | translate" />
+        <ng-template #noPhoto><mat-icon>account_circle</mat-icon></ng-template>
+      </div>
+      <div>
+        <h1>{{ 'TUTOR_PANEL.DASHBOARD.WELCOME' | translate: { name: profile.firstName } }}</h1>
+        <p class="subtitle">{{ profile.firstName }} {{ profile.lastName }}</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <mat-icon>location_city</mat-icon>
+        <span class="stat-label">{{ 'TUTOR_PANEL.DASHBOARD.CITY' | translate }}</span>
+        <span class="stat-value">{{ profile.cityName || '-' }}</span>
+      </div>
+
+      <div class="stat-card">
+        <mat-icon>payments</mat-icon>
+        <span class="stat-label">{{ 'TUTOR_PANEL.DASHBOARD.HOURLY_RATE' | translate }}</span>
+        <span class="stat-value">{{ profile.hourlyRate | number: '1.2-2' }}</span>
+      </div>
+
+      <div class="stat-card">
+        <mat-icon>{{ profile.isLiveAvailable ? 'check_circle' : 'cancel' }}</mat-icon>
+        <span class="stat-label">{{ 'TUTOR_PANEL.DASHBOARD.LIVE' | translate }}</span>
+        <span class="stat-value" [class.live-yes]="profile.isLiveAvailable">
+          {{ (profile.isLiveAvailable ? 'COMMON.YES' : 'COMMON.NO') | translate }}
+        </span>
+      </div>
+
+      <div class="stat-card">
+        <mat-icon>star</mat-icon>
+        <span class="stat-label">{{ 'TUTOR_PANEL.DASHBOARD.RATING' | translate }}</span>
+        <span class="stat-value">{{ profile.rating | number: '1.1-1' }}</span>
+      </div>
+
+      <a class="stat-card stat-link" routerLink="/tutor/subjects">
+        <mat-icon>menu_book</mat-icon>
+        <span class="stat-label">{{ 'TUTOR_PANEL.DASHBOARD.SUBJECTS' | translate }}</span>
+        <span class="stat-value">{{ subjectCount }}</span>
+      </a>
+    </div>
+  </ng-container>
+</div>

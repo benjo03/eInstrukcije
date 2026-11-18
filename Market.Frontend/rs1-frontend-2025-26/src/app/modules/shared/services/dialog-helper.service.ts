@@ -290,6 +290,32 @@ export class DialogHelperService {
   };
 
   /**
+   * "My subjects" (tutor panel) dialogs
+   */
+  tutorSubject = {
+    confirmRemove: (subjectName: string) => {
+      return this.confirmDelete(
+        subjectName,
+        'TUTOR_PANEL.SUBJECTS.DIALOGS.REMOVE_MESSAGE'
+      );
+    },
+
+    showAddSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'TUTOR_PANEL.SUBJECTS.DIALOGS.SUCCESS_ADD'
+      );
+    },
+
+    showRemoveSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'TUTOR_PANEL.SUBJECTS.DIALOGS.SUCCESS_REMOVE'
+      );
+    }
+  };
+
+  /**
    * Product specific dialogs
    */
   product = {

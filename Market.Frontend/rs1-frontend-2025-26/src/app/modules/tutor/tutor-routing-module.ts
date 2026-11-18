@@ -1,0 +1,26 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { TutorLayoutComponent } from './tutor-layout/tutor-layout.component';
+import { TutorDashboardComponent } from './tutor-dashboard/tutor-dashboard.component';
+import { TutorProfileComponent } from './tutor-profile/tutor-profile.component';
+import { TutorSubjectsComponent } from './tutor-subjects/tutor-subjects.component';
+
+// The parent 'tutor' route in app-routing-module.ts already requires auth + the tutor role (myAuthGuard).
+const routes: Routes = [
+  {
+    path: '',
+    component: TutorLayoutComponent,
+    children: [
+      { path: '', component: TutorDashboardComponent, pathMatch: 'full' },
+      { path: 'profile', component: TutorProfileComponent },
+      { path: 'subjects', component: TutorSubjectsComponent },
+      { path: '**', redirectTo: '' },
+    ],
+  },
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule],
+})
+export class TutorRoutingModule {}

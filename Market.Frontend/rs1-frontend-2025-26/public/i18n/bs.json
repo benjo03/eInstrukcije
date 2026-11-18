@@ -168,6 +168,65 @@
       "ERROR_DELETE": "Greška pri brisanju tutora."
     }
   },
+  "TUTOR_PANEL": {
+    "LAYOUT": {
+      "AVATAR_ALT": "Profilna slika"
+    },
+    "MENU": {
+      "DASHBOARD": "Početna",
+      "PROFILE": "Moj profil",
+      "SUBJECTS": "Moji predmeti"
+    },
+    "DASHBOARD": {
+      "WELCOME": "Dobrodošli nazad, {{name}}!",
+      "CITY": "Grad",
+      "HOURLY_RATE": "Cijena po satu",
+      "LIVE": "Časovi uživo",
+      "RATING": "Ocjena",
+      "SUBJECTS": "Moji predmeti",
+      "ERROR_LOAD": "Greška pri učitavanju podataka."
+    },
+    "PROFILE": {
+      "TITLE": "Moj profil",
+      "SAVE_PHOTO": "Spremi sliku",
+      "SAVED": "Profil je uspješno sačuvan.",
+      "ERROR_LOAD": "Greška pri učitavanju profila."
+    },
+    "SUBJECTS": {
+      "TITLE": "Moji predmeti",
+      "SUBTITLE": "Predmeti i kategorije koje predajete",
+      "ADD": "Dodaj predmet",
+      "ERROR_LOAD": "Greška pri učitavanju predmeta.",
+      "NO_DATA": "Još niste dodali nijedan predmet",
+      "NO_DATA_FILTER": "Nijedan predmet ne odgovara filterima",
+      "WHOLE_SUBJECT": "Cijeli predmet",
+      "REMOVE_TOOLTIP": "Ukloni",
+      "FILTERS": {
+        "SEARCH": "Naziv predmeta",
+        "SUBJECT": "Predmet",
+        "CATEGORY": "Kategorija",
+        "CATEGORY_HINT": "Prvo odaberite predmet"
+      },
+      "TABLE": {
+        "SUBJECT": "Predmet",
+        "LEVEL": "Nivo",
+        "CATEGORY": "Kategorija"
+      },
+      "ADD_DIALOG": {
+        "TITLE": "Dodaj predmet",
+        "SUBJECT": "Predmet",
+        "CATEGORIES": "Kategorije (opcionalno)",
+        "CATEGORIES_HINT": "Ako ne odaberete nijednu, dodaje se cijeli predmet",
+        "NO_CATEGORIES": "Ovaj predmet nema kategorija, dodaje se cijeli predmet"
+      },
+      "DIALOGS": {
+        "REMOVE_MESSAGE": "Da li ste sigurni da želite ukloniti \"{{name}}\" iz svojih predmeta?",
+        "SUCCESS_ADD": "Predmet je dodan.",
+        "SUCCESS_REMOVE": "Predmet je uklonjen.",
+        "ERROR_REMOVE": "Greška pri uklanjanju predmeta."
+      }
+    }
+  },
   "TUTOR_REGISTRATION": {
     "TITLE": "Postani instruktor u našem timu",
     "STEPS": {

@@ -1,0 +1,157 @@
+<div class="container">
+  <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-container">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage }}</p>
+    <button mat-stroked-button type="button" (click)="loadData()">{{ 'COMMON.RETRY' | translate }}</button>
+  </div>
+
+  <div class="profile-card" *ngIf="form">
+    <h1>{{ 'TUTOR_PANEL.PROFILE.TITLE' | translate }}</h1>
+
+    <!-- PHOTO: saved with its own button, separate from the form (a different endpoint) -->
+    <section class="photo-section">
+      <app-fit-image-upload
+        [currentUrl]="profileImageUrl"
+        [disabled]="isUploadingImage"
+        (fileSelected)="onImageSelected($event)"
+      ></app-fit-image-upload>
+
+      <div class="photo-actions">
+        <button mat-raised-button color="primary" type="button"
+                [disabled]="!selectedImage || isUploadingImage" (click)="uploadImage()">
+          <mat-spinner *ngIf="isUploadingImage" diameter="20"></mat-spinner>
+          {{ 'TUTOR_PANEL.PROFILE.SAVE_PHOTO' | translate }}
+        </button>
+        <div class="server-error" *ngIf="imageError" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ imageError }}</span>
+        </div>
+      </div>
+    </section>
+
+    <mat-divider></mat-divider>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'TUTORS.FORM.FIRST_NAME' | translate }}</mat-label>
+          <input matInput formControlName="firstName" [maxlength]="limits.nameMaxLength" autocomplete="off" />
+          <mat-error *ngIf="error('firstName') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'TUTORS.FORM.LAST_NAME' | translate }}</mat-label>
+          <input matInput formControlName="lastName" [maxlength]="limits.nameMaxLength" autocomplete="off" />
+          <mat-error *ngIf="error('lastName') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'TUTOR_REGISTRATION.USERNAME' | translate }}</mat-label>
+          <input matInput formControlName="username" [maxlength]="limits.usernameMaxLength" autocomplete="off" />
+          <mat-spinner matSuffix diameter="18" *ngIf="form.get('username')?.pending"></mat-spinner>
+          <mat-hint>{{ 'TUTOR_REGISTRATION.USERNAME_HINT' | translate }}</mat-hint>
+          <mat-error *ngIf="error('username') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'TUTORS.FORM.EMAIL' | translate }}</mat-label>
+          <input matInput type="email" formControlName="email" [maxlength]="limits.emailMaxLength" autocomplete="off" />
+          <mat-error *ngIf="error('email') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'TUTORS.FORM.GENDER' | translate }}</mat-label>
+          <mat-select formControlName="gender">
+            <mat-option *ngFor="let g of genders" [value]="g.value">{{ g.labelKey | translate }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="error('gender') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'TUTORS.FORM.AGE' | translate }}</mat-label>
+          <input matInput type="number" formControlName="age" [min]="limits.minAge" [max]="limits.maxAge" />
+          <mat-hint>{{ limits.minAge }} - {{ limits.maxAge }}</mat-hint>
+          <mat-error *ngIf="error('age') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'TUTORS.FORM.PHONE' | translate }}</mat-label>
+          <input matInput formControlName="phoneNumber" [maxlength]="limits.phoneMaxLength" autocomplete="off" />
+          <mat-hint>{{ 'TUTORS.FORM.PHONE_HINT' | translate }}</mat-hint>
+          <mat-error *ngIf="error('phoneNumber') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'TUTORS.FORM.CITY' | translate }}</mat-label>
+          <mat-select formControlName="cityId">
+            <mat-option *ngFor="let city of cities" [value]="city.id">{{ city.name }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="error('cityId') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'TUTORS.FORM.QUALIFICATIONS' | translate }}</mat-label>
+        <textarea matInput rows="3" formControlName="qualifications" [maxlength]="limits.qualificationsMaxLength"></textarea>
+        <mat-hint align="end">{{ form.get('qualifications')?.value?.length || 0 }}/{{ limits.qualificationsMaxLength }}</mat-hint>
+        <mat-error *ngIf="error('qualifications') as e">{{ e.key | translate: e.params }}</mat-error>
+      </mat-form-field>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'TUTORS.FORM.YEARS' | translate }}</mat-label>
+          <input matInput type="number" formControlName="yearsOfExperience"
+                 [min]="limits.minYearsOfExperience" [max]="limits.maxYearsOfExperience" />
+          <mat-hint>{{ limits.minYearsOfExperience }} - {{ limits.maxYearsOfExperience }}</mat-hint>
+          <mat-error *ngIf="error('yearsOfExperience') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'TUTORS.FORM.HOURLY_RATE' | translate }}</mat-label>
+          <input matInput type="number" step="0.01" formControlName="hourlyRate"
+                 [min]="limits.minHourlyRate" [max]="limits.maxHourlyRate" />
+          <mat-hint>{{ limits.minHourlyRate }} - {{ limits.maxHourlyRate }}</mat-hint>
+          <mat-error *ngIf="error('hourlyRate') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'TUTORS.FORM.AVAILABILITY' | translate }}</mat-label>
+        <textarea matInput rows="2" formControlName="availability" [maxlength]="limits.availabilityMaxLength"></textarea>
+        <mat-hint align="end">{{ form.get('availability')?.value?.length || 0 }}/{{ limits.availabilityMaxLength }}</mat-hint>
+        <mat-error *ngIf="error('availability') as e">{{ e.key | translate: e.params }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'TUTORS.FORM.POLICY' | translate }}</mat-label>
+        <textarea matInput rows="2" formControlName="policy" [maxlength]="limits.policyMaxLength"></textarea>
+        <mat-hint align="end">{{ form.get('policy')?.value?.length || 0 }}/{{ limits.policyMaxLength }}</mat-hint>
+        <mat-error *ngIf="error('policy') as e">{{ e.key | translate: e.params }}</mat-error>
+      </mat-form-field>
+
+      <mat-checkbox formControlName="isLiveAvailable" class="live-checkbox">
+        {{ 'TUTORS.FORM.LIVE' | translate }}
+      </mat-checkbox>
+
+      <div class="server-error" *ngIf="serverError" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ serverError }}</span>
+      </div>
+
+      <div class="actions">
+        <button mat-raised-button color="primary" type="submit" [disabled]="isSaving || form.pending">
+          <mat-spinner *ngIf="isSaving" diameter="20"></mat-spinner>
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

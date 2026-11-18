@@ -1,0 +1,20 @@
+import { NgModule } from '@angular/core';
+import { SharedModule } from '../shared/shared-module';
+import { TutorRoutingModule } from './tutor-routing-module';
+import { TutorLayoutComponent } from './tutor-layout/tutor-layout.component';
+import { TutorDashboardComponent } from './tutor-dashboard/tutor-dashboard.component';
+import { TutorProfileComponent } from './tutor-profile/tutor-profile.component';
+import { TutorSubjectsComponent } from './tutor-subjects/tutor-subjects.component';
+import { TutorSubjectAddComponent } from './tutor-subjects/tutor-subject-add/tutor-subject-add.component';
+
+@NgModule({
+  declarations: [
+    TutorLayoutComponent,
+    TutorDashboardComponent,
+    TutorProfileComponent,
+    TutorSubjectsComponent,
+    TutorSubjectAddComponent,
+  ],
+  imports: [TutorRoutingModule, SharedModule],
+})
+export class TutorModule {}

@@ -1,0 +1,76 @@
+<mat-sidenav-container class="sidenav-container">
+  <!-- SIDEBAR -->
+  <mat-sidenav mode="side" opened class="sidenav">
+    <!-- HEADER: avatar and name from GET auth/me (the old sidebar showed photo, name and "Instruktor") -->
+    <div class="sidebar-header">
+      <div class="user-info">
+        <div class="user-avatar">
+          @if (account.profileImageUrl(); as imageUrl) {
+          <img [src]="imageUrl | apiUrl" [alt]="'TUTOR_PANEL.LAYOUT.AVATAR_ALT' | translate" />
+          } @else {
+          <mat-icon>account_circle</mat-icon>
+          }
+        </div>
+        <div class="user-details">
+          <div class="user-name">{{ account.fullName() }}</div>
+          <mat-chip class="role-chip">
+            <mat-icon>school</mat-icon>
+            {{ 'ADMIN_PANEL.ROLES.TUTOR' | translate }}
+          </mat-chip>
+        </div>
+      </div>
+
+      <!-- Language Selector -->
+      <div class="language-selector">
+        <button mat-icon-button [matMenuTriggerFor]="langMenu" class="lang-button">
+          <span class="flag-icon">{{ getCurrentLanguage()?.flag }}</span>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+
+        <mat-menu #langMenu="matMenu">
+          <button
+            mat-menu-item
+            *ngFor="let lang of languages"
+            (click)="switchLanguage(lang.code)"
+            [class.active-lang]="currentLang === lang.code"
+          >
+            <span class="flag-icon">{{ lang.flag }}</span>
+            <span>{{ lang.name }}</span>
+            <mat-icon *ngIf="currentLang === lang.code" class="check-icon">check</mat-icon>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+
+    <!-- NAVIGATION MENU -->
+    <mat-nav-list>
+      <a mat-list-item routerLink="/tutor" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span matListItemTitle>{{ 'TUTOR_PANEL.MENU.DASHBOARD' | translate }}</span>
+      </a>
+
+      <a mat-list-item routerLink="/tutor/profile" routerLinkActive="active">
+        <mat-icon matListItemIcon>person</mat-icon>
+        <span matListItemTitle>{{ 'TUTOR_PANEL.MENU.PROFILE' | translate }}</span>
+      </a>
+
+      <a mat-list-item routerLink="/tutor/subjects" routerLinkActive="active">
+        <mat-icon matListItemIcon>menu_book</mat-icon>
+        <span matListItemTitle>{{ 'TUTOR_PANEL.MENU.SUBJECTS' | translate }}</span>
+      </a>
+
+      <mat-divider></mat-divider>
+
+      <!-- LOGOUT: the existing logout flow (AuthFacadeService.logout in LogoutComponent) -->
+      <a mat-list-item routerLink="/auth/logout" class="logout-item">
+        <mat-icon matListItemIcon>logout</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.LOGOUT' | translate }}</span>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <!-- MAIN CONTENT -->
+  <mat-sidenav-content class="main-content">
+    <router-outlet></router-outlet>
+  </mat-sidenav-content>
+</mat-sidenav-container>
