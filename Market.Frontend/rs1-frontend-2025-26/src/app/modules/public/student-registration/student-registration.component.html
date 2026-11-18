@@ -1,0 +1,168 @@
+<div class="form-container">
+  <div class="container">
+    <h2 class="text-center">{{ 'STUDENT_REGISTRATION.TITLE' | translate }}</h2>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="wizard">
+        <mat-stepper linear #stepper>
+          <!-- Step 1 -->
+          <mat-step [stepControl]="$any(form.get('personal'))" [label]="'STUDENT_REGISTRATION.STEPS.PERSONAL' | translate">
+            <div formGroupName="personal" class="step-content">
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENTS.FORM.FIRST_NAME' | translate }}</mat-label>
+                <input matInput formControlName="firstName" [maxlength]="limits.nameMaxLength" autocomplete="given-name" />
+                <mat-error *ngIf="error('personal.firstName') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENTS.FORM.LAST_NAME' | translate }}</mat-label>
+                <input matInput formControlName="lastName" [maxlength]="limits.nameMaxLength" autocomplete="family-name" />
+                <mat-error *ngIf="error('personal.lastName') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENTS.FORM.GENDER' | translate }}</mat-label>
+                <mat-select formControlName="gender">
+                  <mat-option *ngFor="let g of genders" [value]="g.value">{{ g.labelKey | translate }}</mat-option>
+                </mat-select>
+                <mat-error *ngIf="error('personal.gender') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENTS.FORM.CITY' | translate }}</mat-label>
+                <mat-select formControlName="cityId">
+                  <mat-option *ngFor="let city of cities" [value]="city.id">{{ city.name }}</mat-option>
+                </mat-select>
+                <mat-error *ngIf="error('personal.cityId') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENTS.FORM.AGE' | translate }}</mat-label>
+                <input matInput type="number" formControlName="age" [min]="studentLimits.minAge" [max]="studentLimits.maxAge" />
+                <mat-hint>{{ studentLimits.minAge }} - {{ studentLimits.maxAge }}</mat-hint>
+                <mat-error *ngIf="error('personal.age') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENTS.FORM.EMAIL' | translate }}</mat-label>
+                <input matInput type="email" formControlName="email" [maxlength]="limits.emailMaxLength" autocomplete="email" />
+                <mat-error *ngIf="error('personal.email') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENTS.FORM.PHONE' | translate }}</mat-label>
+                <input matInput formControlName="phoneNumber" [maxlength]="limits.phoneMaxLength" autocomplete="tel" />
+                <mat-hint>{{ 'STUDENTS.FORM.PHONE_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="error('personal.phoneNumber') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="button-container-step1">
+              <button mat-raised-button type="button" id="btnDalje" matStepperNext (click)="markStep('personal')">
+                {{ 'STUDENT_REGISTRATION.NEXT' | translate }}
+              </button>
+            </div>
+          </mat-step>
+
+          <!-- Step 2 -->
+          <mat-step [stepControl]="$any(form.get('school'))" [label]="'STUDENT_REGISTRATION.STEPS.SCHOOL' | translate">
+            <div formGroupName="school" class="step-content">
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENTS.FORM.EDUCATION_LEVEL' | translate }}</mat-label>
+                <mat-select formControlName="educationLevel">
+                  <mat-option *ngFor="let o of levelOptions" [value]="o.value">{{ o.labelKey | translate }}</mat-option>
+                </mat-select>
+                <mat-error *ngIf="error('school.educationLevel') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENTS.FORM.GRADE' | translate }}</mat-label>
+                <input matInput type="number" formControlName="grade" [min]="studentLimits.minGrade" [max]="maxGrade" />
+                <mat-hint>{{ studentLimits.minGrade }} - {{ maxGrade }}</mat-hint>
+                <mat-error *ngIf="error('school.grade') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENTS.FORM.PREFERRED_MODE' | translate }}</mat-label>
+                <mat-select formControlName="preferredMode">
+                  <mat-option *ngFor="let o of modeOptions" [value]="o.value">{{ o.labelKey | translate }}</mat-option>
+                </mat-select>
+                <mat-error *ngIf="error('school.preferredMode') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="button-container">
+              <button mat-raised-button type="button" id="btnNazadStep2" matStepperPrevious>
+                {{ 'STUDENT_REGISTRATION.BACK' | translate }}
+              </button>
+              <button mat-raised-button type="button" id="btnDaljeStep2" matStepperNext (click)="markStep('school')">
+                {{ 'STUDENT_REGISTRATION.NEXT' | translate }}
+              </button>
+            </div>
+          </mat-step>
+
+          <!-- Step 3 -->
+          <mat-step [stepControl]="$any(form.get('account'))" [label]="'STUDENT_REGISTRATION.STEPS.ACCOUNT' | translate">
+            <div formGroupName="account" class="step-content">
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENT_REGISTRATION.USERNAME' | translate }}</mat-label>
+                <input matInput formControlName="username" [maxlength]="limits.usernameMaxLength" autocomplete="username" />
+                <mat-spinner matSuffix *ngIf="form.get('account.username')?.pending" diameter="18"></mat-spinner>
+                <mat-hint>{{ 'STUDENT_REGISTRATION.USERNAME_HINT' | translate }}</mat-hint>
+                <mat-error *ngIf="error('account.username') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENT_REGISTRATION.PASSWORD' | translate }}</mat-label>
+                <input matInput formControlName="password" [type]="showPassword ? 'text' : 'password'"
+                       [maxlength]="limits.passwordMaxLength" autocomplete="new-password" />
+                <button mat-icon-button matSuffix type="button" class="toggle-password-icon"
+                        (click)="showPassword = !showPassword" [attr.aria-label]="'STUDENT_REGISTRATION.TOGGLE_PASSWORD' | translate">
+                  <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+                <mat-hint>{{ 'STUDENT_REGISTRATION.PASSWORD_HINT' | translate: { min: limits.passwordMinLength } }}</mat-hint>
+                <mat-error *ngIf="error('account.password') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-group">
+                <mat-label>{{ 'STUDENT_REGISTRATION.CONFIRM_PASSWORD' | translate }}</mat-label>
+                <input matInput formControlName="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'"
+                       [maxlength]="limits.passwordMaxLength" autocomplete="new-password" />
+                <button mat-icon-button matSuffix type="button" class="toggle-password-icon"
+                        (click)="showConfirmPassword = !showConfirmPassword" [attr.aria-label]="'STUDENT_REGISTRATION.TOGGLE_PASSWORD' | translate">
+                  <mat-icon>{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+                <mat-error *ngIf="error('account.confirmPassword') as e">{{ e.key | translate: e.params }}</mat-error>
+              </mat-form-field>
+
+              <p class="photo-note">
+                <mat-icon>info_outline</mat-icon>
+                <span>{{ 'STUDENT_REGISTRATION.PHOTO_NOTE' | translate }}</span>
+              </p>
+            </div>
+
+            <div class="server-error" *ngIf="serverError">
+              <mat-icon>error_outline</mat-icon>
+              <span>{{ serverError }}</span>
+            </div>
+
+            <div class="button-container">
+              <button mat-raised-button type="button" id="btnNazadStep3" matStepperPrevious [disabled]="isLoading">
+                {{ 'STUDENT_REGISTRATION.BACK' | translate }}
+              </button>
+              <button mat-raised-button type="submit" id="btnRegistrujSe" [disabled]="isLoading || form.pending">
+                <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+                {{ 'STUDENT_REGISTRATION.SUBMIT' | translate }}
+              </button>
+            </div>
+          </mat-step>
+        </mat-stepper>
+      </div>
+    </form>
+
+    <p class="login-prompt">
+      {{ 'STUDENT_REGISTRATION.HAVE_ACCOUNT' | translate }}
+      <a routerLink="/auth/login">{{ 'STUDENT_REGISTRATION.LOGIN_LINK' | translate }}</a>
+    </p>
+  </div>
+</div>

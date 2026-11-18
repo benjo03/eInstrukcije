@@ -15,7 +15,9 @@
       "LOADING": "Prijavljivanje...",
       "ERROR_INVALID_CREDENTIALS": "Pogrešan email ili lozinka.",
       "TUTOR_PROMPT": "Želite predavati?",
-      "TUTOR_LINK": "Postanite instruktor"
+      "TUTOR_LINK": "Postanite instruktor",
+      "STUDENT_PROMPT": "Želite učiti? Registrirajte se kao učenik",
+      "STUDENT_LINK": "Registrujte se kao učenik"
     },
     "LOGOUT": {
       "TITLE": "Odjava",
@@ -232,6 +234,54 @@
       "SUCCESS_UPDATE": "Učenik je uspješno ažuriran.",
       "SUCCESS_DELETE": "Učenik je uspješno obrisan.",
       "ERROR_DELETE": "Greška pri brisanju učenika."
+    }
+  },
+  "STUDENT_REGISTRATION": {
+    "TITLE": "Pridruži nam se kao učenik",
+    "STEPS": {
+      "PERSONAL": "Osnovne informacije",
+      "SCHOOL": "Informacije o školi",
+      "ACCOUNT": "Korisnički podaci"
+    },
+    "NEXT": "Dalje",
+    "BACK": "Nazad",
+    "SUBMIT": "Registruj se",
+    "PHOTO_NOTE": "Profilnu sliku možete dodati nakon prve prijave, na stranici svog profila.",
+    "USERNAME": "Korisničko ime",
+    "USERNAME_HINT": "Slova, brojevi, tačka, donja crta i crtica (3-50 znakova)",
+    "PASSWORD": "Lozinka",
+    "PASSWORD_HINT": "Najmanje {{min}} znakova",
+    "CONFIRM_PASSWORD": "Potvrdite lozinku",
+    "TOGGLE_PASSWORD": "Prikaži ili sakrij lozinku",
+    "SUCCESS": "Registracija je uspješna! Sada se možete prijaviti.",
+    "HAVE_ACCOUNT": "Već imate nalog?",
+    "LOGIN_LINK": "Prijavite se",
+    "LANDING_JOIN": "Registruj se kao učenik"
+  },
+  "STUDENT_PANEL": {
+    "LAYOUT": {
+      "AVATAR_ALT": "Profilna slika"
+    },
+    "MENU": {
+      "DASHBOARD": "Početna",
+      "PROFILE": "Moj profil"
+    },
+    "DASHBOARD": {
+      "WELCOME": "Dobrodošli nazad, {{name}}!",
+      "CITY": "Grad",
+      "EDUCATION": "Obrazovanje",
+      "MODE": "Željena nastava",
+      "SHORTCUT_PROFILE": "Moj profil",
+      "SHORTCUT_TUTORS": "Pronađi instruktora",
+      "OPEN": "Otvori",
+      "COMING_SOON": "Časovi i rezervacije uskoro će biti dostupni ovdje.",
+      "ERROR_LOAD": "Greška pri učitavanju podataka."
+    },
+    "PROFILE": {
+      "TITLE": "Moj profil",
+      "SAVE_PHOTO": "Spremi sliku",
+      "SAVED": "Profil je uspješno sačuvan.",
+      "ERROR_LOAD": "Greška pri učitavanju profila."
     }
   },
   "TUTOR_PANEL": {

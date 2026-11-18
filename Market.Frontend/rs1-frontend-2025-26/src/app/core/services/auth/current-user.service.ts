@@ -18,14 +18,14 @@ export class CurrentUserService {
     return this.auth.currentUser();
   }
 
-  /** Rule: admin → /admin; tutor → /tutor; student → / (public home) until the Student step. */
+  /** Rule: admin → /admin; tutor → /tutor; student → /student; anyone else → / (public home). */
   getDefaultRoute(): string {
     const user = this.snapshot;
     if (!user) return '/auth/login';
 
     if (user.isAdmin) return '/admin';
     if (user.isTutor) return '/tutor';
-    // TODO: /student once that module exists (Student step)
+    if (user.isStudent) return '/student';
     return '/';
   }
 }

@@ -1,5 +1,4 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ListStudentsQueryDto } from '../../../../api-services/students/students-api.model';
 import {
@@ -9,7 +8,12 @@ import {
   TUTOR_LIMITS,
   TUTOR_PHONE_PATTERN,
 } from '../../../../core/validators/tutor-validation';
-import { getStudentFieldError, STUDENT_LIMITS, studentGrade } from '../../../../core/validators/student-validation';
+import {
+  getStudentFieldError,
+  revalidateGradeOnLevelChange,
+  STUDENT_LIMITS,
+  studentGrade,
+} from '../../../../core/validators/student-validation';
 
 /**
  * Creates the edit form for students (admin). Validators match StudentFieldsValidator and StudentGradeRules in the backend.
@@ -43,15 +47,7 @@ export class StudentFormService {
       preferredMode: [student.preferredMode, [Validators.required]],
     });
 
-    // The allowed grades depend on the level (9 or 4), so a level change re-validates the grade.
-    form
-      .get('educationLevel')!
-      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        const grade = form.get('grade')!;
-        grade.markAsTouched();
-        grade.updateValueAndValidity();
-      });
+    revalidateGradeOnLevelChange(form, this.destroyRef);
 
     return form;
   }

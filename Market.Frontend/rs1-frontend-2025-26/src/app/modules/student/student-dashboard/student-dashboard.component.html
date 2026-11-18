@@ -1,0 +1,59 @@
+<div class="container">
+  <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-container">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <ng-container *ngIf="profile">
+    <div class="header-card">
+      <div class="avatar">
+        <img *ngIf="profile.profileImageUrl; else noPhoto" [src]="profile.profileImageUrl | apiUrl"
+             [alt]="'STUDENT_PANEL.LAYOUT.AVATAR_ALT' | translate" />
+        <ng-template #noPhoto><mat-icon>account_circle</mat-icon></ng-template>
+      </div>
+      <div>
+        <h1>{{ 'STUDENT_PANEL.DASHBOARD.WELCOME' | translate: { name: profile.firstName } }}</h1>
+        <p class="subtitle">{{ profile.firstName }} {{ profile.lastName }}</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <mat-icon>location_city</mat-icon>
+        <span class="stat-label">{{ 'STUDENT_PANEL.DASHBOARD.CITY' | translate }}</span>
+        <span class="stat-value">{{ profile.cityName || '-' }}</span>
+      </div>
+
+      <div class="stat-card">
+        <mat-icon>school</mat-icon>
+        <span class="stat-label">{{ 'STUDENT_PANEL.DASHBOARD.EDUCATION' | translate }}</span>
+        <span class="stat-value">{{ levelKey(profile.educationLevel) | translate }}, {{ profile.grade }}</span>
+      </div>
+
+      <div class="stat-card">
+        <mat-icon>{{ profile.preferredMode === 1 ? 'place' : 'videocam' }}</mat-icon>
+        <span class="stat-label">{{ 'STUDENT_PANEL.DASHBOARD.MODE' | translate }}</span>
+        <span class="stat-value">{{ modeKey(profile.preferredMode) | translate }}</span>
+      </div>
+
+      <a class="stat-card stat-link" routerLink="/student/profile">
+        <mat-icon>person</mat-icon>
+        <span class="stat-label">{{ 'STUDENT_PANEL.DASHBOARD.SHORTCUT_PROFILE' | translate }}</span>
+        <span class="stat-value">{{ 'STUDENT_PANEL.DASHBOARD.OPEN' | translate }}</span>
+      </a>
+
+      <a class="stat-card stat-link" routerLink="/tutor-search">
+        <mat-icon>search</mat-icon>
+        <span class="stat-label">{{ 'STUDENT_PANEL.DASHBOARD.SHORTCUT_TUTORS' | translate }}</span>
+        <span class="stat-value">{{ 'STUDENT_PANEL.DASHBOARD.OPEN' | translate }}</span>
+      </a>
+    </div>
+
+    <p class="coming-soon">
+      <mat-icon>info_outline</mat-icon>
+      <span>{{ 'STUDENT_PANEL.DASHBOARD.COMING_SOON' | translate }}</span>
+    </p>
+  </ng-container>
+</div>

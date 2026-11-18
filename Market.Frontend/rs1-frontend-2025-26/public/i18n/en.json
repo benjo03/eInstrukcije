@@ -15,7 +15,9 @@
       "LOADING": "Logging in...",
       "ERROR_INVALID_CREDENTIALS": "Invalid email or password.",
       "TUTOR_PROMPT": "Want to teach?",
-      "TUTOR_LINK": "Become a tutor"
+      "TUTOR_LINK": "Become a tutor",
+      "STUDENT_PROMPT": "Want to learn? Register as a student",
+      "STUDENT_LINK": "Register as a student"
     },
     "LOGOUT": {
       "TITLE": "Logout",
@@ -232,6 +234,54 @@
       "SUCCESS_UPDATE": "Student updated successfully.",
       "SUCCESS_DELETE": "Student deleted successfully.",
       "ERROR_DELETE": "Error deleting student."
+    }
+  },
+  "STUDENT_REGISTRATION": {
+    "TITLE": "Join us as a student",
+    "STEPS": {
+      "PERSONAL": "Basic information",
+      "SCHOOL": "School information",
+      "ACCOUNT": "Account details"
+    },
+    "NEXT": "Next",
+    "BACK": "Back",
+    "SUBMIT": "Register",
+    "PHOTO_NOTE": "You can add a profile photo after your first login, on your profile page.",
+    "USERNAME": "Username",
+    "USERNAME_HINT": "Letters, digits, dot, underscore and dash (3-50 characters)",
+    "PASSWORD": "Password",
+    "PASSWORD_HINT": "At least {{min}} characters",
+    "CONFIRM_PASSWORD": "Confirm password",
+    "TOGGLE_PASSWORD": "Show or hide the password",
+    "SUCCESS": "Registration successful! You can now log in.",
+    "HAVE_ACCOUNT": "Already have an account?",
+    "LOGIN_LINK": "Log in",
+    "LANDING_JOIN": "Register as a student"
+  },
+  "STUDENT_PANEL": {
+    "LAYOUT": {
+      "AVATAR_ALT": "Profile picture"
+    },
+    "MENU": {
+      "DASHBOARD": "Dashboard",
+      "PROFILE": "My profile"
+    },
+    "DASHBOARD": {
+      "WELCOME": "Welcome back, {{name}}!",
+      "CITY": "City",
+      "EDUCATION": "Education",
+      "MODE": "Preferred lessons",
+      "SHORTCUT_PROFILE": "My profile",
+      "SHORTCUT_TUTORS": "Find a tutor",
+      "OPEN": "Open",
+      "COMING_SOON": "Lessons and reservations will be available here soon.",
+      "ERROR_LOAD": "Error while loading the data."
+    },
+    "PROFILE": {
+      "TITLE": "My profile",
+      "SAVE_PHOTO": "Save photo",
+      "SAVED": "Profile saved successfully.",
+      "ERROR_LOAD": "Error while loading the profile."
     }
   },
   "TUTOR_PANEL": {

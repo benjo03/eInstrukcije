@@ -1,0 +1,139 @@
+<div class="container">
+  <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-container">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage }}</p>
+    <button mat-stroked-button type="button" (click)="loadData()">{{ 'COMMON.RETRY' | translate }}</button>
+  </div>
+
+  <div class="profile-card" *ngIf="form">
+    <h1>{{ 'STUDENT_PANEL.PROFILE.TITLE' | translate }}</h1>
+
+    <!-- PHOTO: saved with its own button, separate from the form (a different endpoint) -->
+    <section class="photo-section">
+      <app-fit-image-upload
+        [currentUrl]="profileImageUrl"
+        [disabled]="isUploadingImage"
+        (fileSelected)="onImageSelected($event)"
+      ></app-fit-image-upload>
+
+      <div class="photo-actions">
+        <button mat-raised-button color="primary" type="button"
+                [disabled]="!selectedImage || isUploadingImage" (click)="uploadImage()">
+          <mat-spinner *ngIf="isUploadingImage" diameter="20"></mat-spinner>
+          {{ 'STUDENT_PANEL.PROFILE.SAVE_PHOTO' | translate }}
+        </button>
+        <div class="server-error" *ngIf="imageError" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ imageError }}</span>
+        </div>
+      </div>
+    </section>
+
+    <mat-divider></mat-divider>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'STUDENTS.FORM.FIRST_NAME' | translate }}</mat-label>
+          <input matInput formControlName="firstName" [maxlength]="limits.nameMaxLength" autocomplete="off" />
+          <mat-error *ngIf="error('firstName') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'STUDENTS.FORM.LAST_NAME' | translate }}</mat-label>
+          <input matInput formControlName="lastName" [maxlength]="limits.nameMaxLength" autocomplete="off" />
+          <mat-error *ngIf="error('lastName') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'STUDENT_REGISTRATION.USERNAME' | translate }}</mat-label>
+          <input matInput formControlName="username" [maxlength]="limits.usernameMaxLength" autocomplete="off" />
+          <mat-spinner matSuffix diameter="18" *ngIf="form.get('username')?.pending"></mat-spinner>
+          <mat-hint>{{ 'STUDENT_REGISTRATION.USERNAME_HINT' | translate }}</mat-hint>
+          <mat-error *ngIf="error('username') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'STUDENTS.FORM.EMAIL' | translate }}</mat-label>
+          <input matInput type="email" formControlName="email" [maxlength]="limits.emailMaxLength" autocomplete="off" />
+          <mat-error *ngIf="error('email') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'STUDENTS.FORM.GENDER' | translate }}</mat-label>
+          <mat-select formControlName="gender">
+            <mat-option *ngFor="let g of genders" [value]="g.value">{{ g.labelKey | translate }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="error('gender') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'STUDENTS.FORM.AGE' | translate }}</mat-label>
+          <input matInput type="number" formControlName="age" [min]="studentLimits.minAge" [max]="studentLimits.maxAge" />
+          <mat-hint>{{ studentLimits.minAge }} - {{ studentLimits.maxAge }}</mat-hint>
+          <mat-error *ngIf="error('age') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'STUDENTS.FORM.PHONE' | translate }}</mat-label>
+          <input matInput formControlName="phoneNumber" [maxlength]="limits.phoneMaxLength" autocomplete="off" />
+          <mat-hint>{{ 'STUDENTS.FORM.PHONE_HINT' | translate }}</mat-hint>
+          <mat-error *ngIf="error('phoneNumber') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'STUDENTS.FORM.CITY' | translate }}</mat-label>
+          <mat-select formControlName="cityId">
+            <mat-option *ngFor="let city of cities" [value]="city.id">{{ city.name }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="error('cityId') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'STUDENTS.FORM.EDUCATION_LEVEL' | translate }}</mat-label>
+          <mat-select formControlName="educationLevel">
+            <mat-option *ngFor="let o of levelOptions" [value]="o.value">{{ o.labelKey | translate }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="error('educationLevel') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'STUDENTS.FORM.GRADE' | translate }}</mat-label>
+          <input matInput type="number" formControlName="grade" [min]="studentLimits.minGrade" [max]="maxGrade" />
+          <mat-hint>{{ studentLimits.minGrade }} - {{ maxGrade }}</mat-hint>
+          <mat-error *ngIf="error('grade') as e">{{ e.key | translate: e.params }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'STUDENTS.FORM.PREFERRED_MODE' | translate }}</mat-label>
+        <mat-select formControlName="preferredMode">
+          <mat-option *ngFor="let o of modeOptions" [value]="o.value">{{ o.labelKey | translate }}</mat-option>
+        </mat-select>
+        <mat-error *ngIf="error('preferredMode') as e">{{ e.key | translate: e.params }}</mat-error>
+      </mat-form-field>
+
+      <div class="server-error" *ngIf="serverError" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ serverError }}</span>
+      </div>
+
+      <div class="actions">
+        <button mat-raised-button color="primary" type="submit" [disabled]="isSaving || form.pending">
+          <mat-spinner *ngIf="isSaving" diameter="20"></mat-spinner>
+          {{ 'COMMON.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

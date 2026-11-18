@@ -1,0 +1,175 @@
+// Layout, spacing and colours of the old eInstrukcije registration screen (tutor-registration.component.css),
+// with a Material stepper instead of the Bootstrap nav-pills.
+$page-bg: #d4e6f1;
+$card-bg: #f7f7f7;
+$accent: #20c1bd;
+$button: #00b2a9;
+$back: #dc3545;
+$error: #ef5350;
+
+.form-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: $page-bg;
+  padding: 24px 0;
+}
+
+.container {
+  margin: 0 auto;
+  background-color: $card-bg;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  width: 60%;
+
+  @media (max-width: 1100px) {
+    width: 90%;
+  }
+
+  @media (max-width: 600px) {
+    width: 96%;
+    padding: 16px;
+  }
+}
+
+.text-center {
+  text-align: center;
+  margin-top: 0;
+}
+
+.wizard {
+  // The Material stepper header uses the old active colour.
+  --mat-stepper-header-selected-state-icon-background-color: #{$accent};
+  --mat-stepper-header-done-state-icon-background-color: #{$accent};
+  --mat-stepper-header-edit-state-icon-background-color: #{$accent};
+  --mat-stepper-container-color: transparent;
+  --mat-stepper-header-hover-state-layer-color: transparent;
+}
+
+mat-stepper {
+  background: transparent;
+}
+
+.step-content {
+  padding-top: 16px;
+}
+
+.form-group {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+// Grid layout for step 2
+.two-columns {
+  display: flex;
+  gap: 24px;
+
+  @media (max-width: 800px) {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+.left-column,
+.right-column {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+}
+
+.form-text {
+  display: block;
+  margin: -4px 0 16px;
+  color: #6c757d;
+}
+
+.photo-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #546e7a;
+
+  mat-icon {
+    flex: none;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.button-container {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+
+  .mat-mdc-raised-button {
+    min-width: 15%;
+  }
+}
+
+.button-container-step1 {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+#btnDalje,
+#btnDaljeStep2,
+#btnRegistrujSe {
+  --mat-button-protected-container-color: #{$button};
+  --mat-button-protected-label-text-color: white;
+  --mat-button-protected-disabled-container-color: #b0bec5;
+}
+
+#btnNazadStep2,
+#btnNazadStep3 {
+  --mat-button-protected-container-color: #{$back};
+  --mat-button-protected-label-text-color: white;
+}
+
+#btnRegistrujSe mat-spinner {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.toggle-password-icon {
+  color: #6c757d;
+
+  &:hover {
+    color: #17a2b8;
+  }
+}
+
+.server-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $error;
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 8px;
+}
+
+.login-prompt {
+  text-align: center;
+  margin: 24px 0 0;
+  font-size: 14px;
+  color: #546e7a;
+
+  a {
+    color: #4a90e2;
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 4px;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

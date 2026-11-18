@@ -13,7 +13,7 @@ import {
   TutorGenderOption,
 } from '../../../../core/validators/tutor-validation';
 import { maxGradeFor, STUDENT_LIMITS } from '../../../../core/validators/student-validation';
-import { EDUCATION_LEVEL_OPTIONS, PREFERRED_MODE_OPTIONS } from '../student-constants';
+import { EDUCATION_LEVEL_OPTIONS, PREFERRED_MODE_OPTIONS } from '../../../../core/constants/student-constants';
 import { StudentFormService } from '../services/student-form.service';
 
 export interface StudentEditDialogData {

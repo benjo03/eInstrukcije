@@ -1,3 +1,5 @@
+import { DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { EducationLevel } from '../../api-services/students/students-api.model';
 import { FormErrorMessage, getTutorFieldError } from './tutor-validation';
@@ -37,6 +39,22 @@ export function studentGrade(control: AbstractControl): ValidationErrors | null 
   const max = maxGradeFor(level);
 
   return grade < STUDENT_LIMITS.minGrade || grade > max ? { gradeRange: { min: STUDENT_LIMITS.minGrade, max } } : null;
+}
+
+/**
+ * The allowed grades depend on the education level (9 or 4), so a level change re-validates the grade.
+ * Call it once per form (it needs the controls `educationLevel` and `grade`, in the same group).
+ * Used by the admin edit dialog, the registration and the own profile.
+ */
+export function revalidateGradeOnLevelChange(group: AbstractControl, destroyRef: DestroyRef): void {
+  const level = group.get('educationLevel');
+  const grade = group.get('grade');
+  if (!level || !grade) return;
+
+  level.valueChanges.pipe(takeUntilDestroyed(destroyRef)).subscribe(() => {
+    grade.markAsTouched();
+    grade.updateValueAndValidity();
+  });
 }
 
 /** Translation key (+ params) for the first error of a touched control, or null. */

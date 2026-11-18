@@ -1,0 +1,24 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { StudentLayoutComponent } from './student-layout/student-layout.component';
+import { StudentDashboardComponent } from './student-dashboard/student-dashboard.component';
+import { StudentProfileComponent } from './student-profile/student-profile.component';
+
+// The parent 'student' route in app-routing-module.ts already requires auth + the student role (myAuthGuard).
+const routes: Routes = [
+  {
+    path: '',
+    component: StudentLayoutComponent,
+    children: [
+      { path: '', component: StudentDashboardComponent, pathMatch: 'full' },
+      { path: 'profile', component: StudentProfileComponent },
+      { path: '**', redirectTo: '' },
+    ],
+  },
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule],
+})
+export class StudentRoutingModule {}

@@ -28,7 +28,7 @@ import {
   preferredModeKey,
   STUDENT_COLUMN_BY_SORT,
   STUDENT_SORT_BY_COLUMN,
-} from './student-constants';
+} from '../../../core/constants/student-constants';
 
 /**
  * A grade above the maximum of the chosen level (for example grade 7 and high school) is answered with 400

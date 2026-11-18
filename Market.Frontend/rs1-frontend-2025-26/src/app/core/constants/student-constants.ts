@@ -1,4 +1,4 @@
-import { EducationLevel, PreferredLessonMode } from '../../../api-services/students/students-api.model';
+import { EducationLevel, PreferredLessonMode } from '../../api-services/students/students-api.model';
 
 /** Table column id -> backend SortBy value (ListStudentsQuery.SortFields). */
 export const STUDENT_SORT_BY_COLUMN: Readonly<Record<string, string>> = {

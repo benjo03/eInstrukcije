@@ -18,6 +18,13 @@ const routes: Routes = [
       import('./modules/tutor/tutor-module').then(m => m.TutorModule)
   },
   {
+    path: 'student',
+    canActivate: [myAuthGuard],
+    data: myAuthData({ requireAuth: true, requireStudent: true }),
+    loadChildren: () =>
+      import('./modules/student/student-module').then(m => m.StudentModule)
+  },
+  {
     path: 'auth',
     loadChildren: () =>
       import('./modules/auth/auth-module').then(m => m.AuthModule)
