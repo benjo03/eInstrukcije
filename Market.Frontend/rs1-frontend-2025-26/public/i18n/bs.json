@@ -39,6 +39,7 @@
       "SUBJECTS_SECTION": "PREDMETI",
       "SUBJECTS": "Predmeti",
       "TUTORS": "Tutori",
+      "STUDENTS": "Učenici",
       "SYSTEM": "SISTEM",
       "SETTINGS": "Postavke",
       "LOGOUT": "Odjava"
@@ -166,6 +167,71 @@
       "SUCCESS_UPDATE": "Tutor je uspješno ažuriran.",
       "SUCCESS_DELETE": "Tutor je obrisan.",
       "ERROR_DELETE": "Greška pri brisanju tutora."
+    }
+  },
+  "STUDENTS": {
+    "TITLE": "Učenici",
+    "SUBTITLE": "Upravljanje profilima učenika",
+    "ERROR_LOAD": "Učitavanje učenika nije uspjelo.",
+    "NO_DATA": "Nema učenika za prikaz",
+    "NO_DATA_FILTER": "Nijedan učenik ne odgovara filterima",
+    "EDUCATION_LEVELS": {
+      "ELEMENTARY": "Osnovna škola",
+      "HIGH_SCHOOL": "Srednja škola"
+    },
+    "PREFERRED_MODES": {
+      "ONLINE": "Online",
+      "IN_PERSON": "Uživo"
+    },
+    "FILTERS": {
+      "SEARCH": "Pretraga (ime, email, korisničko ime)",
+      "EDUCATION_LEVEL": "Nivo obrazovanja",
+      "GRADE": "Razred",
+      "GRADE_INVALID": "Razred mora biti cijeli broj od {{min}} do {{max}}",
+      "GRADE_LEVEL": "Za ovaj nivo obrazovanja razred može biti najviše {{max}}",
+      "CITY": "Grad",
+      "PREFERRED_MODE": "Željeni način nastave",
+      "ALL": "Svi",
+      "RESET": "Poništi"
+    },
+    "TABLE": {
+      "FIRST_NAME": "Ime",
+      "LAST_NAME": "Prezime",
+      "EMAIL": "Email",
+      "CITY": "Grad",
+      "EDUCATION_LEVEL": "Nivo obrazovanja",
+      "GRADE": "Razred",
+      "PREFERRED_MODE": "Način nastave",
+      "ACTIONS": "Akcije"
+    },
+    "ACTIONS": {
+      "EDIT_TOOLTIP": "Uredi učenika",
+      "DELETE_TOOLTIP": "Obriši učenika"
+    },
+    "FORM": {
+      "TITLE_EDIT": "Uredi učenika",
+      "FIRST_NAME": "Ime",
+      "LAST_NAME": "Prezime",
+      "EMAIL": "Email",
+      "GENDER": "Spol",
+      "AGE": "Godine",
+      "PHONE": "Broj telefona",
+      "PHONE_HINT": "npr. 061 123 456 ili +387 61 123 456",
+      "CITY": "Grad",
+      "EDUCATION_LEVEL": "Nivo obrazovanja",
+      "GRADE": "Razred",
+      "PREFERRED_MODE": "Željeni način nastave",
+      "CANCEL": "Otkaži",
+      "UPDATE": "Ažuriraj"
+    },
+    "VALIDATION": {
+      "GRADE_RANGE": "Razred mora biti između {{min}} i {{max}} za ovaj nivo obrazovanja"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Jeste li sigurni da želite obrisati učenika \"{{name}}\"?",
+      "SUCCESS_UPDATE": "Učenik je uspješno ažuriran.",
+      "SUCCESS_DELETE": "Učenik je uspješno obrisan.",
+      "ERROR_DELETE": "Greška pri brisanju učenika."
     }
   },
   "TUTOR_PANEL": {

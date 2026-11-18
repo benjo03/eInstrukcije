@@ -18,6 +18,8 @@ import { SubjectsComponent } from './subjects/subjects.component';
 import { SubjectUpsertComponent } from './subjects/subject-upsert/subject-upsert.component';
 import { TutorsComponent } from './tutors/tutors.component';
 import { TutorEditComponent } from './tutors/tutor-edit/tutor-edit.component';
+import { StudentsComponent } from './students/students.component';
+import { StudentEditComponent } from './students/student-edit/student-edit.component';
 
 
 @NgModule({
@@ -36,6 +38,8 @@ import { TutorEditComponent } from './tutors/tutor-edit/tutor-edit.component';
     SubjectUpsertComponent,
     TutorsComponent,
     TutorEditComponent,
+    StudentsComponent,
+    StudentEditComponent,
   ],
   imports: [
     AdminRoutingModule,

@@ -39,6 +39,7 @@
       "SUBJECTS_SECTION": "SUBJECTS",
       "SUBJECTS": "Subjects",
       "TUTORS": "Tutors",
+      "STUDENTS": "Students",
       "SYSTEM": "SYSTEM",
       "SETTINGS": "Settings",
       "LOGOUT": "Logout"
@@ -166,6 +167,71 @@
       "SUCCESS_UPDATE": "Tutor updated successfully.",
       "SUCCESS_DELETE": "Tutor deleted successfully.",
       "ERROR_DELETE": "Error deleting tutor."
+    }
+  },
+  "STUDENTS": {
+    "TITLE": "Students",
+    "SUBTITLE": "Manage student profiles",
+    "ERROR_LOAD": "Failed to load students.",
+    "NO_DATA": "No students to display",
+    "NO_DATA_FILTER": "No students match the filters",
+    "EDUCATION_LEVELS": {
+      "ELEMENTARY": "Elementary school",
+      "HIGH_SCHOOL": "High school"
+    },
+    "PREFERRED_MODES": {
+      "ONLINE": "Online",
+      "IN_PERSON": "In person"
+    },
+    "FILTERS": {
+      "SEARCH": "Search (name, email, username)",
+      "EDUCATION_LEVEL": "Education level",
+      "GRADE": "Grade",
+      "GRADE_INVALID": "Grade must be a whole number from {{min}} to {{max}}",
+      "GRADE_LEVEL": "For this education level the grade can be at most {{max}}",
+      "CITY": "City",
+      "PREFERRED_MODE": "Preferred lesson mode",
+      "ALL": "All",
+      "RESET": "Reset"
+    },
+    "TABLE": {
+      "FIRST_NAME": "First name",
+      "LAST_NAME": "Last name",
+      "EMAIL": "Email",
+      "CITY": "City",
+      "EDUCATION_LEVEL": "Education level",
+      "GRADE": "Grade",
+      "PREFERRED_MODE": "Lesson mode",
+      "ACTIONS": "Actions"
+    },
+    "ACTIONS": {
+      "EDIT_TOOLTIP": "Edit student",
+      "DELETE_TOOLTIP": "Delete student"
+    },
+    "FORM": {
+      "TITLE_EDIT": "Edit Student",
+      "FIRST_NAME": "First name",
+      "LAST_NAME": "Last name",
+      "EMAIL": "Email",
+      "GENDER": "Gender",
+      "AGE": "Age",
+      "PHONE": "Phone number",
+      "PHONE_HINT": "e.g. 061 123 456 or +387 61 123 456",
+      "CITY": "City",
+      "EDUCATION_LEVEL": "Education level",
+      "GRADE": "Grade",
+      "PREFERRED_MODE": "Preferred lesson mode",
+      "CANCEL": "Cancel",
+      "UPDATE": "Update"
+    },
+    "VALIDATION": {
+      "GRADE_RANGE": "Grade must be between {{min}} and {{max}} for this education level"
+    },
+    "DIALOGS": {
+      "DELETE_MESSAGE": "Are you sure you want to delete student \"{{name}}\"?",
+      "SUCCESS_UPDATE": "Student updated successfully.",
+      "SUCCESS_DELETE": "Student deleted successfully.",
+      "ERROR_DELETE": "Error deleting student."
     }
   },
   "TUTOR_PANEL": {

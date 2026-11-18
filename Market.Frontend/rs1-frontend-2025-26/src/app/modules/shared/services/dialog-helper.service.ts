@@ -290,6 +290,32 @@ export class DialogHelperService {
   };
 
   /**
+   * Student specific dialogs
+   */
+  student = {
+    confirmDelete: (studentName: string) => {
+      return this.confirmDelete(
+        studentName,
+        'STUDENTS.DIALOGS.DELETE_MESSAGE'
+      );
+    },
+
+    showUpdateSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'STUDENTS.DIALOGS.SUCCESS_UPDATE'
+      );
+    },
+
+    showDeleteSuccess: () => {
+      return this.showSuccess(
+        'DIALOGS.TITLES.SUCCESS',
+        'STUDENTS.DIALOGS.SUCCESS_DELETE'
+      );
+    }
+  };
+
+  /**
    * "My subjects" (tutor panel) dialogs
    */
   tutorSubject = {

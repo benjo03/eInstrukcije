@@ -1,0 +1,149 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header-card">
+    <div class="title-row">
+      <div class="title-section">
+        <div class="title-icon">
+          <mat-icon>groups</mat-icon>
+        </div>
+        <div>
+          <h1>{{ 'STUDENTS.TITLE' | translate }}</h1>
+          <p class="subtitle">{{ 'STUDENTS.SUBTITLE' | translate }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live filters: the list reloads while typing, there is no search button -->
+    <form [formGroup]="filterForm" class="filters">
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'STUDENTS.FILTERS.SEARCH' | translate }}</mat-label>
+        <input matInput formControlName="search" autocomplete="off" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'STUDENTS.FILTERS.EDUCATION_LEVEL' | translate }}</mat-label>
+        <mat-select formControlName="educationLevel">
+          <mat-option [value]="null">{{ 'STUDENTS.FILTERS.ALL' | translate }}</mat-option>
+          <mat-option *ngFor="let o of levelOptions" [value]="o.value">{{ o.labelKey | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="filter-rate">
+        <mat-label>{{ 'STUDENTS.FILTERS.GRADE' | translate }}</mat-label>
+        <input matInput type="number" [min]="minGrade" [max]="maxGradeAny" step="1" formControlName="grade" />
+        <mat-error *ngIf="filterForm.get('grade')?.invalid">
+          {{ 'STUDENTS.FILTERS.GRADE_INVALID' | translate: { min: minGrade, max: maxGradeAny } }}
+        </mat-error>
+      </mat-form-field>
+
+      <!-- A group-level error does not trigger mat-error, so it is shown as plain text. -->
+      <span class="range-error" *ngIf="filterForm.hasError('gradeLevel')">
+        <mat-icon>error_outline</mat-icon>
+        {{ 'STUDENTS.FILTERS.GRADE_LEVEL' | translate: { max: filterForm.getError('gradeLevel')?.max } }}
+      </span>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'STUDENTS.FILTERS.CITY' | translate }}</mat-label>
+        <mat-select formControlName="cityId">
+          <mat-option [value]="null">{{ 'STUDENTS.FILTERS.ALL' | translate }}</mat-option>
+          <mat-option *ngFor="let city of cities" [value]="city.id">{{ city.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'STUDENTS.FILTERS.PREFERRED_MODE' | translate }}</mat-label>
+        <mat-select formControlName="preferredMode">
+          <mat-option [value]="null">{{ 'STUDENTS.FILTERS.ALL' | translate }}</mat-option>
+          <mat-option *ngFor="let o of modeOptions" [value]="o.value">{{ o.labelKey | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-stroked-button type="button" (click)="onResetFilters()" [disabled]="!hasActiveFilter">
+        <mat-icon>filter_alt_off</mat-icon>
+        {{ 'STUDENTS.FILTERS.RESET' | translate }}
+      </button>
+    </form>
+  </div>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+  <!-- Error -->
+  <div *ngIf="!isLoading && errorMessage" class="error-container">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card" *ngIf="!errorMessage">
+    <table mat-table [dataSource]="items" matSort
+           [matSortActive]="sortColumn" [matSortDirection]="request.sortDir === 'desc' ? 'desc' : 'asc'"
+           matSortDisableClear (matSortChange)="onSortChange($event)">
+
+      <ng-container matColumnDef="firstName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'STUDENTS.TABLE.FIRST_NAME' | translate }}</th>
+        <td mat-cell *matCellDef="let student"><span class="student-name">{{ student.firstName }}</span></td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'STUDENTS.TABLE.LAST_NAME' | translate }}</th>
+        <td mat-cell *matCellDef="let student"><span class="student-name">{{ student.lastName }}</span></td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'STUDENTS.TABLE.EMAIL' | translate }}</th>
+        <td mat-cell *matCellDef="let student" class="muted-cell">{{ student.email }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'STUDENTS.TABLE.CITY' | translate }}</th>
+        <td mat-cell *matCellDef="let student">{{ student.cityName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="educationLevel">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'STUDENTS.TABLE.EDUCATION_LEVEL' | translate }}</th>
+        <td mat-cell *matCellDef="let student">{{ levelKey(student.educationLevel) | translate }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="grade">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'STUDENTS.TABLE.GRADE' | translate }}</th>
+        <td mat-cell *matCellDef="let student">{{ student.grade }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="preferredMode">
+        <th mat-header-cell *matHeaderCellDef>{{ 'STUDENTS.TABLE.PREFERRED_MODE' | translate }}</th>
+        <td mat-cell *matCellDef="let student">{{ modeKey(student.preferredMode) | translate }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>{{ 'STUDENTS.TABLE.ACTIONS' | translate }}</th>
+        <td mat-cell *matCellDef="let student">
+          <button mat-icon-button color="primary" (click)="onEdit(student)"
+                  [matTooltip]="'STUDENTS.ACTIONS.EDIT_TOOLTIP' | translate">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="onDelete(student)"
+                  [matTooltip]="'STUDENTS.ACTIONS.DELETE_TOOLTIP' | translate">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <tr class="mat-row no-data-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          <div class="no-data-content">
+            <mat-icon>inbox</mat-icon>
+            <p>{{ (hasActiveFilter ? 'STUDENTS.NO_DATA_FILTER' : 'STUDENTS.NO_DATA') | translate }}</p>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="paginator-wrapper">
+      <app-fit-paginator-bar [vm]="this"></app-fit-paginator-bar>
+    </div>
+  </div>
+</div>
