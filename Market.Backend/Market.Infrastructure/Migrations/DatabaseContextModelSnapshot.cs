@@ -523,6 +523,947 @@ namespace Market.Infrastructure.Migrations
                     b.ToTable("OrderItems", (string)null);
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Subjects.CategoryEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("Categories", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Algebra"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Geometrija"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Gramatika"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Pravopis"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Optika"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Kinematika"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Termodinamika"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Programiranje"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Baze podataka"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Web razvoj i dizajn"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "OOP"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Neuroanatomija"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Kosti"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Kotiranje"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Tehničko pismo"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Nacrtna geometrija"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Trigonometrija"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Genetika"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Deklinacije i komparacije pridjeva"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Latinske poslovice"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Ohmov zakon i Kirhofova pravila"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Strujni krugovi"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Hemijske jednačine"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Hemijske veze"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Organska hemija"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Brojni sistemi"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            Name = "Konverzacija"
+                        });
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Subjects.SubjectCategoryEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("SubjectId", "CategoryId")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("SubjectCategories", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoryId = 3,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoryId = 4,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoryId = 3,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoryId = 4,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoryId = 27,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 2
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CategoryId = 5,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 3
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CategoryId = 6,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 3
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CategoryId = 7,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 3
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CategoryId = 22,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 3
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CategoryId = 23,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 5
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CategoryId = 24,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 5
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CategoryId = 25,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 5
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CategoryId = 1,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 7
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CategoryId = 2,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 7
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CategoryId = 3,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 12
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CategoryId = 4,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 12
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CategoryId = 27,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 12
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CategoryId = 3,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 13
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CategoryId = 4,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 13
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CategoryId = 27,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 13
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CategoryId = 21,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 14
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CategoryId = 22,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 14
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CategoryId = 12,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 15
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CategoryId = 13,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 15
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CategoryId = 14,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 17
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CategoryId = 15,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 17
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CategoryId = 16,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 17
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CategoryId = 3,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 19
+                        },
+                        new
+                        {
+                            Id = 29,
+                            CategoryId = 19,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 19
+                        },
+                        new
+                        {
+                            Id = 30,
+                            CategoryId = 20,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 19
+                        },
+                        new
+                        {
+                            Id = 31,
+                            CategoryId = 3,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 20
+                        },
+                        new
+                        {
+                            Id = 32,
+                            CategoryId = 4,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 20
+                        },
+                        new
+                        {
+                            Id = 33,
+                            CategoryId = 27,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 20
+                        },
+                        new
+                        {
+                            Id = 34,
+                            CategoryId = 3,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 21
+                        },
+                        new
+                        {
+                            Id = 35,
+                            CategoryId = 4,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 21
+                        },
+                        new
+                        {
+                            Id = 36,
+                            CategoryId = 27,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 21
+                        },
+                        new
+                        {
+                            Id = 37,
+                            CategoryId = 5,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 24
+                        },
+                        new
+                        {
+                            Id = 38,
+                            CategoryId = 6,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 24
+                        },
+                        new
+                        {
+                            Id = 39,
+                            CategoryId = 7,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 24
+                        },
+                        new
+                        {
+                            Id = 40,
+                            CategoryId = 21,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 24
+                        },
+                        new
+                        {
+                            Id = 41,
+                            CategoryId = 22,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 24
+                        },
+                        new
+                        {
+                            Id = 42,
+                            CategoryId = 23,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 25
+                        },
+                        new
+                        {
+                            Id = 43,
+                            CategoryId = 24,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 25
+                        },
+                        new
+                        {
+                            Id = 44,
+                            CategoryId = 25,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 25
+                        },
+                        new
+                        {
+                            Id = 45,
+                            CategoryId = 8,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 26
+                        },
+                        new
+                        {
+                            Id = 46,
+                            CategoryId = 9,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 26
+                        },
+                        new
+                        {
+                            Id = 47,
+                            CategoryId = 10,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 26
+                        },
+                        new
+                        {
+                            Id = 48,
+                            CategoryId = 11,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 26
+                        },
+                        new
+                        {
+                            Id = 49,
+                            CategoryId = 26,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 26
+                        },
+                        new
+                        {
+                            Id = 50,
+                            CategoryId = 1,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 27
+                        },
+                        new
+                        {
+                            Id = 51,
+                            CategoryId = 2,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 27
+                        },
+                        new
+                        {
+                            Id = 52,
+                            CategoryId = 17,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            IsDeleted = false,
+                            SubjectId = 27
+                        });
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Subjects.SubjectEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("DifficultyLevel")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name", "DifficultyLevel")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("Subjects", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Gramatika, pisanje i analiza književnih djela",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Bosanski jezik"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Osnovne vještine u govoru, čitanju i pisanju na engleskom jeziku",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Engleski jezik"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Razumijevanje osnovnih principa fizike u svakodnevnom životu",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Fizika"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Proučavanje geografskih pojava i zemljopisnih karakteristika svijeta",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Geografija"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Osnovni koncepti hemijskih reakcija i svojstava materijala",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Hemija"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Učenje o važnim događajima i ličnostima kroz historiju",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Historija"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Osnovni koncepti brojeva, operacija i geometrije",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Matematika"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Osnovna saznanja o prirodi, društvu i svijetu",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Priroda i društvo"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Razvijanje kreativnosti kroz crtanje, slikanje i izražavanje",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Likovna kultura"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Upoznavanje sa osnovama muzike, notama i muzičkim izrazom",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Muzicka kultura"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Razvijanje tehničkih vještina i praktičnih sposobnosti",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Tehnička kultura"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Osnove njemačkog jezika: govor, čitanje i pisanje",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Njemački jezik"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Osnove turskog jezika: govor, čitanje i pisanje",
+                            DifficultyLevel = "osnovna skola",
+                            IsDeleted = false,
+                            Name = "Turski jezik"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Napredna fizika, strujni krugovi, sheme",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Osnove elektrotehnike"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Osnove ljudske građe tijela, kosti, mišići, anatomija nervnog sistema",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Anatomija"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Tehničko pismo, kotiranje, tlocrt, nacrt, bokocrt",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Tehničko crtanje"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Osnovni pojmovi u mikrobiologiji, imenovanje preparata, prepoznavanje mikrobioloskih organizama",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Mikrobiologija"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Osnove klasičnog jezika i njegov utjecaj na savremene jezike",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Latinski jezik"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Napredna gramatika, vokabular i konverzacija",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Njemački jezik"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Analiza tekstova, napredno pisanje i komunikacija",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Francuski jezik"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Osnovni koncepti bioloških nauka, ekologija, anatomija i evolucija",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Biologija"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Istraživanje naprednih principa u fizici i njihovih primjena",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Fizika"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Napredni koncepti hemije i njihova primjena",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Hemija"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Razumijevanje računarskih sistema, programiranja i tehnologije",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Informatika"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            Description = "Napredne tehnike i metode u matematici (trigonometrija, analitička geometrija)",
+                            DifficultyLevel = "srednja skola",
+                            IsDeleted = false,
+                            Name = "Matematika"
+                        });
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Catalog.ProductEntity", b =>
                 {
                     b.HasOne("Market.Domain.Entities.Catalog.ProductCategoryEntity", "Category")
@@ -604,6 +1545,25 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Market.Domain.Entities.Subjects.SubjectCategoryEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Subjects.CategoryEntity", "Category")
+                        .WithMany("SubjectCategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Subjects.SubjectEntity", "Subject")
+                        .WithMany("SubjectCategories")
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Subject");
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Catalog.ProductCategoryEntity", b =>
                 {
                     b.Navigation("Products");
@@ -624,6 +1584,16 @@ namespace Market.Infrastructure.Migrations
             modelBuilder.Entity("Market.Domain.Entities.Sales.OrderEntity", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Subjects.CategoryEntity", b =>
+                {
+                    b.Navigation("SubjectCategories");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Subjects.SubjectEntity", b =>
+                {
+                    b.Navigation("SubjectCategories");
                 });
 #pragma warning restore 612, 618
         }

@@ -13,6 +13,9 @@ public partial class StaticDataSeeder
         // example of static data: roles
         SeedProductCategories(modelBuilder);
         SeedCities(modelBuilder);
+        SeedSubjects(modelBuilder);
+        SeedCategories(modelBuilder);
+        SeedSubjectCategories(modelBuilder);
     }
 
     private static void SeedCities(ModelBuilder modelBuilder)

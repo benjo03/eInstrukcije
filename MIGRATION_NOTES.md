@@ -8,7 +8,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 |---|---|---|---|
 | Auth + users (Admin/Student/Tutor) | done | done (login, guard, roles, `me()` and `checkUsername()` api-services; no registration yet) | `c2c4651` auth backend, `9fa6158` auth frontend |
 | City | done | done (api-service only; no screen yet) | `989f00e` city backend, `5ae86ce` city frontend api-service |
-| Category + Subject + SubjectCategory | todo | todo | |
+| Category + Subject + SubjectCategory | built, awaiting your migration (`wip-subjects`) and OK | todo | |
 | Image upload | todo | todo | |
 | Tutor (profile, admin, registration, search, TutorSubject) | todo | todo | |
 | Student (+ StudentSubjects) | todo | todo | |
@@ -250,7 +250,7 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 |---|---|---|---|
 | 1 | Passwords are never stored as plain text. Use the template's existing `IPasswordHasher<MarketUserEntity>`; no BCrypt without asking. Seed users are hashed too. | Auth (registration, hasher use); Tutor and Student (registration); Auth + Tutor + Student (seed users) | Auth ✔ (login verifies with `IPasswordHasher`; all 8 seed users are hashed, grep for plain `PasswordHash = "` : 0 hits); registration open (Tutor, Student) |
 | 2 | `check-password-availability` removed completely: not ported to the backend, and the call in tutor registration removed on the frontend. | Auth (never ported); Tutor (frontend registration) | Auth ✔ (grep for `check-password` in `*.cs`: 0 hits); Tutor frontend open |
-| 3 | Every endpoint has role-based authorization. | Every feature with a controller (City, Auth, Subjects, Image, Tutor, Student, Lesson, Reservation, Payment, Chat) | City ✔ (list is `[AllowAnonymous]` by design, see the #3 list above); Auth ✔ (`login`, `refresh`, `logout`, `Users/check-username` are `[AllowAnonymous]`; `GET api/auth/me` is `[Authorize]`; verified by grepping the attributes of both controllers) |
+| 3 | Every endpoint has role-based authorization. | Every feature with a controller (City, Auth, Subjects, Image, Tutor, Student, Lesson, Reservation, Payment, Chat) | City ✔ (list is `[AllowAnonymous]` by design, see the #3 list above); Auth ✔ (`login`, `refresh`, `logout`, `Users/check-username` are `[AllowAnonymous]`; `GET api/auth/me` is `[Authorize]`; verified by grepping the attributes of both controllers); Subjects ✔ (`SubjectsController`: `GET` `[AllowAnonymous]`, `GET {id}`/`POST`/`PUT`/`DELETE` `[Authorize(Policy = AuthPolicies.Admin)]`; `CategoriesController`: `GET` `[AllowAnonymous]`; every action has an attribute, checked by grep) |
 | 4 | No IDOR. Every endpoint takes the user id from the token and checks ownership (tutor profile edit, chat history, payments by student, delete student, etc.). | Auth, Tutor, Student, Lesson, Reservation, Payment, Chat | Auth ✔ (`GetMe` and `CheckUsername` take no id from the client; the current user comes from `IAppCurrentUser`); other features open |
 | 5 | Registration never accepts a user type or role from the client. | Auth (user model); Tutor and Student (the two register commands set their own role) | Auth ✔ (no command or query in `Modules/Auth` or `Modules/Identity` accepts a role flag); Tutor and Student register commands open |
 | 6 | Payment status changes only through a Stripe webhook with signature verification. `MarkComplete` and the admin mark-paid endpoint are removed. The webhook secret is in `dotnet user-secrets`, not `appsettings`. | Payment | |
@@ -268,12 +268,12 @@ Feature names follow the revised migration order in Decisions: **Step 0**, **Cit
 | 18 | Payment create-intent and student payments use the identity from the token, not an id from the URL or body. | Payment | |
 | 19 | The student weekly schedule returns 200 with an empty list, not 404. | Lesson | |
 | 20 | The login response uses a dedicated DTO, never the entity. | Auth (`LoginCommandDto`, `GetMeQueryDto`) | Auth ✔ (`LoginCommandDto` and `GetMeQueryDto` only; no entity is returned) |
-| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`); Auth frontend ✔ (grep in `src/app`: 0 hits; `auth-api.service.ts` and `users-api.service.ts` use `environment.apiUrl`) |
+| 21 | No hard-coded URLs in the frontend (only `src/environments`). No hard-coded host in `ProfileImageUrl` on the backend. | Every feature with frontend code; Image and Tutor (backend, relative URL only). Final grep check at the end. | City ✔ (backend: grep for `localhost`/`http(s)://` in City files: 0 hits; frontend api-service uses `environment.apiUrl`); Auth frontend ✔ (grep in `src/app`: 0 hits; `auth-api.service.ts` and `users-api.service.ts` use `environment.apiUrl`); Subjects backend ✔ (grep for `localhost`/`http(s)://` in all new Subjects files: 0 hits); Subjects frontend open |
 | 22 | Tutors are filtered by price in the database, with no `ToListAsync` before filtering. | Tutor (search and admin list) | |
 | 23 | The conversation list finds the last message per conversation in the database (group by), not by loading all messages. | Chat | |
-| 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | Auth ✔ (tokens use `TimeProvider`; the new queries store no times); other features open |
-| 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | City ✔ (handler uses `FromQueryableAsync`; grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(` in `Modules/Lookups`: 0 hits); Auth ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Auth`, `Modules/Identity` and both controllers: 0 hits) |
-| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either); Auth ✔ (Login, Logout, Refresh and CheckUsername have validators; `GetMeQuery` has no input) |
+| 24 | UTC everywhere (see D17). | Every feature; Lesson (wall-clock times with Europe/Sarajevo comparison) | Auth ✔ (tokens use `TimeProvider`; the new queries store no times); Subjects ✔ (no times stored; the seeder uses the shared template `DateTime` property, Kind Local, same as City); other features open |
+| 25 | Everything async. No sync `SaveChanges` / `ToList`. | Every feature | City ✔ (handler uses `FromQueryableAsync`; grep for `ToList(`, `SaveChanges(`, `.Result`, `.Wait(` in `Modules/Lookups`: 0 hits); Auth ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Auth`, `Modules/Identity` and both controllers: 0 hits); Subjects ✔ (grep for `ToList(`, `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(` in `Modules/Subjects` and both controllers: only 4 `ToList()` hits, 2 on the in-memory request id list and 2 inside EF projections that are translated to SQL; no sync DB call) |
+| 26 | A FluentValidation validator for every command. | Every feature | City n/a (list-only, no commands, per D10; the reference List query has no validator either); Auth ✔ (Login, Logout, Refresh and CheckUsername have validators; `GetMeQuery` has no input); Subjects ✔ (3 commands, 3 command validators; extra validators for GetById, List and ListCategories queries) |
 | 27 | Frontend service URLs match the backend 1:1 (old `StudentService.getById` and `LessonService.deleteLesson` were wrong). | Student (getById); Lesson (cancel); all other api-services | Auth ✔ (frontend: `login`/`refresh`/`logout`/`me` match `AuthController` `api/auth/*`; `check-username` matches `UsersController` `Users/check-username` with query `username`; checked by reading both sides); Student, Lesson and the rest open |
 | 28 | No dead null checks after `ToList`. | Every feature | |
 | 29 | No duplicate queries (student fetched twice in login). | Auth (login, `GetMe`); every feature | Auth backend ✔ (`LoginCommandHandler` = 1 query, `GetMeQueryHandler` = 1 query); other features open |
@@ -349,7 +349,7 @@ Order from §D with the decisions applied:
 2. Auth + users (+ `MarketForbiddenException`)
 3. Subject + Category + SubjectCategory (Category list only)
 4. Image upload infrastructure (no resize)
-5. Tutor (+ merged `TutorSubjectEntity`)
+5. Tutor (+ merged `TutorSubjectEntity`). **Also in this step:** `DeleteSubjectCommandHandler` must throw `MarketConflictException` if a tutor still uses the subject; `ListSubjectsQuery` gets `MinTutors`, `TutorCount` and sort by `TutorCount`.
 6. Student (+ `StudentSubjectEntity`, entity only)
 7. Lesson (+ `AttendanceEntity`, entity only; Material week grid; cancel)
 8. Reservation (+ `ReviewEntity`, entity only; created Pending at booking)
@@ -541,63 +541,58 @@ All 13 file items from the plan were done as written (paths in the plan). No git
 - Tutor and student login land on `/`, and both are redirected back to `/` when they open `/admin`.
 - No `Authorization` header on the login request; a `Bearer` header on other requests.
 
+### Subjects step plan (backend only; approved 2026-11-18)
+
+Paths relative to `Market.Backend`. No migration created by me, no git, no new packages.
+
+**Files**
+- Domain (`Market.Domain/Entities/Subjects/`): `SubjectEntity` (Name 100, Description? 300, DifficultyLevel string 40, read-only `SubjectCategories`, `Constraints`), `CategoryEntity` (Name 100), `SubjectCategoryEntity` (own `Id`, SubjectId, CategoryId + navigations).
+- Infrastructure: `Database/Configurations/Subjects/SubjectConfiguration.cs` (unique index Name+DifficultyLevel filtered `IsDeleted = 0`), `CategoryConfiguration.cs` (unique Name, filtered), `SubjectCategoryConfiguration.cs` (FKs Restrict, unique SubjectId+CategoryId filtered); `Database/Seeders/StaticDataSeeder.Subjects.cs` (new partial) + three calls in `StaticDataSeeder.cs`; `DatabaseContext.cs` (3 DbSets).
+- Application: `Abstractions/IAppDbContext.cs` (3 DbSets); `Modules/Subjects/Subjects/Commands/Create|Update|Delete` (Command, Handler, Validator); `Queries/List` (Query, Handler, QueryDto, Validator for SortBy/SortDir); `Queries/GetById` (Query, Handler, QueryDto, Validator); `Modules/Subjects/Categories/Queries/List` (`ListCategoriesQuery` with `SubjectId?`, `Search?`).
+- API: `SubjectsController`, `CategoriesController` (list only).
+
+**Access per endpoint:** `GET Subjects` and `GET Categories?subjectId=` anonymous (both in the #3 list). `GET Subjects/{id}`, `POST`, `PUT {id}`, `DELETE {id}` on `Subjects`: policy `Admin`.
+
+**List filters (all in the database, one `IQueryable`, paged by `PageResult.FromQueryableAsync`):** Name (`Contains`), DifficultyLevel (equals), CategoryId (`Any` on the join), HasDescription, SortBy (`Name`, `DifficultyLevel`) + SortDir, `ThenBy(Id)`. `MinTutors`/`TutorCount` are left for the Tutor step.
+
+**Seed:** old Ids kept (25 subjects with gaps at 16 and 22, 27 categories); 52 join rows get `Id` 1–52 in old file order. `CreatedAtUtc` uses the shared template `DateTime` (Kind Local), same as City.
+
+**Migration (you run):** suggested name `wip-subjects`. Only new tables, so no `database drop`.
+
+**Answers (2026-11-18)**
+1. `CategoryIds` on create and update; the handler syncs the join rows in one `SaveChangesAsync`; invalid category ids are rejected.
+2. `MinTutors` and `TutorCount` are left out now and added in the Tutor step.
+3. `DifficultyLevel` stays a free string.
+4. `GET Subjects/{id}` is admin-only.
+5. Delete soft-deletes the subject and its `SubjectCategory` rows. **Tutor step:** when `TutorSubjectEntity` exists, delete must throw `MarketConflictException` if a tutor still uses the subject (also in Technical debt).
+- Extra check: no two seed Subject rows may share (Name, DifficultyLevel), or the unique index breaks `database update`.
+
+### Subjects backend (built 2026-11-18, awaiting your migration and OK)
+
+Built as in "Subjects step plan". No migration created, no git, no new packages.
+
+- **Files created:** `Market.Domain/Entities/Subjects/` (3 entities); `Market.Infrastructure/Database/Configurations/Subjects/` (3 configurations); `Database/Seeders/StaticDataSeeder.Subjects.cs`; `Market.Application/Modules/Subjects/Subjects/` (Create, Update, Delete, List, GetById) and `Subjects/Categories/Queries/List`; `Market.API/Controllers/SubjectsController.cs`, `CategoriesController.cs`.
+- **Files changed:** `StaticDataSeeder.cs` (3 calls), `DatabaseContext.cs` and `IAppDbContext.cs` (3 DbSets).
+- **Create/Update:** reject a duplicate (Name, DifficultyLevel) with `MarketConflictException`, and unknown category ids with `MarketNotFoundException`; the join rows are synced in one `SaveChangesAsync`.
+- **Delete:** soft-deletes the subject and its join rows. The Tutor-step conflict check is a TODO in the handler and in Technical debt.
+- **Seed check (your extra check):** run over the old seed files before generating the seeder. 25 subjects, 27 categories, 52 links. **No two Subject rows share (Name, DifficultyLevel)** (Fizika, Hemija, Matematika and Njemački jezik each appear twice, but at different levels). No duplicate category names, no duplicate links, no dangling Subject or Category ids. The unique indexes will not break `database update`.
+- **Seed Ids:** subject and category Ids are the old ones (gaps at subject 16 and 22 kept); join rows get Ids 1–52 in old file order.
+
+**Migration you run:** suggested name `wip-subjects`. New tables `Subjects`, `Categories`, `SubjectCategories` (with filtered unique indexes) and 25 + 27 + 52 seed rows. No `database drop` needed.
+
+**Build:** `dotnet build` in `Market.Backend`: 0 errors, 31 warnings. The 4 new ones are CS8618 on the non-nullable `Name` and `DifficultyLevel` of the new entities, the same as in `CityEntity` and `ProductCategoryEntity`.
+
+**Not verified:** the app was not started and no endpoint was called (the tables do not exist until you migrate). The filtered unique index uses `[IsDeleted] = 0`, SQL Server syntax, and the SQL that EF generates for the list query was not inspected.
+
 ## Open questions
 
-**Auth (blocking for step 2)**
-1. Do you accept proposal §A (one `MarketUserEntity` + `TutorEntity`/`StudentEntity` profiles, `is_admin`/`is_tutor`/`is_student` claims, `IsManager`/`IsEmployee` removed, `Admin` and `MyAuthenticationToken` dropped)? Should `MarketUserEntity` keep its name, or be renamed (e.g. `UserEntity`) now or in Phase 4?
-2. Login by **Email** (template) or by **Username** (old)? Or should one field accept either? Should `username` be a JWT claim?
-3. Should student and tutor registration log the user in immediately (return `LoginCommandDto`, as old student registration did), or just return the new id and redirect to login?
-4. May I fix the template issues listed in findings 13–15 (guard never enforcing roles, `/login` vs `/auth/login`, `ExpiresAtUtc`)? Without fixing 13, role-protected routes don't work.
+*Questions 1–22 were answered (see "Decisions") and removed from this list.*
 
-**Domain**
-
-5. Merge `TutorSubject` and `TutorSubjectCategory` into one `TutorSubjectEntity` (TutorId, SubjectId, nullable CategoryId), used by search, booking and "My subjects"?
-6. Change `Tutor.HourlyRate` from a string (`"25KM/h"`) to `decimal` (KM per hour), and use `IsLiveAvailable` for the "in person" filter instead of searching `Availability` text? Should Stripe stay in **EUR** while rates are in KM?
-7. The template has no 403 exception. Should I add `MarketForbiddenException` (→ 403) in `Application/Common/Exceptions` + `MarketExceptionHandler`, or reuse `MarketBusinessRuleException` (→ 409) for "not your reservation/lesson"?
-8. Review, Attendance and StudentSubject have no endpoints or UI in the old project. For each: (a) migrate the entity only, (b) implement minimal CRUD + UI, or (c) drop?
-9. Reservation creation does not exist. Proposal: when a student books a lesson (`CreateLessonCommand`), create the `Reservation` as **Pending** in the same handler. The tutor then approves, which creates the payment, and the student pays. Is that the intended flow? Should "delete lesson" become "cancel" (status Cancelled, reservation Rejected), given soft delete?
-
-**Scope / cleanup of old endpoints**
-
-10. Drop old endpoints that no screen uses: `MyAppUserEndpoint` GET/GET{id}/POST/PUT/DELETE, `City byName/byPostalCode/DELETE`, `check-password-availability` (security issue)? Or should City get full admin CRUD?
-11. Subjects: categories were seed-only. Should the admin be able to create/edit categories and assign them to subjects (new `CategoriesController` CRUD + `CategoryIds` on subject upsert)?
-12. Drop the `data-seed` GET/POST endpoints, since the template seeds automatically at startup in Development?
-
-**Packages (you asked to be consulted)**
-
-13. Which may I add?
-    - NuGet `Stripe.net` (Infrastructure). Required for payments.
-    - NuGet `SixLabors.ImageSharp` (Infrastructure). Only for resizing; otherwise images are saved as-is.
-    - npm `@microsoft/signalr`. Required for realtime chat.
-    - npm `@stripe/stripe-js`. Required for the card form.
-    - npm `angular-calendar` + `date-fns`. Tutor weekly calendar; the alternative is a simple Material/CSS week grid.
-
-    I propose **not** porting `bootstrap`, `@ng-bootstrap/ng-bootstrap`, `ngx-toastr` and `@fullcalendar/*` (unused). They would be replaced by Angular Material, the template `ToasterService` and `fit-confirm-dialog`.
-14. Port the dark-mode `ThemeService` and `KeyboardShortcutsService`, the contact-us page (it has no backend), and the static landing/about texts?
-
-**Data / infrastructure**
-
-15. Should only the seed data be migrated, or does real data from the old `eInstrukcije` database need importing? Old passwords are plain text, so the import would set a known or reset password.
-16. The template already has three migrations (`init-novi1`, `novakolona`, `novakolona2`) and points `Main` to the `eInstrukcije2025` DB. Should I add new migrations on top (one per feature), or do you want to reset them first?
-17. Lesson times are wall-clock local times (Sarajevo). Should they be stored as local `DateTime`, with "today/future" checks done via `TimeProvider.GetLocalNow()`? The template's audit fields stay UTC.
-18. Routes: follow `ProductCategoriesController` (`[Route("[controller]")]` → `/Tutors`, `/Lessons`) or `AuthController` (`api/...`)? I propose `[controller]`, as the reference pattern says.
-19. Should the old xUnit tests (`ReservationEndpointTests`, `StudentEndpointTest`, `SubjectEndpointTests`) be ported to `Market.Tests` (unit tests on handlers, like `ProductCategoryTests`), and if so, per feature or at the end?
-
-*Questions 1–19 were answered on 2026-11-17; see "Decisions". Open from here:*
-
-**New**
-
-20. **`de.json`.** The old frontend has `public/assets/i18n/de.json` (70 lines) next to `bs.json` and `en.json` (69 lines each). The old code only calls `translate.setDefaultLang('bs')` and `translate.use(lang)` in the registration component. Kept for now, not dropped. The template has only `bs.json` and `en.json` in `public/i18n/`. Options: (a) drop German; (b) port it and add a language switch to the template; (c) keep the file in the repo but unused. I recommend deciding at the "Public pages" step, when the i18n keys are merged.
-21. **Old `Uploads/Images` (54 files, about 11 MB, GUID names).** See the recommendation below. Which option do you want?
-22. **Step 0 order.** I will show you the guard file and the exact lines for finding 13 first and wait for your OK before editing it. Is that the point at which you want to review it, or do you also want to see the other three fixes before they are applied?
-
-**Recommendation for Q21 (old uploaded images)**
-- No seed file references an image (`ProfileImageUrl` is not set in any `*Data.cs`). Since only seed data is migrated (D15), these files belong to users registered while testing the old app. They are **orphaned** and would be dead files in the new project.
-- **Do not copy them into the new repo.** Binary files bloat Git history (about 11 MB that can never be removed), and `Uploads/` will be in `.gitignore` (the new uploads folder is runtime data, like logs).
-- If you want demo tutors with photos: choose 5–10 of the files and I will add them to a small tracked `Market.API/SeedAssets/Images/` folder (a few hundred KB), and the dynamic seeder will copy them to `Uploads/Images` through `IFileStorage` and set `ProfileImageUrl`. They are up to about 1.4 MB each, so resizing them by hand first is worth it, because ImageSharp is not allowed. Please choose and copy them yourself (I may not modify, but I can look at, the old folder; tell me if you want me to view them to pick).
-- Everything else: leave in the old project. Nothing to do.
+No open questions at the moment.
 
 ## Technical debt
+
+- **Subject delete ignores tutors (Subjects step).** Delete soft-deletes the subject and its `SubjectCategory` rows without checking use. When `TutorSubjectEntity` exists (Tutor step), `DeleteSubjectCommandHandler` must throw `MarketConflictException` if a tutor still uses the subject. Same for `ListSubjectsQuery`: add `MinTutors`, `TutorCount` and sort by `TutorCount` then.
 
 - **Currency mismatch (D6).** Tutor rates are in KM (`HourlyRate` decimal), but Stripe charges in **EUR**, as in the old project. The number is charged as-is, so a 25 KM rate becomes 25 EUR. Needs a conversion or a single agreed currency.
 - **Time zones (D17).** Timestamps are UTC through `TimeProvider`. Lesson `StartTime`/`EndTime` are wall-clock and are compared with "now" after conversion to Europe/Sarajevo. Lessons are not stored with a zone; a user in another zone would see wrong times. `TimeZoneInfo` id differs between Windows (`Central Europe Standard Time`) and Linux (`Europe/Sarajevo`), so the conversion must handle both.
