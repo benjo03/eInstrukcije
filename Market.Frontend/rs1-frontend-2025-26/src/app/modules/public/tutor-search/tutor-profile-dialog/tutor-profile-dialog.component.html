@@ -52,7 +52,7 @@
     <p class="text muted" *ngIf="t.subjects.length === 0">{{ 'TUTOR_SEARCH.PROFILE.NO_SUBJECTS' | translate }}</p>
     <mat-chip-set *ngIf="t.subjects.length > 0">
       <mat-chip *ngFor="let s of t.subjects">
-        {{ s.subjectName }}<ng-container *ngIf="s.categoryName"> · {{ s.categoryName }}</ng-container>
+        {{ s.subjectName }}<ng-container *ngIf="duplicateNames.has(s.subjectName)"> ({{ subjectLevelKey(s.difficultyLevel) | translate }})</ng-container><ng-container *ngIf="s.categoryName"> · {{ s.categoryName }}</ng-container>
       </mat-chip>
     </mat-chip-set>
   </div>

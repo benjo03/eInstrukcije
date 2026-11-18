@@ -134,7 +134,7 @@
               <span class="rating"><mat-icon>star</mat-icon>{{ tutor.rating | number: '1.1-1' }}</span>
             </p>
             <div class="subjects" *ngIf="tutor.subjects.length > 0">
-              <span class="subject-chip" *ngFor="let s of tutor.subjects | slice: 0 : 3">{{ s.name }}</span>
+              <span class="subject-chip" *ngFor="let s of tutor.subjects | slice: 0 : 3">{{ s.name }}<ng-container *ngIf="duplicateSubjectNames(tutor.subjects).has(s.name)"> ({{ subjectLevelKey(s.difficultyLevel) | translate }})</ng-container></span>
               <span class="subject-chip more" *ngIf="tutor.subjects.length > 3">+{{ tutor.subjects.length - 3 }}</span>
             </div>
           </div>

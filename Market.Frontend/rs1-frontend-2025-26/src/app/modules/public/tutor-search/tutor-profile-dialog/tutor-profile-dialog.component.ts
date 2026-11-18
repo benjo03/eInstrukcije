@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { BaseComponent } from '../../../../core/components/base-classes/base-component';
+import { duplicateSubjectNames, subjectLevelKey } from '../tutor-search-constants';
 import { TutorsApiService } from '../../../../api-services/tutors/tutors-api.service';
 import { GetTutorPublicProfileQueryDto } from '../../../../api-services/tutors/tutors-api.model';
 
@@ -17,6 +18,10 @@ export interface TutorProfileDialogData {
   styleUrl: './tutor-profile-dialog.component.scss',
 })
 export class TutorProfileDialogComponent extends BaseComponent implements OnInit {
+  readonly subjectLevelKey = subjectLevelKey;
+  /** Names used by more than one subject (different levels): those chips show the level too. */
+  duplicateNames = new Set<string>();
+
   private dialogRef = inject(MatDialogRef<TutorProfileDialogComponent>);
   private data = inject<TutorProfileDialogData>(MAT_DIALOG_DATA);
   private api = inject(TutorsApiService);
@@ -30,6 +35,7 @@ export class TutorProfileDialogComponent extends BaseComponent implements OnInit
     this.api.getPublic(this.data.tutorId).subscribe({
       next: (tutor) => {
         this.tutor = tutor;
+        this.duplicateNames = duplicateSubjectNames(tutor.subjects.map((s) => ({ id: s.subjectId, name: s.subjectName })));
         this.stopLoading();
       },
       error: (err) => {

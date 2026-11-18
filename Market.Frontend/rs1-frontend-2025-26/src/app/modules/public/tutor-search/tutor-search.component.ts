@@ -13,7 +13,7 @@ import { CategoriesApiService } from '../../../api-services/categories/categorie
 import { ListCategoriesQueryDto, ListCategoriesRequest } from '../../../api-services/categories/categories-api.model';
 import { CitiesApiService } from '../../../api-services/cities/cities-api.service';
 import { ListCitiesQueryDto, ListCitiesRequest } from '../../../api-services/cities/cities-api.model';
-import { TUTOR_SEARCH_PAGE_SIZE, TUTOR_SEARCH_SORT_OPTIONS } from './tutor-search-constants';
+import { duplicateSubjectNames, subjectLevelKey, TUTOR_SEARCH_PAGE_SIZE, TUTOR_SEARCH_SORT_OPTIONS } from './tutor-search-constants';
 import { TutorProfileDialogComponent } from './tutor-profile-dialog/tutor-profile-dialog.component';
 
 /** MinPrice must not be greater than MaxPrice (the backend answers 400 otherwise). */
@@ -47,6 +47,8 @@ export class TutorSearchComponent
   private destroyRef = inject(DestroyRef);
 
   readonly sortOptions = TUTOR_SEARCH_SORT_OPTIONS;
+  readonly duplicateSubjectNames = duplicateSubjectNames;
+  readonly subjectLevelKey = subjectLevelKey;
 
   subjects: ListSubjectsQueryDto[] = [];
   categories: ListCategoriesQueryDto[] = [];

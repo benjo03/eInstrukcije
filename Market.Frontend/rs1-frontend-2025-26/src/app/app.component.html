@@ -2,6 +2,8 @@
 <app-fit-loading-bar></app-fit-loading-bar>
 
 <!-- Main Application Container -->
-<div style="position: absolute; bottom: 0; left: 0; right: 0">
+<!-- Normal block flow: the page grows downward and the browser scrolls it.
+     (It used to be position:absolute; bottom:0, which grows tall content upward off the top of the screen.) -->
+<div>
   <router-outlet></router-outlet>
 </div>
