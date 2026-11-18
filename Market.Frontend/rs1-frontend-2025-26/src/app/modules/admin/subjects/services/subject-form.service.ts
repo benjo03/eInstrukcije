@@ -22,19 +22,8 @@ function notBlank(control: AbstractControl): ValidationErrors | null {
   return typeof value === 'string' && value.trim() === '' ? { required: true } : null;
 }
 
-/**
- * Pulls a readable message out of a backend error.
- * Backend errors are ErrorDto { code, message, traceId } (400 validation, 404, 409).
- */
-export function extractApiErrorMessage(err: any): string | null {
-  const error = err?.error;
-  if (error) {
-    if (typeof error === 'string') return error;
-    if (error.message) return error.message;
-    if (error.title) return error.title;
-  }
-  return null;
-}
+// Moved to core/models/api-error.ts so the public screens can use it too; re-exported for the existing imports.
+export { extractApiErrorMessage } from '../../../../core/models/api-error';
 
 /**
  * Creates the create/edit form for subjects. Validators match the backend validators.

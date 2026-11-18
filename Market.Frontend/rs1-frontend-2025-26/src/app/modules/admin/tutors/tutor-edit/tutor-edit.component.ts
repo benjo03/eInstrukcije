@@ -6,8 +6,8 @@ import { CitiesApiService } from '../../../../api-services/cities/cities-api.ser
 import { ListCitiesQueryDto, ListCitiesRequest } from '../../../../api-services/cities/cities-api.model';
 import { BaseFormComponent } from '../../../../core/components/base-classes/base-form-component';
 import { extractApiErrorMessage } from '../../subjects/services/subject-form.service';
-import { TUTOR_GENDERS, TutorGenderOption } from '../tutor-constants';
-import { FormErrorMessage, TUTOR_LIMITS, TutorFormService } from '../services/tutor-form.service';
+import { FormErrorMessage, TUTOR_GENDERS, TUTOR_LIMITS, TutorGenderOption } from '../../../../core/validators/tutor-validation';
+import { TutorFormService } from '../services/tutor-form.service';
 
 export interface TutorEditDialogData {
   tutor: ListTutorsQueryDto;

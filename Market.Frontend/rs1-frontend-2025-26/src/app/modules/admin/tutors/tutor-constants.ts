@@ -1,17 +1,7 @@
 /**
- * Fixed lists for the tutor screens. Defined once so the list filter, the table and the edit dialog cannot disagree.
+ * Fixed lists for the admin tutors table.
+ * (The gender options and the form limits are shared with the public screens: core/validators/tutor-validation.ts.)
  */
-
-/** Gender options (the backend field is a free string, max 20; these are the values the old registration form used). */
-export interface TutorGenderOption {
-  value: string;
-  labelKey: string;
-}
-
-export const TUTOR_GENDERS: readonly TutorGenderOption[] = [
-  { value: 'Muški', labelKey: 'TUTORS.GENDERS.MALE' },
-  { value: 'Ženski', labelKey: 'TUTORS.GENDERS.FEMALE' },
-];
 
 /** Table column id -> backend SortBy value (ListTutorsQuery.SortFields). */
 export const TUTOR_SORT_BY_COLUMN: Readonly<Record<string, string>> = {

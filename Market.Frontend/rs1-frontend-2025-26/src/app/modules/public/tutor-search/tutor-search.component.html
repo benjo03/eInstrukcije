@@ -1,0 +1,156 @@
+<div class="tutor-search-wrapper">
+  <h2 class="search-title">{{ 'TUTOR_SEARCH.TITLE' | translate }}</h2>
+
+  <div class="search-container">
+    <!-- Filter panel: live filter, the list reloads while typing, there is no search button -->
+    <div class="filter-panel">
+      <form [formGroup]="filterForm">
+        <mat-form-field appearance="outline" class="form-group">
+          <mat-label>{{ 'TUTOR_SEARCH.FILTERS.SEARCH' | translate }}</mat-label>
+          <input matInput formControlName="search" autocomplete="off" />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-group">
+          <mat-label>{{ 'TUTOR_SEARCH.FILTERS.SUBJECT' | translate }}</mat-label>
+          <mat-select formControlName="subjectId">
+            <mat-option [value]="null">{{ 'TUTOR_SEARCH.FILTERS.ALL' | translate }}</mat-option>
+            <mat-option *ngFor="let subject of subjects" [value]="subject.id">{{ subject.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-group">
+          <mat-label>{{ 'TUTOR_SEARCH.FILTERS.CATEGORY' | translate }}</mat-label>
+          <mat-select formControlName="categoryId">
+            <mat-option [value]="null">{{ 'TUTOR_SEARCH.FILTERS.ALL' | translate }}</mat-option>
+            <mat-option *ngFor="let category of categories" [value]="category.id">{{ category.name }}</mat-option>
+          </mat-select>
+          <mat-hint *ngIf="!filterForm.value.subjectId">{{ 'TUTOR_SEARCH.FILTERS.CATEGORY_HINT' | translate }}</mat-hint>
+        </mat-form-field>
+
+        <div class="form-group-inline">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'TUTOR_SEARCH.FILTERS.MIN_PRICE' | translate }}</mat-label>
+            <input matInput type="number" min="0" step="0.01" formControlName="minPrice" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'TUTOR_SEARCH.FILTERS.MAX_PRICE' | translate }}</mat-label>
+            <input matInput type="number" min="0" step="0.01" formControlName="maxPrice" />
+          </mat-form-field>
+        </div>
+
+        <!-- A group-level error does not trigger mat-error, so it is shown as plain text. -->
+        <span class="range-error" *ngIf="filterForm.hasError('priceRange')">
+          <mat-icon>error_outline</mat-icon>{{ 'TUTOR_SEARCH.FILTERS.PRICE_RANGE' | translate }}
+        </span>
+        <span class="range-error"
+              *ngIf="filterForm.get('minPrice')?.hasError('min') || filterForm.get('maxPrice')?.hasError('min')">
+          <mat-icon>error_outline</mat-icon>{{ 'TUTOR_SEARCH.FILTERS.PRICE_NEGATIVE' | translate }}
+        </span>
+
+        <mat-form-field appearance="outline" class="form-group">
+          <mat-label>{{ 'TUTOR_SEARCH.FILTERS.CITY' | translate }}</mat-label>
+          <mat-select formControlName="cityId">
+            <mat-option [value]="null">{{ 'TUTOR_SEARCH.FILTERS.ALL' | translate }}</mat-option>
+            <mat-option *ngFor="let city of cities" [value]="city.id">{{ city.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="form-check-inline2">
+          <mat-checkbox formControlName="inPersonAvailable" color="primary">
+            {{ 'TUTOR_SEARCH.FILTERS.IN_PERSON' | translate }}
+          </mat-checkbox>
+        </div>
+
+        <button mat-stroked-button type="button" class="reset-button" (click)="onResetFilters()"
+                [disabled]="!hasActiveFilter">
+          <mat-icon>filter_alt_off</mat-icon>
+          {{ 'TUTOR_SEARCH.FILTERS.RESET' | translate }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Tutor cards -->
+    <div class="tutor-results">
+      <!-- Sort control: select + asc / desc toggle (SortBy / SortDir go to the backend) -->
+      <form [formGroup]="filterForm" class="sort-bar">
+        <mat-form-field appearance="outline" class="sort-field" subscriptSizing="dynamic">
+          <mat-label>{{ 'TUTOR_SEARCH.SORT.LABEL' | translate }}</mat-label>
+          <mat-select formControlName="sortBy">
+            <mat-option *ngFor="let option of sortOptions" [value]="option.value">
+              {{ option.labelKey | translate }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-stroked-button type="button" class="sort-dir-button" (click)="toggleSortDir()"
+                [attr.aria-label]="'TUTOR_SEARCH.SORT.TOGGLE' | translate"
+                [matTooltip]="(sortDir === 'asc' ? 'TUTOR_SEARCH.SORT.ASC' : 'TUTOR_SEARCH.SORT.DESC') | translate">
+          <mat-icon>{{ sortDir === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+          {{ (sortDir === 'asc' ? 'TUTOR_SEARCH.SORT.ASC' : 'TUTOR_SEARCH.SORT.DESC') | translate }}
+        </button>
+
+        <span class="result-count" *ngIf="!errorMessage && totalItems > 0">
+          {{ 'TUTOR_SEARCH.RESULT_COUNT' | translate: { count: totalItems } }}
+        </span>
+      </form>
+
+      <!-- Loading state -->
+      <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+      <!-- Error state -->
+      <div *ngIf="!isLoading && errorMessage" class="empty-result error">
+        <mat-icon>error_outline</mat-icon>
+        <p>{{ errorMessage }}</p>
+      </div>
+
+      <!-- Empty state -->
+      <div *ngIf="!isLoading && !errorMessage && items.length === 0" class="empty-result">
+        <mat-icon>search_off</mat-icon>
+        <p>{{ (hasActiveFilter ? 'TUTOR_SEARCH.NO_DATA_FILTER' : 'TUTOR_SEARCH.NO_DATA') | translate }}</p>
+      </div>
+
+      <div class="cards" [class.is-loading]="isLoading" *ngIf="!errorMessage && items.length > 0">
+        <div class="tutor-card" *ngFor="let tutor of items; trackBy: trackById"
+             tabindex="0" role="button"
+             (click)="onOpenProfile(tutor)" (keydown.enter)="onOpenProfile(tutor)">
+          <img *ngIf="tutor.profileImageUrl; else placeholder" [src]="tutor.profileImageUrl | apiUrl"
+               [alt]="tutor.firstName + ' ' + tutor.lastName" />
+          <ng-template #placeholder>
+            <div class="avatar-placeholder"><mat-icon>person</mat-icon></div>
+          </ng-template>
+
+          <div class="card-info">
+            <div class="card-title">
+              <h5>{{ tutor.firstName }} {{ tutor.lastName }}</h5>
+              <span class="badge live" *ngIf="tutor.isLiveAvailable">
+                <mat-icon>groups</mat-icon>{{ 'TUTOR_SEARCH.LIVE_BADGE' | translate }}
+              </span>
+            </div>
+            <span class="location" *ngIf="tutor.cityName"><mat-icon>place</mat-icon>{{ tutor.cityName }}</span>
+            <p>
+              <strong>{{ 'TUTOR_SEARCH.HOURLY_RATE' | translate }}:</strong> {{ tutor.hourlyRate | number: '1.2-2' }}<br />
+              <strong>{{ 'TUTOR_SEARCH.YEARS' | translate }}:</strong> {{ tutor.yearsOfExperience }}
+              <span class="rating"><mat-icon>star</mat-icon>{{ tutor.rating | number: '1.1-1' }}</span>
+            </p>
+            <div class="subjects" *ngIf="tutor.subjects.length > 0">
+              <span class="subject-chip" *ngFor="let s of tutor.subjects | slice: 0 : 3">{{ s.name }}</span>
+              <span class="subject-chip more" *ngIf="tutor.subjects.length > 3">+{{ tutor.subjects.length - 3 }}</span>
+            </div>
+          </div>
+
+          <mat-icon class="card-arrow">chevron_right</mat-icon>
+        </div>
+      </div>
+
+      <div class="paginator-wrapper">
+        <app-fit-paginator-bar [vm]="this"></app-fit-paginator-bar>
+      </div>
+    </div>
+  </div>
+
+  <p class="register-prompt">
+    {{ 'TUTOR_SEARCH.REGISTER_PROMPT' | translate }}
+    <a routerLink="/tutor-registration">{{ 'TUTOR_SEARCH.REGISTER_LINK' | translate }}</a>
+  </p>
+</div>

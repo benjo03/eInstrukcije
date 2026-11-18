@@ -1,0 +1,63 @@
+<h2 mat-dialog-title>{{ 'TUTOR_SEARCH.PROFILE.TITLE' | translate }}</h2>
+
+<mat-dialog-content>
+  <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+  <div class="error-message" *ngIf="!isLoading && errorMessage">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <div class="profile" *ngIf="tutor as t">
+    <div class="profile-header">
+      <img *ngIf="t.profileImageUrl; else placeholder" [src]="t.profileImageUrl | apiUrl"
+           [alt]="t.firstName + ' ' + t.lastName" />
+      <ng-template #placeholder>
+        <div class="avatar-placeholder"><mat-icon>person</mat-icon></div>
+      </ng-template>
+
+      <div class="profile-main">
+        <h3>{{ t.firstName }} {{ t.lastName }}</h3>
+        <p class="location" *ngIf="t.cityName"><mat-icon>place</mat-icon>{{ t.cityName }}</p>
+        <div class="badges">
+          <span class="rating"><mat-icon>star</mat-icon>{{ t.rating | number: '1.1-1' }}</span>
+          <span class="badge live" *ngIf="t.isLiveAvailable">
+            <mat-icon>groups</mat-icon>{{ 'TUTOR_SEARCH.LIVE_BADGE' | translate }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div>
+        <span class="label">{{ 'TUTOR_SEARCH.HOURLY_RATE' | translate }}</span>
+        <strong>{{ t.hourlyRate | number: '1.2-2' }}</strong>
+      </div>
+      <div>
+        <span class="label">{{ 'TUTOR_SEARCH.YEARS' | translate }}</span>
+        <strong>{{ t.yearsOfExperience }}</strong>
+      </div>
+    </div>
+
+    <h4>{{ 'TUTOR_SEARCH.PROFILE.QUALIFICATIONS' | translate }}</h4>
+    <p class="text">{{ t.qualifications }}</p>
+
+    <h4>{{ 'TUTOR_SEARCH.PROFILE.AVAILABILITY' | translate }}</h4>
+    <p class="text">{{ t.availability }}</p>
+
+    <h4>{{ 'TUTOR_SEARCH.PROFILE.POLICY' | translate }}</h4>
+    <p class="text">{{ t.policy }}</p>
+
+    <h4>{{ 'TUTOR_SEARCH.PROFILE.SUBJECTS' | translate }}</h4>
+    <p class="text muted" *ngIf="t.subjects.length === 0">{{ 'TUTOR_SEARCH.PROFILE.NO_SUBJECTS' | translate }}</p>
+    <mat-chip-set *ngIf="t.subjects.length > 0">
+      <mat-chip *ngFor="let s of t.subjects">
+        {{ s.subjectName }}<ng-container *ngIf="s.categoryName"> · {{ s.categoryName }}</ng-container>
+      </mat-chip>
+    </mat-chip-set>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onClose()">{{ 'TUTOR_SEARCH.PROFILE.CLOSE' | translate }}</button>
+</mat-dialog-actions>

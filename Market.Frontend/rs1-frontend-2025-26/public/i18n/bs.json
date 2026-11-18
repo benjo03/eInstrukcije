@@ -13,7 +13,9 @@
       "REMEMBER_ME": "Zapamti me",
       "BUTTON": "Prijavi se",
       "LOADING": "Prijavljivanje...",
-      "ERROR_INVALID_CREDENTIALS": "Pogrešan email ili lozinka."
+      "ERROR_INVALID_CREDENTIALS": "Pogrešan email ili lozinka.",
+      "TUTOR_PROMPT": "Želite predavati?",
+      "TUTOR_LINK": "Postanite instruktor"
     },
     "LOGOUT": {
       "TITLE": "Odjava",
@@ -164,6 +166,81 @@
       "SUCCESS_UPDATE": "Tutor je uspješno ažuriran.",
       "SUCCESS_DELETE": "Tutor je obrisan.",
       "ERROR_DELETE": "Greška pri brisanju tutora."
+    }
+  },
+  "TUTOR_REGISTRATION": {
+    "TITLE": "Postani instruktor u našem timu",
+    "STEPS": {
+      "PERSONAL": "Osnovne informacije",
+      "PROFESSIONAL": "Dodatne informacije",
+      "ACCOUNT": "Korisnički podaci"
+    },
+    "NEXT": "Dalje",
+    "BACK": "Nazad",
+    "SUBMIT": "Registruj se",
+    "FEE_NOTE": "Napomena: Kompanija uzima 10% od svake naplate učenika za čas.",
+    "PHOTO_NOTE": "Profilnu sliku možete dodati nakon prve prijave, na stranici svog profila.",
+    "USERNAME": "Korisničko ime",
+    "USERNAME_HINT": "Slova, brojevi, tačka, donja crta i crtica (3-50 znakova)",
+    "PASSWORD": "Lozinka",
+    "PASSWORD_HINT": "Najmanje {{min}} znakova",
+    "CONFIRM_PASSWORD": "Potvrdite lozinku",
+    "TOGGLE_PASSWORD": "Prikaži ili sakrij lozinku",
+    "SUCCESS": "Registracija je uspješna! Sada se možete prijaviti.",
+    "HAVE_ACCOUNT": "Već imate nalog?",
+    "LOGIN_LINK": "Prijavite se",
+    "LANDING_BECOME": "Postani instruktor",
+    "VALIDATION": {
+      "USERNAME_TAKEN": "Korisničko ime je već zauzeto. Molimo unesite novo korisničko ime.",
+      "USERNAME_PATTERN": "Dozvoljena su samo slova, brojevi, tačka, donja crta i crtica"
+    }
+  },
+  "TUTOR_SEARCH": {
+    "TITLE": "Pronađite instruktora",
+    "ERROR_LOAD": "Greška pri učitavanju instruktora.",
+    "NO_DATA": "Trenutno nema instruktora za prikaz",
+    "NO_DATA_FILTER": "Nema instruktora koji odgovara odabranim filterima.",
+    "RESULT_COUNT": "Pronađeno: {{count}}",
+    "HOURLY_RATE": "Cijena časa",
+    "YEARS": "Godine iskustva",
+    "LIVE_BADGE": "Uživo",
+    "REGISTER_PROMPT": "Želite i vi predavati?",
+    "REGISTER_LINK": "Postanite instruktor",
+    "LANDING_FIND": "Pronađi instruktora",
+    "FILTERS": {
+      "SEARCH": "Ime ili prezime",
+      "SUBJECT": "Predmet",
+      "CATEGORY": "Kategorija",
+      "CATEGORY_HINT": "Prvo odaberite predmet",
+      "MIN_PRICE": "Min. cijena",
+      "MAX_PRICE": "Maks. cijena",
+      "PRICE_RANGE": "Minimalna cijena ne može biti veća od maksimalne",
+      "PRICE_NEGATIVE": "Cijena ne može biti negativna",
+      "CITY": "Grad",
+      "IN_PERSON": "Dostupno uživo",
+      "ALL": "Svi",
+      "RESET": "Resetuj filtere"
+    },
+    "SORT": {
+      "LABEL": "Sortiraj po",
+      "RATING": "Ocjena",
+      "HOURLY_RATE": "Cijena časa",
+      "YEARS": "Godine iskustva",
+      "NAME": "Ime",
+      "ASC": "Rastuće",
+      "DESC": "Opadajuće",
+      "TOGGLE": "Promijeni smjer sortiranja"
+    },
+    "PROFILE": {
+      "TITLE": "Profil instruktora",
+      "QUALIFICATIONS": "Kvalifikacije",
+      "AVAILABILITY": "Dostupnost",
+      "POLICY": "Pravila za otkazivanje časova",
+      "SUBJECTS": "Predmeti",
+      "NO_SUBJECTS": "Instruktor još nije dodao predmete.",
+      "NOT_FOUND": "Instruktor nije pronađen.",
+      "ERROR_LOAD": "Greška pri učitavanju profila.",
+      "CLOSE": "Zatvori"
     }
   },
   "PRODUCT_CATEGORIES": {

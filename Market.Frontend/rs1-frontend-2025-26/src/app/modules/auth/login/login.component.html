@@ -116,6 +116,12 @@
             <span>Nemate nalog?</span>
             <a routerLink="/auth/register" class="register-link">Registrujte se</a>
           </div>
+
+          <!-- Tutor registration link -->
+          <div class="register-prompt tutor-register-prompt">
+            <span>{{ 'AUTH.LOGIN.TUTOR_PROMPT' | translate }}</span>
+            <a routerLink="/tutor-registration" class="register-link">{{ 'AUTH.LOGIN.TUTOR_LINK' | translate }}</a>
+          </div>
         </form>
       </mat-card-content>
     </mat-card>

@@ -13,7 +13,9 @@
       "REMEMBER_ME": "Remember me",
       "BUTTON": "Login",
       "LOADING": "Logging in...",
-      "ERROR_INVALID_CREDENTIALS": "Invalid email or password."
+      "ERROR_INVALID_CREDENTIALS": "Invalid email or password.",
+      "TUTOR_PROMPT": "Want to teach?",
+      "TUTOR_LINK": "Become a tutor"
     },
     "LOGOUT": {
       "TITLE": "Logout",
@@ -164,6 +166,81 @@
       "SUCCESS_UPDATE": "Tutor updated successfully.",
       "SUCCESS_DELETE": "Tutor deleted successfully.",
       "ERROR_DELETE": "Error deleting tutor."
+    }
+  },
+  "TUTOR_REGISTRATION": {
+    "TITLE": "Become a tutor on our team",
+    "STEPS": {
+      "PERSONAL": "Basic information",
+      "PROFESSIONAL": "Additional information",
+      "ACCOUNT": "Account details"
+    },
+    "NEXT": "Next",
+    "BACK": "Back",
+    "SUBMIT": "Register",
+    "FEE_NOTE": "Note: the company takes 10% of every lesson payment from the student.",
+    "PHOTO_NOTE": "You can add a profile photo after your first login, on your profile page.",
+    "USERNAME": "Username",
+    "USERNAME_HINT": "Letters, digits, dot, underscore and dash (3-50 characters)",
+    "PASSWORD": "Password",
+    "PASSWORD_HINT": "At least {{min}} characters",
+    "CONFIRM_PASSWORD": "Confirm password",
+    "TOGGLE_PASSWORD": "Show or hide the password",
+    "SUCCESS": "Registration successful! You can now log in.",
+    "HAVE_ACCOUNT": "Already have an account?",
+    "LOGIN_LINK": "Log in",
+    "LANDING_BECOME": "Become a tutor",
+    "VALIDATION": {
+      "USERNAME_TAKEN": "This username is already taken. Please choose another one.",
+      "USERNAME_PATTERN": "Only letters, digits, dot, underscore and dash are allowed"
+    }
+  },
+  "TUTOR_SEARCH": {
+    "TITLE": "Find a tutor",
+    "ERROR_LOAD": "Error loading tutors.",
+    "NO_DATA": "There are no tutors to show right now",
+    "NO_DATA_FILTER": "No tutor matches the selected filters.",
+    "RESULT_COUNT": "Found: {{count}}",
+    "HOURLY_RATE": "Hourly rate",
+    "YEARS": "Years of experience",
+    "LIVE_BADGE": "In person",
+    "REGISTER_PROMPT": "Want to teach too?",
+    "REGISTER_LINK": "Become a tutor",
+    "LANDING_FIND": "Find a tutor",
+    "FILTERS": {
+      "SEARCH": "First or last name",
+      "SUBJECT": "Subject",
+      "CATEGORY": "Category",
+      "CATEGORY_HINT": "Choose a subject first",
+      "MIN_PRICE": "Min. price",
+      "MAX_PRICE": "Max. price",
+      "PRICE_RANGE": "The minimum price cannot be greater than the maximum",
+      "PRICE_NEGATIVE": "The price cannot be negative",
+      "CITY": "City",
+      "IN_PERSON": "Available in person",
+      "ALL": "All",
+      "RESET": "Reset filters"
+    },
+    "SORT": {
+      "LABEL": "Sort by",
+      "RATING": "Rating",
+      "HOURLY_RATE": "Hourly rate",
+      "YEARS": "Years of experience",
+      "NAME": "Name",
+      "ASC": "Ascending",
+      "DESC": "Descending",
+      "TOGGLE": "Change the sort direction"
+    },
+    "PROFILE": {
+      "TITLE": "Tutor profile",
+      "QUALIFICATIONS": "Qualifications",
+      "AVAILABILITY": "Availability",
+      "POLICY": "Cancellation policy",
+      "SUBJECTS": "Subjects",
+      "NO_SUBJECTS": "The tutor has not added any subjects yet.",
+      "NOT_FOUND": "Tutor not found.",
+      "ERROR_LOAD": "Error loading the profile.",
+      "CLOSE": "Close"
     }
   },
   "PRODUCT_CATEGORIES": {
