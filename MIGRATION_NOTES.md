@@ -11,7 +11,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Category + Subject + SubjectCategory | built, awaiting your migration (`wip-subjects`) and OK | built (`ng build` OK), awaiting browser test and your OK | |
 | Image upload | built (`dotnet build` OK, 22 live request tests run, see "Image upload"), no migration needed, awaiting your OK | built (`ng build` OK), the component has no screen yet, awaiting your OK | |
 | Tutor (profile, admin, registration, search, TutorSubject) | built, migration applied, delete bug fixed, live-tested (see "Tutor backend" and "Tutor backend: delete bug and live test"), awaiting your OK | round 2a built (api-services, admin tutors list + edit dialog, Subjects MinTutors and TutorCount; `ng build` OK, see "Tutor frontend, round 2a"), awaiting browser test and your OK. Round 2b built (public tutor registration and public tutor search with profile dialog, `ng build` OK, see "Tutor frontend, round 2b"), awaiting browser test and your OK. Round 2c built (tutor module: layout, dashboard, own profile with photo, my subjects, tutor default route `/tutor`; `ng build` OK, see "Tutor frontend, round 2c"), awaiting browser test and your OK. Reservations, lessons and calendar come with the Lesson and Reservation steps | |
-| Student (+ StudentSubjects) | round 1 built (`dotnet build` OK; shared user rules moved to `Identity/Users/Shared`, Tutor unchanged in behaviour), awaiting your migration `wip-students`, the live test and your OK (see "Student backend") | todo (rounds 2a/2b after your OK) | |
+| Student (+ StudentSubjects) | round 1 built, migration `wip-students` applied, live-tested (136 checked cases, all expected codes, no bug found; Tutor regression OK; see "Student backend: live test"), awaiting your OK | todo (rounds 2a/2b after your OK) | |
 | Graded extras (dark/light theme, customizable shortcuts) | - | todo (after Student, D23) | |
 | Lesson + Attendance | todo | todo | |
 | Reservation + Review | todo | todo | |
@@ -1299,7 +1299,7 @@ Paths relative to `Market.Frontend/rs1-frontend-2025-26` (FE = `src/app`). Scope
 
 **Known limits:** the panel uses fixed light colours from the admin layout, so it will not follow the dark theme until the Graded extras step (D23). The profile form does not warn about unsaved changes when you leave the page. After a profile save the JWT still holds the old email claim until the next refresh (login is by email; the token itself stays valid). The add dialog shows only the categories that the Subjects list returned when the screen opened, so a category an admin added in the meantime appears after a reload.
 
-## Student backend (built 2026-11-18, round 1, awaiting your migration, the live test and your OK)
+## Student backend (built 2026-11-18, round 1, migration applied, live-tested 2026-11-18, awaiting your OK)
 
 Paths relative to `Market.Backend`. Plan approved with your answers (2026-11-18): 1a profile for all 6 template users with `IsStudent`; 2 student age 6 to 100; 3b seed genders use the form values `Muški` / `Ženski`; 4a shared user rules moved to `Modules/Identity/Users/Shared` with no behaviour change; 5 `GET Students/{id}` (admin) kept; 6b registration at `/student-registration` in the public module (frontend round 2b). No migration created by me, no git, no new package, no frontend file.
 
@@ -1364,11 +1364,67 @@ It creates the tables `Students` and `StudentSubjects` with their filtered uniqu
 
 **Professor's checklist, verified here (backend):** #1, #3, #4 (by reading), #5, #9, #15, #21 (backend), #22 (same rule applied to the student list), #24, #25, #26 (backend), #28, #29. Greps run over the Student files, `Identity/Users/Shared`, `StudentsController`, the student configurations and entities, and the seeder: `SaveChanges(`, `FirstOrDefault(`, `.Result`, `.Wait(`, `AsEnumerable`, `ToList(` (only hits: existing template seeder code for products and orders), `localhost`, `https?://` (0), `PasswordHash = "` (0 in Infrastructure and Application), `TutorAccountChecks` (only the doc comment in `UserAccountChecks`), role or id properties in `RegisterStudentCommand` (0), `Users.Remove` (only the comment in the delete handler), and the controller attributes (every action has one). Not touched: #2, #6, #7, #8, #10 to #14, #16 to #20, #23. Open for the frontend rounds: #2, #13, #21, #26, #27.
 
-**Not verified:** no endpoint was called and the app was not started (the tables do not exist until you migrate). The generated SQL was not inspected. The seeder was not run. `Market.Tests` was built but not run.
+**Not verified (state at build time, superseded by "Student backend: live test" below):** the generated SQL was not inspected. `Market.Tests` was built but not run.
 
-**Live test plan (after your migration, same rules as the Tutor step):** Development database only, test rows cleaned up, process stopped, real status codes reported.
+**Live test plan (kept for reference; it was run, results in the next section):** Development database only, test rows cleaned up, process stopped, real status codes reported.
 - Register: valid; `isAdmin`, `isTutor`, `role`, `userId`, `id` in the body (ignored, the row has `IsStudent=1` only); duplicate username and email (also different case and a seed username); bad phone, bad email, short password, age 5 and 101, grade 0, grade 10, grade 5 for high school, education level 2, preferred mode 2, username with a space, empty body; unknown city. DB: hash length, one user row and one student row.
 - `GET/PUT Students/me`: student 200, no token 401, tutor 403, admin 403; email or username of another user 409; ids in the body ignored; a seeded template student (`employee@market.local`) gets 200, not 404.
 - Admin: list with each filter, each sort field and direction, paging, grade + level mismatch 400, bad `sortBy` 400, counts compared with SQL; get by id 200 / unknown 404 / id 0 400; update valid, email of another user 409, unknown 404, grade/level mismatch 400, `username`/`password` in the body ignored; tutor and student 403, no token 401.
 - **Delete flow:** register, log in (two refresh tokens), delete as tutor / student / no token / id 0 / unknown (403 / 403 / 401 / 400 / 404), delete as admin 200; DB: user `IsDeleted=1`, `IsEnabled=0`, student `IsDeleted=1`, tokens revoked; then login 409, refresh 409, old access token on `Students/me` 404, list without the student, delete again 404, **re-register with the same username 409 and the same email 409 (not 500)**, `check-username` reports taken.
 - **Tutor regression after the refactor (answer 4a):** register tutor valid / duplicate username / bad phone / short password / username with a space; `PUT Tutors/me` with another user's email; admin `PUT Tutors/{id}` with another user's email; compare status codes and messages with the Tutor live test.
+
+### Student backend: live test (2026-11-18, Development database `eInstrukcije2025`, API on `http://localhost:5177`)
+
+Rules as in the Tutor step: Development database only (API started with `ASPNETCORE_ENVIRONMENT=Development`; my first start without it was stopped at once, before any request), test rows cleaned up, process stopped. Scripts ran from the session scratchpad. **136 checked cases, all returned the expected code; no backend bug found, no code changed.** `wip-students` was already applied and the seeder had run (Students 14: 7 old + 6 template + your `test.student1`, which you soft-deleted earlier and I did not touch). The API log shows only `FluentValidation.ValidationException`, `MarketConflictException` and `MarketNotFoundException` (mapped to 400 / 409 / 404); no `DbUpdateException`, no 500.
+
+| Area | Cases and real codes |
+|---|---|
+| Register (`POST Students/register`) | valid **200** `{id}`; body with `isAdmin`, `isTutor`, `role`, `userId`, `id` 200 and the DB row has `IsAdmin=0`, `IsTutor=0`, `IsStudent=1`, `IsEnabled=1`; password hash 84 chars, never the plain text; one user row and one student row. Duplicate username 409, other case 409, seed username (`maida`) 409; duplicate email 409, other case 409, seed email 409. Bad phone 400, bad email 400, password of 3 characters 400, age 5 and 101 400, age 6 and 100 **200**, grade 0 400, grade 10 elementary 400, grade 9 elementary 200, grade 5 high school 400, grade 4 high school 200, education level 2 400, preferred mode 2 400, username with a space 400, `cityId` 0 400, empty `{}` 400, no body 400; unknown city 404 |
+| `GET/PUT Students/me` | GET student 200, no token 401, tutor 403, admin 403; seeded template student `employee@market.local` **200** (not 404). PUT valid 200 and the change is visible; email of another user 409; username of another user 409; bad phone 400; grade 10 400; no token 401; tutor 403; admin 403; `id`, `userId`, `studentId`, `isAdmin` in the body ignored (200, students 1 and 2 unchanged, own row still `IsAdmin=0`); own email and username sent again 200 (not a conflict) |
+| Admin list | no filter: total 18 = SQL. Filters, each total equal to the SQL count: `grade=5` 3, `educationLevel=1` 8, `educationLevel=0` 10, `cityId=1` 8, `preferredMode=1` 7, `grade=2&educationLevel=0` 2, `educationLevel=1&preferredMode=0&cityId=1` 3; `search=maida` 1, `search=example.com` 11 (both equal to SQL). `grade=7&educationLevel=1` 400, `grade=0` 400, bad `sortBy` 400, bad `sortDir` 400. All 6 sort fields in both directions 200 (`Grade` and `EducationLevel` checked as ordered; text fields checked by eye: first names A to Z and Z to A, cities `Banja Luka` first and `Zenica` first when descending). Paging: page 2 size 5 gives 5 items, total 18, 4 pages; default page size 10, 2 pages. Student 403, tutor 403, no token 401 |
+| Admin get by id | 200; unknown 404; id 0 400; student 403, tutor 403, no token 401 |
+| Admin update | valid 200 (DB checked); email of another user 409; unknown id 404; id 0 400; grade/level mismatch 400; unknown city 404; `username`, `password`, `id` in the body ignored (200, username unchanged, hash length unchanged, the student can still log in with the old password); student 403, tutor 403, no token 401 |
+
+**Delete flow**
+
+| Step | Real result |
+|---|---|
+| register `zzdel`, log in twice (2 active refresh tokens) | 200, 200, 200 |
+| `DELETE Students/{id}` as tutor / student / no token / id 0 / unknown | 403 / 403 / 401 / 400 / 404 |
+| **`DELETE Students/{id}` as admin** | **200** |
+| DB after | `Users`: `IsDeleted=1`, `IsEnabled=0`, `ModifiedAtUtc` set; `Students`: `IsDeleted=1`; `RefreshTokens`: both rows `IsRevoked=1` with `RevokedAtUtc` set |
+| login with the deleted user | **409** (invalid credentials) |
+| refresh with each of the 2 old refresh tokens | **409** / **409** |
+| old access token on `GET Students/me` | 404 (the token stays valid until it expires; the profile is gone) |
+| `GET Students` (admin) | the student is missing, total unchanged (18) |
+| get by id / admin update / delete again | 404 / 404 / 404 |
+| **re-register the same username / the same email / both in other case** | **409 / 409 / 409** (not 500); no user row was created |
+| `GET Users/check-username` for the deleted name / a free name | `isAvailable=false` / `true` |
+| delete of a student that has a `StudentSubjects` row (inserted by SQL, because no endpoint writes that table yet, D8) | 200; the `StudentSubjects` row `IsDeleted=1` and the student `IsDeleted=1` |
+
+**Tutor regression after the 4a refactor (all codes equal to the Tutor live test)**
+
+| Case | Real code |
+|---|---|
+| register valid (with `isAdmin`, `isStudent`, `role`, `userId` in the body) | 200; DB: `IsAdmin=0`, `IsTutor=1`, `IsStudent=0`, hash 84 chars |
+| duplicate username / other case / seed username / duplicate email / other case | 409 / 409 / 409 / 409 / 409 (same messages: "Username is already taken.", "Email is already registered.") |
+| bad phone / bad email / short password / username with a space / age 10 / rate 0 / empty body | 400 each (same messages as before, for example "Age must be between 14 and 100.") |
+| unknown city | 404 |
+| `PUT Tutors/me`: valid / email of another user / username of another user / bad phone / username with a space / own email and username again / student token | 200 / 409 / 409 / 400 / 400 / 200 / 403 |
+| admin `PUT Tutors/{id}`: valid / email of another user / bad phone / unknown id | 200 / 409 / 400 / 404 |
+| `GET Tutors` (admin), `GET Tutors/search` (anonymous, total 8 = SQL) | 200, 200 |
+| delete tutor as admin; then login / re-register same username / same email | 200; 409 / 409 / 409 |
+
+**Notes from the run (no action needed)**
+1. The mismatch message for `grade=7&educationLevel=1` on the list reads "Validation failed: : Grade does not exist for this education level." (empty property name, because the rule is on the whole query). The status code is right; the empty prefix is cosmetic.
+2. The paging response keys are `items`, `pageSize`, `currentPage`, `includedTotal`, `totalItems`, `totalPages` (the template `PageResult`). My first script looked for `totalCount` and reported false failures; that was a script problem, not an API one.
+3. Enum values are returned as strings (`ElementarySchool`, `HighSchool`, ...) by the list DTO and accepted as numbers in requests. The frontend model must read the string form (round 2a, to confirm against the existing Tutor models).
+
+**Professor's checklist, additionally verified live:** #5 (one save per command; the delete runs in one save), #9 (the register body cannot set a role or id), #24 and #25 (404 / 409 / 403 mapped by the template handler, no 500). Open for the frontend rounds: #2, #13, #15 (frontend validators), #21, #26, #27.
+
+**Clean-up (checked with queries)**
+- The API process (dotnet PID 11184 and `Market.API.exe` PID 27080) was stopped; nothing listens on 5177. A first process started without the Development environment (PIDs 33808 and 33576) was stopped before any request.
+- Removed with SQL (ids above the baseline, one transaction): my 8 test users (`zzstud1`, `zzb6`, `zzb100`, `zzg9`, `zzg4`, `zzdel`, `zztutor1`, `zzdel2`), their 7 students and 1 tutor, the one `StudentSubjects` row, and all `RefreshTokens` created by my logins. Identity columns of `Users`, `Students`, `StudentSubjects`, `Tutors` and `RefreshTokens` were reseeded to the baseline. Counts are back to the baseline: Users 23, Students 14, StudentSubjects 0, Tutors 8, TutorSubjects 17, RefreshTokens 24, Subjects 27, Cities 13, 0 users named `zz%`. The one soft-deleted student is your `test.student1` (user 23); `amarTutor` (user 14) is also unchanged, and the admin user's `ModifiedAtUtc` is unchanged.
+- No migration, no git, no frontend change, no code change. The API wrote its normal `Logs/app-*.log` file.
+
+**Not verified:** the generated SQL was not inspected; `Market.Tests` was built earlier but not run; the 401 -> refresh -> retry flow from a browser (frontend rounds).
