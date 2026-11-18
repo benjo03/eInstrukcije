@@ -307,7 +307,7 @@ The student's graded functionalities (56 points). Old project read only; "old" p
 | Item | Pts | Delivered in | Old endpoint / screen | Old filter / sort / paging parameters |
 |---|---|---|---|---|
 | Login and logout | 2 | BE: Auth (done). FE: Auth (done) | `POST api/Login/login` (FE `login/login.component.ts`); logout `POST auth/logout` (legacy token system, `modules/auth/logout`) | none (list n/a) |
-| JWT + refresh token | 11 | BE: Auth (done: login, `RefreshTokenEntity`, `refresh`, `logout`, policies). FE: Auth (done: interceptor, guard, roles). **To verify at the end:** automatic refresh on 401 in the interceptor | `POST api/Login/login` (JWT), `POST api/RefreshTokenEndpoint/refresh`. The old frontend stores `refreshToken` in `localStorage` but **never calls refresh** (grep: no caller) | none |
+| JWT + refresh token | 11 | BE: Auth (done: login, `RefreshTokenEntity`, `refresh`, `logout`, policies). FE: Auth (done: interceptor, guard, roles). Interceptor fixed 2026-11-18 (see "JWT refresh fix"). **Still to verify in the browser:** tests 1 to 6 in that section | `POST api/Login/login` (JWT), `POST api/RefreshTokenEndpoint/refresh`. The old frontend stores `refreshToken` in `localStorage` but **never calls refresh** (grep: no caller) | none |
 | CRUD with filters and FE + BE validation: **Subjects** | 4 | BE: Subjects (built, awaiting migration). FE: Subjects frontend (built, browser test pending): `admin/subjects` list + `subject-upsert` dialog, Reactive Forms with validators matching the backend validators | `SubjectEndpoint`: `GET search`, `GET {id}`, `POST`, `PUT {id}`, `DELETE {id}`; FE `admin/subject-management` | **Filters (5):** `Name`, `DifficultyLevel`, `CategoryId`, `HasDescription`, `MinTutors`. **Sort (2):** `SortBy` (`Name`/`DifficultyLevel`/`TutorCount`), `SortDir`. **Paging (2):** `PageNumber`, `PageSize` (default 20, clamped 1–100). The old screen sent `PageSize` 10 and had a search button, no live filter, no sort UI. |
 | CRUD with filters and FE + BE validation: **ReservationPayments** | 4 | BE: Payment (todo). FE: Payment (todo): `admin/reservation-payments` list + edit dialog. Status stays read-only (see D24); the exact editable fields are decided at the Payment step | `ReservationPaymentsAdminEndpoint` (`api/admin/reservation-payments`): `GET`, `GET {id}`, `PUT {id}`, `DELETE {id}`. **There is no create in the old project**, so create is new work. FE `admin/reservation-payment-management` | **Filters (7):** `Status`, `StudentId`, `TutorId`, `DateFrom`, `DateTo` (both on `Reservation.ReservationDate`, not on `PaymentDate`), `MinAmount`, `MaxAmount`. Backend checks `DateFrom <= DateTo` and `MinAmount <= MaxAmount`. **Sort:** none (fixed `OrderByDescending(ReservationDate)`). **Paging:** none (returns a full `List`). |
 | Backend paging and backend filter | 3 | Every list endpoint, graded on Subjects and ReservationPayments. Subjects BE: Subjects (built, `PageResult` + filters in the database). ReservationPayments BE: Payment. **Paging and sort must be added** to ReservationPayments, because the old endpoint has none | see rows above and "Other old list endpoints" below | see rows above |
@@ -738,3 +738,38 @@ No open questions at the moment.
 - **`LoginCommandDto.ExpiresAtUtc` keeps its name (Auth step, answer 4).** It holds the access token expiry, so `AccessTokenExpiresAtUtc` would be the accurate name (the refresh endpoint already uses it). Rename later together with the frontend (`auth-facade.service.ts` and the login model).
 - **`check-username` also reveals soft-deleted usernames (Auth step).** The handler ignores the soft-delete filter on purpose, because the unique index on `Username` covers deleted rows too. A deleted user's name stays reserved until Phase 4 or a cleanup.
 - **Exactly-one-role rule is not enforced in the database (Auth step).** `IsAdmin`/`IsTutor`/`IsStudent` are three separate bits. Only the seeder and the future register commands make sure one is set. Consider a check constraint in Phase 4.
+- **JWT refresh gaps (2026-11-18, accepted, not fixed):**
+  - `TokenVersion` is put into the `ver` claim but never validated (no `OnTokenValidated`), so the global revoke does nothing. Enforcing it costs one DB read per request.
+  - No refresh token reuse detection. Replaying an already rotated token only gives 409; the rest of the token chain stays valid. Two simultaneous refreshes with the same token could both succeed (no transaction or concurrency guard).
+  - Multi-tab refresh race. `sharedRefresh$` in the interceptor is per tab while the tokens are shared in `localStorage`. Two tabs refreshing with the same token give one 409, and that tab clears the session for both.
+  - Refresh expiry not stored on login. `AuthStorageService.saveLogin` never saves `refreshTokenExpiresAtUtc` (`LoginCommandDto` does not carry it), and nothing reads that key.
+  - Refresh failure by network error or 5xx does not log the user out (by design, 2026-11-18). The original request then fails with that error, and the next 401 starts a new refresh. There is no retry or back-off.
+
+## JWT refresh fix (2026-11-18)
+
+Approved items 1 and 2 of the refresh report. No git, no migration.
+
+**Changes**
+- `core/interceptors/auth-interceptor.service.ts` (rewritten `handle401Error`):
+  - One shared refresh (`sharedRefresh$`, `shareReplay`, cleared in `finalize`). Simultaneous 401s subscribe to the same call.
+  - `catchError` wraps only the refresh call. A failed refresh errors every waiting request, so nothing hangs and the loading bar finishes.
+  - Only a refresh failing with 400, 401 or 409 calls `redirectToLogin()` (clears storage, goes to `/auth/login`). A network error or 5xx on refresh keeps the session.
+  - The retried request is outside that `catchError`, so its errors (for example 409 duplicate Subject) reach the caller untouched. The retry does not pass through `handle401Error` again, so there is no loop.
+  - Kept: login/refresh/logout exclusion (`isAuthEndpoint`), the `/Auth/me` Bearer header, the missing-refresh-token redirect.
+- `Market.Application/Modules/Auth/Commands/Logout/LogoutCommandHandler.cs`: sets `RevokedAtUtc` (via `TimeProvider`), like the refresh handler.
+
+**Build:** `dotnet build` in Market.Backend: 0 errors (33 existing warnings). `ng build --configuration development`: exit OK, only the existing Sass deprecation warnings.
+
+**Verified by reading the code (not yet in the browser):** one shared refresh, catchError only around the refresh, status filter 400/401/409, retry errors untouched, no retry loop, exclusions kept, `RevokedAtUtc` set on logout. Rotation and revoked-token rejection were read in `RefreshTokenCommandHandler` (unchanged).
+
+**Browser tests (DevTools: Network with "Preserve log", Application, Local Storage; `API` = your `environment.apiUrl`)**
+Optional shorter lifetime for a real expiry test: `$env:Jwt__AccessTokenMinutes = "1"` in PowerShell, then `dotnet run`, log in again, wait 61 s. Keep 15 in `appsettings.json`.
+1. **Automatic refresh.** Log in, copy `refreshToken` as `OLD_RT`, change the last character of `accessToken`, open a data screen (Subjects) or reload on it. Expect: data request 401, then `POST api/Auth/refresh` 200, then the same request 200. Both tokens in storage have new values.
+2. **One refresh only.** Repeat test 1 on a screen that fires 2 or more requests on load. Expect exactly one `refresh` call.
+3. **Rotation.** In the Console: `fetch(API+'/api/Auth/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:'OLD_RT',fingerprint:null})}).then(r=>r.status)`. Expect `409`.
+4. **Refresh fails.** Corrupt both `accessToken` and `refreshToken`, reload, open a list. Expect 401, refresh 409, redirect to `/auth/login`, storage cleared, no repeated refresh calls, loading bar finished.
+5. **Logout revokes.** Copy `refreshToken`, log out, replay it with the fetch from test 3. Expect `409`.
+6. **Retry errors pass through.** Corrupt `accessToken`, then create a duplicate Subject (409). Expect the error message on the page and no logout.
+Extra check (new rule): stop the backend, corrupt `accessToken`, trigger a request. Expect an error but no redirect to login (network error on refresh keeps the session).
+
+**Checklist items:** none newly ticked. The "JWT + refresh token" row in "Graded functionalities" stays open until tests 1 to 6 pass.

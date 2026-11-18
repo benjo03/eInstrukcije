@@ -5,19 +5,22 @@ import {
     HttpHandlerFn
 } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Observable, BehaviorSubject, throwError } from 'rxjs';
-import { catchError, filter, switchMap, take } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
+import { catchError, finalize, shareReplay, switchMap } from 'rxjs/operators';
 import { AuthFacadeService } from '../services/auth/auth-facade.service';
+import { RefreshTokenCommandDto } from '../../api-services/auth/auth-api.model';
 
-// Global state for refresh (shared between requests)
-let refreshInProgress = false;
-const refreshTokenSubject = new BehaviorSubject<string | null>(null);
+// One shared refresh call for all simultaneous 401s (null = no refresh running).
+let sharedRefresh$: Observable<RefreshTokenCommandDto> | null = null;
+
+/** Refresh failures that mean "the session is over" (backend answers 409 for an invalid, expired or revoked token). */
+const SESSION_ENDING_STATUSES = [400, 401, 409];
 
 /**
  * HTTP interceptor that:
  * 1. Adds Authorization header with access token
- * 2. Handles 401 errors by refreshing token
- * 3. Retries failed request with new token
+ * 2. Handles 401 errors by refreshing token (one shared refresh)
+ * 3. Retries the failed request once with the new token
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const auth = inject(AuthFacadeService);
@@ -58,7 +61,10 @@ function isAuthEndpoint(url: string): boolean {
 }
 
 /**
- * Handle 401 error by refreshing token and retrying request.
+ * Handle 401 error by refreshing token and retrying request once.
+ * - catchError wraps ONLY the refresh call.
+ * - The retried request is outside it, so its errors reach the caller untouched.
+ * - The retry is not passed through handle401Error again, so there is no loop.
  */
 function handle401Error(
     req: HttpRequest<unknown>,
@@ -73,42 +79,29 @@ function handle401Error(
         return throwError(() => new Error('No refresh token'));
     }
 
-    // If refresh already in progress → wait for result
-    if (refreshInProgress) {
-        return refreshTokenSubject.pipe(
-            filter((token) => token !== null),
-            take(1),
-            switchMap((token) => {
-                const cloned = token
-                    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-                    : req;
-                return next(cloned);
-            })
+    // Start the refresh only if none is running; every waiting request subscribes to the same one.
+    if (!sharedRefresh$) {
+        sharedRefresh$ = auth.refresh({ refreshToken, fingerprint: null }).pipe(
+            catchError((error) => {
+                // Runs once (shared). Only a rejected refresh token ends the session;
+                // network errors and 5xx keep the user logged in.
+                if (error instanceof HttpErrorResponse && SESSION_ENDING_STATUSES.includes(error.status)) {
+                    auth.redirectToLogin();
+                }
+                return throwError(() => error);
+            }),
+            finalize(() => {
+                sharedRefresh$ = null;
+            }),
+            shareReplay({ bufferSize: 1, refCount: false })
         );
     }
 
-    // Start refresh process
-    refreshInProgress = true;
-    refreshTokenSubject.next(null);
-
-    return auth.refresh({ refreshToken, fingerprint: null }).pipe(
-        switchMap((res) => {
-            refreshInProgress = false;
-            const newAccessToken = res.accessToken;
-            refreshTokenSubject.next(newAccessToken);
-
-            // Retry original request with new token
-            const clonedReq = req.clone({
-                setHeaders: { Authorization: `Bearer ${newAccessToken}` }
-            });
-
-            return next(clonedReq);
-        }),
-        catchError((error) => {
-            refreshInProgress = false;
-            refreshTokenSubject.next(null);
-            auth.redirectToLogin();
-            return throwError(() => error);
-        })
+    return sharedRefresh$.pipe(
+        // Refresh failed → the error goes to every waiting request (nothing hangs).
+        // Refresh succeeded → retry with the new token; errors of this retry are not caught here.
+        switchMap((res) =>
+            next(req.clone({ setHeaders: { Authorization: `Bearer ${res.accessToken}` } }))
+        )
     );
 }
