@@ -378,6 +378,17 @@
       "ARE_YOU_SURE": "Are you sure?"
     }
   },
+  "IMAGE_UPLOAD": {
+    "CHOOSE": "Choose image",
+    "CHANGE": "Change image",
+    "REMOVE": "Remove",
+    "ALT": "Image preview",
+    "HINT": "JPEG, PNG, GIF or WebP, up to {{size}} MB.",
+    "INVALID_TYPE": "Only JPEG, PNG, GIF and WebP images are allowed.",
+    "TOO_LARGE": "The image can be up to {{size}} MB.",
+    "UPLOAD_FAILED": "Uploading the image failed.",
+    "UPLOADED": "The image was saved."
+  },
   "PAGINATION": {
     "ITEMS_PER_PAGE": "Items per page",
     "FIRST_PAGE": "First page",

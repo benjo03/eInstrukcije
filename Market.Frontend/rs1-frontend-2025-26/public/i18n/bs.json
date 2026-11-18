@@ -378,6 +378,17 @@
       "ARE_YOU_SURE": "Da li ste sigurni?"
     }
   },
+  "IMAGE_UPLOAD": {
+    "CHOOSE": "Odaberi sliku",
+    "CHANGE": "Promijeni sliku",
+    "REMOVE": "Ukloni",
+    "ALT": "Pregled slike",
+    "HINT": "JPEG, PNG, GIF ili WebP, najviše {{size}} MB.",
+    "INVALID_TYPE": "Dozvoljeni su samo JPEG, PNG, GIF i WebP formati.",
+    "TOO_LARGE": "Slika može imati najviše {{size}} MB.",
+    "UPLOAD_FAILED": "Slanje slike nije uspjelo.",
+    "UPLOADED": "Slika je spremljena."
+  },
   "PAGINATION": {
     "ITEMS_PER_PAGE": "Stavki po stranici",
     "FIRST_PAGE": "Prva stranica",

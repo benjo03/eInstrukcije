@@ -2,6 +2,9 @@
 using Market.API.Middleware;
 using Market.Application;
 using Market.Infrastructure;
+using Market.Shared.Options;
+using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Extensions.FileProviders;
 using Serilog;
 
 public partial class Program
@@ -81,6 +84,32 @@ public partial class Program
             app.UseHttpsRedirection();
             // UseCors ide prije UseAuthorization i UseAuthentification
             app.UseCors("AllowAngularDev");
+
+            // Uploaded images (public, served before authentication). Only image types, never sniffed.
+            var storage = app.Configuration.GetSection(FileStorageOptions.SectionName).Get<FileStorageOptions>()
+                          ?? new FileStorageOptions();
+            var uploadsRoot = Path.GetFullPath(storage.RootPath, app.Environment.ContentRootPath);
+            Directory.CreateDirectory(uploadsRoot);
+
+            var imageTypes = new FileExtensionContentTypeProvider(new Dictionary<string, string>
+            {
+                [".jpg"] = "image/jpeg",
+                [".png"] = "image/png",
+                [".gif"] = "image/gif",
+                [".webp"] = "image/webp"
+            });
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(uploadsRoot),
+                RequestPath = storage.RequestPath,
+                ContentTypeProvider = imageTypes,
+                ServeUnknownFileTypes = false,
+                OnPrepareResponse = ctx =>
+                {
+                    ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+                    ctx.Context.Response.Headers["Cache-Control"] = "public, max-age=31536000, immutable";
+                }
+            });
 
             app.UseAuthentication();
             app.UseAuthorization();

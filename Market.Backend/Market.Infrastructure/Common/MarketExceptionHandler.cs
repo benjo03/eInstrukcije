@@ -44,6 +44,8 @@ public sealed class MarketExceptionHandler(
             MarketForbiddenException => StatusCodes.Status403Forbidden,
             MarketConflictException or MarketBusinessRuleException => StatusCodes.Status409Conflict,
             ValidationException => StatusCodes.Status400BadRequest,
+            // Kestrel: request body too large (413), malformed request (400)
+            BadHttpRequestException bad => bad.StatusCode,
             _ => StatusCodes.Status500InternalServerError
         };
 
@@ -70,6 +72,11 @@ public sealed class MarketExceptionHandler(
             case MarketBusinessRuleException:
                 code = "entity.error";
                 message = ex.Message;
+                break;
+
+            case BadHttpRequestException:
+                code = "request.invalid";
+                message = "The request is malformed or too large.";
                 break;
 
             case ValidationException vex:

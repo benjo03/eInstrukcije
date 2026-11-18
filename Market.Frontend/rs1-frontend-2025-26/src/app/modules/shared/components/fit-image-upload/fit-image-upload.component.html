@@ -1,0 +1,36 @@
+<div class="image-upload">
+  <div class="image-upload__preview">
+    @if (previewUrl) {
+      <img [src]="previewUrl" [alt]="'IMAGE_UPLOAD.ALT' | translate" />
+    } @else if (currentUrl) {
+      <img [src]="currentUrl | apiUrl" [alt]="'IMAGE_UPLOAD.ALT' | translate" />
+    } @else {
+      <mat-icon>account_circle</mat-icon>
+    }
+  </div>
+
+  <div class="image-upload__actions">
+    <input #fileInput
+           type="file"
+           hidden
+           accept="image/jpeg,image/png,image/gif,image/webp"
+           (change)="onFileChange($event)" />
+
+    <button mat-stroked-button type="button" [disabled]="disabled" (click)="fileInput.click()">
+      <mat-icon>upload</mat-icon>
+      {{ (previewUrl || currentUrl ? 'IMAGE_UPLOAD.CHANGE' : 'IMAGE_UPLOAD.CHOOSE') | translate }}
+    </button>
+
+    @if (previewUrl) {
+      <button mat-button type="button" [disabled]="disabled" (click)="remove()">
+        {{ 'IMAGE_UPLOAD.REMOVE' | translate }}
+      </button>
+    }
+  </div>
+
+  @if (errorKey) {
+    <div class="image-upload__error" role="alert">{{ errorKey | translate: { size: maxMb } }}</div>
+  } @else {
+    <div class="image-upload__hint">{{ 'IMAGE_UPLOAD.HINT' | translate: { size: maxMb } }}</div>
+  }
+</div>
