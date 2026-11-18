@@ -18,6 +18,8 @@ public interface IAppDbContext
     DbSet<SubjectCategoryEntity> SubjectCategories { get; }
     DbSet<TutorEntity> Tutors { get; }
     DbSet<TutorSubjectEntity> TutorSubjects { get; }
+    DbSet<StudentEntity> Students { get; }
+    DbSet<StudentSubjectEntity> StudentSubjects { get; }
     DbSet<OrderEntity> Orders{ get; }
     DbSet<OrderItemEntity> OrderItems { get; }
 

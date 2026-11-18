@@ -1,3 +1,4 @@
+using Market.Application.Modules.Identity.Users.Shared;
 using Market.Domain.Entities.Tutoring;
 
 namespace Market.Application.Modules.Tutoring.Tutors.Commands.Register;
@@ -7,8 +8,8 @@ public sealed class RegisterTutorCommandHandler(IAppDbContext ctx, IPasswordHash
 {
     public async Task<int> Handle(RegisterTutorCommand request, CancellationToken ct)
     {
-        await TutorAccountChecks.EnsureAccountIsUniqueAsync(ctx, request.Username, request.Email, null, ct);
-        await TutorAccountChecks.EnsureCityExistsAsync(ctx, request.CityId, ct);
+        await UserAccountChecks.EnsureAccountIsUniqueAsync(ctx, request.Username, request.Email, null, ct);
+        await UserAccountChecks.EnsureCityExistsAsync(ctx, request.CityId, ct);
 
         // The role is fixed here, never taken from the request.
         var user = new MarketUserEntity

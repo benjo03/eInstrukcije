@@ -1,7 +1,10 @@
-namespace Market.Application.Modules.Tutoring.Tutors;
+namespace Market.Application.Modules.Identity.Users.Shared;
 
-/// <summary>Uniqueness and city checks shared by the tutor handlers.</summary>
-public static class TutorAccountChecks
+/// <summary>
+/// Uniqueness and city checks shared by the tutor and student handlers.
+/// Moved unchanged from Tutoring/Tutors/TutorAccountChecks (Student step, answer 4a).
+/// </summary>
+public static class UserAccountChecks
 {
     /// <summary>
     /// One query. IgnoreQueryFilters because the unique indexes on Username and Email also cover soft-deleted users.

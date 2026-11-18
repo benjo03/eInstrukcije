@@ -1,3 +1,5 @@
+using Market.Application.Modules.Identity.Users.Shared;
+
 namespace Market.Application.Modules.Tutoring.Tutors.Commands.Update;
 
 public sealed class UpdateTutorCommandHandler(IAppDbContext ctx)
@@ -10,8 +12,8 @@ public sealed class UpdateTutorCommandHandler(IAppDbContext ctx)
             .FirstOrDefaultAsync(x => x.Id == request.Id, ct)
             ?? throw new MarketNotFoundException($"Tutor (ID={request.Id}) was not found.");
 
-        await TutorAccountChecks.EnsureAccountIsUniqueAsync(ctx, null, request.Email, tutor.UserId, ct);
-        await TutorAccountChecks.EnsureCityExistsAsync(ctx, request.CityId, ct);
+        await UserAccountChecks.EnsureAccountIsUniqueAsync(ctx, null, request.Email, tutor.UserId, ct);
+        await UserAccountChecks.EnsureCityExistsAsync(ctx, request.CityId, ct);
 
         // Every field is assigned from its own request field (professor item 9: no fallbacks).
         tutor.User.Firstname = request.FirstName.Trim();

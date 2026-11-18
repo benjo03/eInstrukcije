@@ -27,6 +27,7 @@ public static class DynamicDataSeeder
         // After orders on purpose: the order seeder picks users by list position,
         // so the users added here must come after the existing ones.
         await SeedTutorsAsync(context);
+        await SeedStudentsAsync(context);
     }
 
     private sealed record TutorSeed(
@@ -126,6 +127,121 @@ public static class DynamicDataSeeder
 
         await context.SaveChangesAsync();
         Console.WriteLine("✅ Dynamic seed: tutors added.");
+    }
+
+    private sealed record StudentSeed(
+        string Username, string Email, string Password, string FirstName, string LastName,
+        int Age, string Phone, string Gender, int CityId,
+        int Grade, EducationLevel EducationLevel, PreferredLessonMode PreferredMode);
+
+    private sealed record DemoStudentProfile(
+        string FirstName, string LastName, string Gender, int Age, string Phone, int CityId,
+        int Grade, EducationLevel EducationLevel, PreferredLessonMode PreferredMode);
+
+    /// <summary>
+    /// Students from the old eInstrukcije seed (passwords hashed, grade words converted to numbers,
+    /// "InClass" to InPerson, genders written with the form select values Muški / Ženski),
+    /// plus a profile for every existing user with IsStudent and no profile (answer 1a).
+    /// Runs once: skipped when any student exists. Rows whose email or username already exists are skipped.
+    /// StudentSubjects are entity-only (D8) and not seeded (the old seed was commented out and used subject 22, which does not exist).
+    /// </summary>
+    private static async Task SeedStudentsAsync(DatabaseContext context)
+    {
+        if (await context.Students.AnyAsync())
+            return;
+
+        var hasher = new PasswordHasher<MarketUserEntity>();
+
+        var seeds = new List<StudentSeed>
+        {
+            new("maida", "maida@gmail.com", "maida123", "Maida", "Tucović", 7, "060000100", "Ženski", 2,
+                2, EducationLevel.ElementarySchool, PreferredLessonMode.Online),
+            new("emmaStudent", "emma.johnson@example.com", "emma123", "Emma", "Johnson", 10, "060000101", "Ženski", 9,
+                5, EducationLevel.ElementarySchool, PreferredLessonMode.InPerson),
+            new("ajlaStudent", "ajla.hadzic@example.com", "ajla123", "Ajla", "Hadžić", 19, "061111101", "Ženski", 12,
+                4, EducationLevel.HighSchool, PreferredLessonMode.InPerson),
+            new("nedimStudent", "nedim.selimovic@example.com", "nedim123", "Nedim", "Selimović", 17, "061111102", "Muški", 7,
+                3, EducationLevel.HighSchool, PreferredLessonMode.Online),
+            new("lamijaStudent", "lamija.mehic@example.com", "lamija123", "Lamija", "Mehić", 15, "061111103", "Ženski", 8,
+                1, EducationLevel.HighSchool, PreferredLessonMode.Online),
+            new("adinStudent", "adin.mujic@example.com", "adin123", "Adin", "Mujić", 12, "061111104", "Muški", 13,
+                7, EducationLevel.ElementarySchool, PreferredLessonMode.Online),
+            new("nejraStudent", "nejra.alihodzic@example.com", "nejra123", "Nejra", "Alihodžić", 7, "061111105", "Ženski", 11,
+                2, EducationLevel.ElementarySchool, PreferredLessonMode.InPerson),
+        };
+
+        var existingEmails = await context.Users.Select(x => x.Email).ToListAsync();
+        var existingUsernames = await context.Users.Select(x => x.Username).ToListAsync();
+
+        foreach (var s in seeds)
+        {
+            if (existingEmails.Contains(s.Email) || existingUsernames.Contains(s.Username))
+                continue;
+
+            var user = new MarketUserEntity
+            {
+                Username = s.Username,
+                Email = s.Email,
+                Firstname = s.FirstName,
+                Lastname = s.LastName,
+                Age = s.Age,
+                PhoneNumber = s.Phone,
+                Gender = s.Gender,
+                CityId = s.CityId,
+                IsStudent = true,
+                IsEnabled = true
+            };
+            user.PasswordHash = hasher.HashPassword(user, s.Password);
+
+            context.Students.Add(new StudentEntity
+            {
+                User = user,
+                Grade = s.Grade,
+                EducationLevel = s.EducationLevel,
+                PreferredMode = s.PreferredMode
+            });
+        }
+
+        // Existing template users with IsStudent (student, string, test and the 3 demo customers) get a profile too,
+        // so none of them gets 404 on Students/me. Empty account fields are filled; filled ones are kept.
+        var demoProfiles = new Dictionary<string, DemoStudentProfile>
+        {
+            ["student"] = new("Demo", "Student", "Muški", 15, "061000001", 1, 1, EducationLevel.HighSchool, PreferredLessonMode.Online),
+            ["string"] = new("Swagger", "Student", "Muški", 16, "061000002", 1, 2, EducationLevel.HighSchool, PreferredLessonMode.Online),
+            ["test"] = new("Test", "Student", "Ženski", 12, "061000003", 2, 6, EducationLevel.ElementarySchool, PreferredLessonMode.InPerson),
+            ["nina.bijedic"] = new("Nina", "Bijedić", "Ženski", 17, "061000004", 1, 3, EducationLevel.HighSchool, PreferredLessonMode.InPerson),
+            ["iris.memic"] = new("Iris", "Memić", "Ženski", 14, "061000005", 2, 8, EducationLevel.ElementarySchool, PreferredLessonMode.Online),
+            ["azra.smajic"] = new("Azra", "Smajić", "Ženski", 18, "061000006", 3, 4, EducationLevel.HighSchool, PreferredLessonMode.InPerson),
+        };
+
+        var usersWithoutProfile = await context.Users
+            .Where(u => u.IsStudent && !context.Students.IgnoreQueryFilters().Any(s => s.UserId == u.Id))
+            .ToListAsync();
+
+        foreach (var user in usersWithoutProfile)
+        {
+            var p = demoProfiles.TryGetValue(user.Username, out var known)
+                ? known
+                : new DemoStudentProfile("Demo", "Student", "Muški", 15, "061000000", 1, 1, EducationLevel.HighSchool, PreferredLessonMode.Online);
+
+            if (string.IsNullOrWhiteSpace(user.Firstname)) user.Firstname = p.FirstName;
+            if (string.IsNullOrWhiteSpace(user.Lastname)) user.Lastname = p.LastName;
+            if (string.IsNullOrWhiteSpace(user.Gender)) user.Gender = p.Gender;
+            if (string.IsNullOrWhiteSpace(user.PhoneNumber)) user.PhoneNumber = p.Phone;
+            user.Age ??= p.Age;
+            user.CityId ??= p.CityId;
+
+            context.Students.Add(new StudentEntity
+            {
+                User = user,
+                Grade = p.Grade,
+                EducationLevel = p.EducationLevel,
+                PreferredMode = p.PreferredMode
+            });
+        }
+
+        await context.SaveChangesAsync();
+        Console.WriteLine("✅ Dynamic seed: students added.");
     }
 
     private static async Task SeedProductCategoriesAsync(DatabaseContext context)
