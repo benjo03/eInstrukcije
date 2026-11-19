@@ -1,0 +1,151 @@
+$primary: var(--app-primary);
+$text-primary: var(--app-text-strong);
+$text-secondary: var(--app-text-secondary);
+$border: var(--app-border-soft);
+
+.container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header-card {
+  background: var(--app-card-bg);
+  border-radius: 16px;
+  padding: 24px 32px 8px;
+  margin-bottom: 16px;
+  border: 1px solid $border;
+  box-shadow: 0 2px 8px var(--app-shadow-color);
+}
+
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.title-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    color: $text-secondary;
+    font-size: 14px;
+  }
+}
+
+.title-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, $primary 0%, var(--app-primary-light) 100%);
+
+  mat-icon {
+    color: var(--app-on-primary);
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+
+  mat-form-field {
+    width: 190px;
+  }
+
+  .filter-rate {
+    width: 150px;
+  }
+
+  // The search label must end before the magnifier icon: Material lets an unfloated label grow to 133% of the
+  // input width, which runs it under the suffix icon. Cap it at the input width and make the field wide enough
+  // for the longest label (bs: "Pretraga (učenik, instruktor, predmet)").
+  mat-form-field.search-field {
+    width: 360px;
+    max-width: 100%;
+
+    ::ng-deep .mdc-floating-label:not(.mdc-floating-label--float-above) {
+      max-width: 100%;
+    }
+  }
+}
+
+.range-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--app-error-soft-text);
+  font-size: 13px;
+}
+
+.table-card {
+  background: var(--app-card-bg);
+  border-radius: 16px;
+  overflow: auto;
+  border: 1px solid $border;
+  box-shadow: 0 2px 8px var(--app-shadow-color);
+
+  table {
+    width: 100%;
+  }
+}
+
+.student-name {
+  font-weight: 600;
+  color: $text-primary;
+}
+
+.muted-cell {
+  color: $text-secondary;
+}
+
+.live-yes {
+  color: var(--app-success-strong);
+}
+
+.live-no {
+  color: var(--app-text-faint);
+}
+
+.no-data-content,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px;
+  color: $text-secondary;
+}
+
+.paginator-wrapper {
+  padding: 8px 16px;
+}
+
+.strong {
+  font-weight: 600;
+  color: var(--app-text-strong);
+}
+
+.flag-yes {
+  color: var(--app-success-strong);
+}
+
+.flag-no {
+  color: var(--app-text-faint);
+}

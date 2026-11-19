@@ -1,0 +1,90 @@
+<h2 mat-dialog-title>{{ 'RESERVATION_PAYMENTS.EDIT.TITLE' | translate }}</h2>
+
+<mat-dialog-content>
+  <!-- Read-only details: the status and the amounts are never edited here (D24) -->
+  <dl class="details">
+    <div>
+      <dt>{{ 'LESSONS.FIELDS.STUDENT' | translate }}</dt>
+      <dd>{{ payment.studentName }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'LESSONS.FIELDS.TUTOR' | translate }}</dt>
+      <dd>{{ payment.tutorName }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'LESSONS.FIELDS.SUBJECT' | translate }}</dt>
+      <dd>{{ payment.subjectName }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'LESSONS.FIELDS.START' | translate }}</dt>
+      <dd>{{ payment.lessonStart | date: 'dd.MM.yyyy HH:mm' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'PAYMENTS.FIELDS.STATUS' | translate }}</dt>
+      <dd><app-payment-status-badge [status]="payment.status"></app-payment-status-badge></dd>
+    </div>
+    <div>
+      <dt>{{ 'PAYMENTS.FIELDS.AMOUNT' | translate }}</dt>
+      <dd>{{ payment.amount | number: '1.2-2' }} {{ payment.currency || defaultCurrency }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'RESERVATION_PAYMENTS.FIELDS.SYSTEM_FEE' | translate }}</dt>
+      <dd>{{ payment.systemFeeAmount | number: '1.2-2' }} {{ payment.currency || defaultCurrency }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'RESERVATION_PAYMENTS.FIELDS.TUTOR_SHARE' | translate }}</dt>
+      <dd>{{ payment.tutorExpensesAmount | number: '1.2-2' }} {{ payment.currency || defaultCurrency }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'PAYMENTS.FIELDS.PAID_AT' | translate }}</dt>
+      <dd>{{ payment.paidAtUtc ? (payment.paidAtUtc | date: 'dd.MM.yyyy HH:mm') : '-' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'PAYMENTS.FIELDS.REFUNDED' | translate }}</dt>
+      <dd>{{ payment.refundedAmount > 0 ? ((payment.refundedAmount | number: '1.2-2') + ' ' + (payment.currency || defaultCurrency)) : '-' }}</dd>
+    </div>
+    <div *ngIf="payment.failureReason">
+      <dt>{{ 'RESERVATION_PAYMENTS.FIELDS.FAILURE_REASON' | translate }}</dt>
+      <dd>{{ payment.failureReason }}</dd>
+    </div>
+  </dl>
+
+  <p class="read-only-note">
+    <mat-icon>lock</mat-icon>
+    {{ 'RESERVATION_PAYMENTS.EDIT.READ_ONLY_NOTE' | translate }}
+  </p>
+
+  <form [formGroup]="form">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'RESERVATION_PAYMENTS.FIELDS.ADMIN_NOTE' | translate }}</mat-label>
+      <textarea matInput rows="3" formControlName="adminNote" [maxlength]="limits.adminNoteMaxLength"></textarea>
+      <mat-hint align="end">{{ (form.value.adminNote || '').length }} / {{ limits.adminNoteMaxLength }}</mat-hint>
+      <mat-error *ngIf="form.controls['adminNote'].hasError('maxlength')">
+        {{ 'RESERVATION_PAYMENTS.FIELDS.ADMIN_NOTE_TOO_LONG' | translate: { max: limits.adminNoteMaxLength } }}
+      </mat-error>
+    </mat-form-field>
+
+    <mat-checkbox formControlName="tutorExpensesPaid" class="tutor-paid">
+      {{ 'RESERVATION_PAYMENTS.FIELDS.TUTOR_PAID' | translate }}
+    </mat-checkbox>
+    <p class="hint" *ngIf="!canMarkTutorPaid">
+      <mat-icon>info</mat-icon>
+      {{ 'RESERVATION_PAYMENTS.EDIT.TUTOR_PAID_HINT' | translate }}
+    </p>
+
+    <div class="server-error" *ngIf="serverError">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ serverError | translate }}</span>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">
+    {{ 'RESERVATION_PAYMENTS.FORM.CANCEL' | translate }}
+  </button>
+  <button mat-raised-button color="primary" type="button" (click)="onSubmit()" [disabled]="isSaving || form.invalid">
+    <mat-spinner *ngIf="isSaving" diameter="20"></mat-spinner>
+    {{ 'RESERVATION_PAYMENTS.EDIT.SUBMIT' | translate }}
+  </button>
+</mat-dialog-actions>

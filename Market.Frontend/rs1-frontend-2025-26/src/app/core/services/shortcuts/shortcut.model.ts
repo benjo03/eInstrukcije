@@ -20,6 +20,7 @@ export type ShortcutId =
   | 'profile'
   | 'lessons'
   | 'adminLessons'
+  | 'adminReservationPayments'
   | 'reservations'
   | 'payments'
   | 'earnings';
@@ -60,6 +61,7 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
   { id: 'profile', labelKey: 'SHORTCUTS.ACTIONS.PROFILE', defaultCombo: 'Alt+KeyP', available: (c) => !c.isAdmin && (c.isTutor || c.isStudent) },
   { id: 'lessons', labelKey: 'SHORTCUTS.ACTIONS.LESSONS', defaultCombo: 'Alt+KeyW', available: (c) => !c.isAdmin && (c.isTutor || c.isStudent) },
   { id: 'adminLessons', labelKey: 'SHORTCUTS.ACTIONS.ADMIN_LESSONS', defaultCombo: 'Alt+Digit4', available: (c) => c.isAdmin },
+  { id: 'adminReservationPayments', labelKey: 'SHORTCUTS.ACTIONS.ADMIN_RESERVATION_PAYMENTS', defaultCombo: 'Alt+Digit5', available: (c) => c.isAdmin },
   { id: 'reservations', labelKey: 'SHORTCUTS.ACTIONS.RESERVATIONS', defaultCombo: 'Alt+KeyR', available: (c) => !c.isAdmin && (c.isTutor || c.isStudent) },
   { id: 'payments', labelKey: 'SHORTCUTS.ACTIONS.PAYMENTS', defaultCombo: 'Alt+Shift+KeyP', available: (c) => !c.isAdmin && c.isStudent },
   { id: 'earnings', labelKey: 'SHORTCUTS.ACTIONS.EARNINGS', defaultCombo: 'Alt+Shift+KeyE', available: (c) => !c.isAdmin && c.isTutor },

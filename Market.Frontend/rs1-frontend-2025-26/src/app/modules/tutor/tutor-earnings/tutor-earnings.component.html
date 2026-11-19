@@ -14,7 +14,7 @@
 
     <!-- Live filters: the list reloads while typing, there is no search button -->
     <form [formGroup]="filterForm" class="filters">
-      <mat-form-field appearance="fill">
+      <mat-form-field appearance="fill" class="search-field">
         <mat-label>{{ 'PAYMENTS.FILTERS.SEARCH' | translate }}</mat-label>
         <input matInput formControlName="search" autocomplete="off" data-shortcut="search" />
         <mat-icon matSuffix>search</mat-icon>

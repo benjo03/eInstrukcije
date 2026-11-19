@@ -45,7 +45,8 @@
       "SYSTEM": "SISTEM",
       "SETTINGS": "Postavke",
       "LOGOUT": "Odjava",
-      "LESSONS": "Časovi"
+      "LESSONS": "Časovi",
+      "RESERVATION_PAYMENTS": "Plaćanja rezervacija"
     }
   },
   "SUBJECTS": {
@@ -615,6 +616,7 @@
       "PROFILE": "Moj profil",
       "LESSONS": "Moji časovi",
       "ADMIN_LESSONS": "Lista časova",
+      "ADMIN_RESERVATION_PAYMENTS": "Plaćanja rezervacija",
       "RESERVATIONS": "Moje rezervacije",
       "PAYMENTS": "Moja plaćanja",
       "EARNINGS": "Zarada"
@@ -915,6 +917,60 @@
       "TIMEOUT": "Plaćanje je primljeno, potvrda traje duže. Provjerite Moja plaćanja.",
       "ERROR_START": "Plaćanje nije moguće pokrenuti. Pokušajte ponovo.",
       "ERROR_CONFIRM": "Plaćanje nije završeno. Provjerite podatke o kartici i pokušajte ponovo."
+    }
+  },
+  "RESERVATION_PAYMENTS": {
+    "ADMIN": {
+      "TITLE": "Plaćanja rezervacija",
+      "SUBTITLE": "Sva plaćanja rezervacija časova. Status mijenja samo Stripe.",
+      "NEW": "Novo plaćanje",
+      "ERROR_LOAD": "Greška pri učitavanju plaćanja rezervacija.",
+      "NO_DATA": "Još nema plaćanja rezervacija",
+      "NO_DATA_FILTER": "Nema plaćanja za odabrane filtere"
+    },
+    "FIELDS": {
+      "CURRENCY": "Valuta",
+      "TUTOR_PAID": "Instruktor plaćen",
+      "CREATED": "Kreirano",
+      "ADMIN_NOTE": "Napomena administratora",
+      "ADMIN_NOTE_TOO_LONG": "Najviše {{max}} znakova",
+      "SYSTEM_FEE": "Provizija sistema",
+      "TUTOR_SHARE": "Udio instruktora",
+      "FAILURE_REASON": "Razlog neuspjeha"
+    },
+    "FILTERS": {
+      "SEARCH": "Pretraga (učenik, instruktor, predmet)",
+      "TUTOR_PAID_YES": "Isplaćeno",
+      "TUTOR_PAID_NO": "Nije isplaćeno"
+    },
+    "FORM": {
+      "CANCEL": "Odustani"
+    },
+    "CREATE": {
+      "TITLE": "Novo plaćanje rezervacije",
+      "INTRO": "Kreira plaćanje odobrene rezervacije koja ga nema. Inače se plaćanje kreira kada instruktor odobri rezervaciju.",
+      "RESERVATION": "Odobrena rezervacija",
+      "RESERVATION_REQUIRED": "Odaberite rezervaciju",
+      "NO_CHOICES": "Nema odobrene rezervacije bez plaćanja.",
+      "ERROR_LOAD": "Greška pri učitavanju rezervacija.",
+      "AMOUNT_HINT": "Iznos izračunava server, a plaćanje počinje kao čeka plaćanje.",
+      "SUBMIT": "Kreiraj",
+      "SUCCESS": "Plaćanje je kreirano."
+    },
+    "EDIT": {
+      "TITLE": "Uredi plaćanje",
+      "TOOLTIP": "Uredi",
+      "READ_ONLY_NOTE": "Mogu se mijenjati samo napomena i oznaka da je instruktor plaćen. Status i iznosi su samo za čitanje.",
+      "TUTOR_PAID_HINT": "Instruktor se može označiti kao plaćen samo dok je plaćanje uspješno (plaćeno).",
+      "SUBMIT": "Sačuvaj",
+      "SUCCESS": "Plaćanje je ažurirano."
+    },
+    "DELETE": {
+      "TITLE": "Obriši plaćanje",
+      "MESSAGE": "Obrisati plaćanje za \"{{subject}}\" (učenik {{student}}, instruktor {{tutor}})?",
+      "TOOLTIP": "Obriši",
+      "SUCCESS": "Plaćanje je obrisano.",
+      "ERROR": "Greška pri brisanju plaćanja."
     }
   },
   "SCHEDULE": {

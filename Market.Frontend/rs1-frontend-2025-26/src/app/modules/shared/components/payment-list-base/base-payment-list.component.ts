@@ -1,6 +1,6 @@
 import { DestroyRef, Directive, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Sort } from '@angular/material/sort';
 import { TranslateService } from '@ngx-translate/core';
 import { catchError, debounceTime, distinctUntilChanged, EMPTY, Observable, Subject, switchMap, tap } from 'rxjs';
@@ -11,30 +11,13 @@ import {
   PAYMENT_SORT_BY_COLUMN,
   PAYMENT_STATUS_OPTIONS,
 } from '../../../../core/constants/payment-constants';
+import { amountRange, dateRange, PAYMENT_LIMITS } from '../../../../core/validators/payment-validation';
 import {
   ListMyPaymentsRequest,
   ListMyPaymentsResponse,
   PaymentListItemDto,
   ReservationPaymentStatus,
 } from '../../../../api-services/payments/payments-api.model';
-
-/** "Date from" after "Date to" is an error (backend: DateTo must not be before DateFrom). Values are yyyy-MM-dd. */
-function dateRange(group: AbstractControl): ValidationErrors | null {
-  const from = group.get('dateFrom')?.value as string | null;
-  const to = group.get('dateTo')?.value as string | null;
-
-  return from && to && from > to ? { dateRange: true } : null;
-}
-
-/** MaxAmount less than MinAmount is an error (backend: MaxAmount must not be less than MinAmount). */
-function amountRange(group: AbstractControl): ValidationErrors | null {
-  const min = group.get('minAmount')?.value as number | null;
-  const max = group.get('maxAmount')?.value as number | null;
-
-  return min !== null && max !== null && min !== undefined && max !== undefined && max < min
-    ? { amountRange: true }
-    : null;
-}
 
 /**
  * Shared logic of "My payments" (student) and "Earnings" (tutor): both endpoints take the same parameters
@@ -59,7 +42,7 @@ export abstract class BasePaymentListComponent
 
   filterForm = this.fb.group(
     {
-      search: ['', Validators.maxLength(100)],
+      search: ['', Validators.maxLength(PAYMENT_LIMITS.searchMaxLength)],
       status: [null as ReservationPaymentStatus | null],
       dateFrom: [''],
       dateTo: [''],

@@ -1,0 +1,68 @@
+$primary: var(--app-primary);
+$error: var(--app-error-soft-text);
+
+h2[mat-dialog-title] {
+  background: linear-gradient(135deg, $primary 0%, var(--app-primary-dark) 100%);
+  color: var(--app-on-primary);
+  margin: 0;
+  padding: 20px 28px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+mat-dialog-content {
+  padding: 24px 28px 8px;
+
+  .full-width {
+    width: 100%;
+    margin-top: 8px;
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0 0 12px;
+
+  dt {
+    color: var(--app-text-secondary);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    color: var(--app-text-strong);
+    font-weight: 600;
+    word-break: break-word;
+  }
+}
+
+.read-only-note,
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+}
+
+.tutor-paid {
+  display: block;
+}
+
+.server-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $error;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+mat-dialog-actions {
+  padding: 12px 28px 20px;
+  gap: 12px;
+}

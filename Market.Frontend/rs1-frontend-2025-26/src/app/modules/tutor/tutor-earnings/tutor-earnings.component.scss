@@ -70,6 +70,15 @@ $border: var(--app-border-soft);
     width: 190px;
   }
 
+  // The search label must end before the magnifier icon: Material lets an unfloated label grow to 133% of the
+  // input width, which runs it under the suffix icon. Cap it at the input width (ellipsis as the last resort).
+  mat-form-field.search-field {
+    width: 190px;
+
+    ::ng-deep .mdc-floating-label:not(.mdc-floating-label--float-above) {
+      max-width: 100%;
+    }
+  }
   // Keep the typed text clear of the magnifier icon.
   input[matInput] {
     padding-right: 8px;

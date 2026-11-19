@@ -1,0 +1,214 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header-card">
+    <div class="title-row">
+      <div class="title-section">
+        <div class="title-icon">
+          <mat-icon>payments</mat-icon>
+        </div>
+        <div>
+          <h1>{{ 'RESERVATION_PAYMENTS.ADMIN.TITLE' | translate }}</h1>
+          <p class="subtitle">{{ 'RESERVATION_PAYMENTS.ADMIN.SUBTITLE' | translate }}</p>
+        </div>
+      </div>
+
+      <button mat-raised-button color="primary" type="button" (click)="onCreate()">
+        <mat-icon>add</mat-icon>
+        {{ 'RESERVATION_PAYMENTS.ADMIN.NEW' | translate }}
+      </button>
+    </div>
+
+    <!-- Live filters: the list reloads while typing, there is no search button -->
+    <form [formGroup]="filterForm" class="filters">
+      <mat-form-field appearance="fill" class="search-field">
+        <mat-label>{{ 'RESERVATION_PAYMENTS.FILTERS.SEARCH' | translate }}</mat-label>
+        <input matInput formControlName="search" autocomplete="off" data-shortcut="search" />
+        <mat-icon matSuffix>search</mat-icon>
+        <mat-error *ngIf="filterForm.controls.search.hasError('maxlength')">{{ 'PAYMENTS.FILTERS.SEARCH_TOO_LONG' | translate }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'PAYMENTS.FIELDS.STATUS' | translate }}</mat-label>
+        <mat-select formControlName="status">
+          <mat-option [value]="null">{{ 'LESSONS.FILTERS.ALL' | translate }}</mat-option>
+          <mat-option *ngFor="let o of statusOptions" [value]="o.value">{{ o.labelKey | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'LESSONS.FIELDS.STUDENT' | translate }}</mat-label>
+        <mat-select formControlName="studentId">
+          <mat-option [value]="null">{{ 'LESSONS.FILTERS.ALL' | translate }}</mat-option>
+          <mat-option *ngFor="let s of students" [value]="s.id">{{ s.firstName }} {{ s.lastName }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'LESSONS.FIELDS.TUTOR' | translate }}</mat-label>
+        <mat-select formControlName="tutorId">
+          <mat-option [value]="null">{{ 'LESSONS.FILTERS.ALL' | translate }}</mat-option>
+          <mat-option *ngFor="let t of tutors" [value]="t.id">{{ t.firstName }} {{ t.lastName }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'LESSONS.FILTERS.DATE_FROM' | translate }}</mat-label>
+        <input matInput type="date" formControlName="dateFrom" />
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'LESSONS.FILTERS.DATE_TO' | translate }}</mat-label>
+        <input matInput type="date" formControlName="dateTo" />
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'PAYMENTS.FILTERS.MIN_AMOUNT' | translate }}</mat-label>
+        <input matInput type="number" min="0" step="0.01" formControlName="minAmount" />
+        <mat-error *ngIf="filterForm.controls.minAmount.hasError('min')">{{ 'PAYMENTS.FILTERS.AMOUNT_NEGATIVE' | translate }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'PAYMENTS.FILTERS.MAX_AMOUNT' | translate }}</mat-label>
+        <input matInput type="number" min="0" step="0.01" formControlName="maxAmount" />
+        <mat-error *ngIf="filterForm.controls.maxAmount.hasError('min')">{{ 'PAYMENTS.FILTERS.AMOUNT_NEGATIVE' | translate }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'RESERVATION_PAYMENTS.FIELDS.TUTOR_PAID' | translate }}</mat-label>
+        <mat-select formControlName="tutorExpensesPaid">
+          <mat-option [value]="null">{{ 'LESSONS.FILTERS.ALL' | translate }}</mat-option>
+          <mat-option [value]="true">{{ 'RESERVATION_PAYMENTS.FILTERS.TUTOR_PAID_YES' | translate }}</mat-option>
+          <mat-option [value]="false">{{ 'RESERVATION_PAYMENTS.FILTERS.TUTOR_PAID_NO' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Group-level errors do not trigger mat-error, so they are shown as plain text. -->
+      <span class="range-error" *ngIf="filterForm.hasError('dateRange')">
+        <mat-icon>error_outline</mat-icon>
+        {{ 'LESSONS.FILTERS.DATE_RANGE' | translate }}
+      </span>
+      <span class="range-error" *ngIf="filterForm.hasError('amountRange')">
+        <mat-icon>error_outline</mat-icon>
+        {{ 'PAYMENTS.FILTERS.AMOUNT_RANGE' | translate }}
+      </span>
+
+      <button mat-stroked-button type="button" (click)="onResetFilters()" [disabled]="!hasActiveFilter">
+        <mat-icon>filter_alt_off</mat-icon>
+        {{ 'LESSONS.FILTERS.RESET' | translate }}
+      </button>
+    </form>
+  </div>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+  <!-- Error -->
+  <div *ngIf="!isLoading && errorMessage" class="error-container">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card" *ngIf="!errorMessage">
+    <table mat-table [dataSource]="items" matSort
+           [matSortActive]="sortColumn" [matSortDirection]="request.sortDir === 'asc' ? 'asc' : 'desc'"
+           matSortDisableClear (matSortChange)="onSortChange($event)">
+
+      <ng-container matColumnDef="student">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'LESSONS.FIELDS.STUDENT' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.studentName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="tutor">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'LESSONS.FIELDS.TUTOR' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.tutorName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="subject">
+        <th mat-header-cell *matHeaderCellDef>{{ 'LESSONS.FIELDS.SUBJECT' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.subjectName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="lessonStart">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'LESSONS.FIELDS.START' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="strong">{{ row.lessonStart | date: 'dd.MM.yyyy HH:mm' }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'PAYMENTS.FIELDS.AMOUNT' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.amount | number: '1.2-2' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="currency">
+        <th mat-header-cell *matHeaderCellDef>{{ 'RESERVATION_PAYMENTS.FIELDS.CURRENCY' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.currency || defaultCurrency }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'PAYMENTS.FIELDS.STATUS' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          <!-- Read-only (D24): only the verified Stripe webhook changes the status. -->
+          <app-payment-status-badge [status]="row.status"></app-payment-status-badge>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="tutorExpensesPaid">
+        <th mat-header-cell *matHeaderCellDef>{{ 'RESERVATION_PAYMENTS.FIELDS.TUTOR_PAID' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          <mat-icon *ngIf="row.tutorExpensesPaid" class="flag-yes"
+                    [attr.aria-label]="'RESERVATION_PAYMENTS.FILTERS.TUTOR_PAID_YES' | translate">check_circle</mat-icon>
+          <mat-icon *ngIf="!row.tutorExpensesPaid" class="flag-no"
+                    [attr.aria-label]="'RESERVATION_PAYMENTS.FILTERS.TUTOR_PAID_NO' | translate">remove_circle_outline</mat-icon>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="paidAt">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'PAYMENTS.FIELDS.PAID_AT' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.paidAtUtc ? (row.paidAtUtc | date: 'dd.MM.yyyy HH:mm') : '-' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="refunded">
+        <th mat-header-cell *matHeaderCellDef>{{ 'PAYMENTS.FIELDS.REFUNDED' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.refundedAmount > 0 ? (row.refundedAmount | number: '1.2-2') : '-' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="created">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'RESERVATION_PAYMENTS.FIELDS.CREATED' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.createdAtUtc | date: 'dd.MM.yyyy HH:mm' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>{{ 'LESSONS.MY.ACTIONS' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          <button mat-icon-button (click)="onEdit(row)"
+                  [attr.aria-label]="'RESERVATION_PAYMENTS.EDIT.TOOLTIP' | translate"
+                  [matTooltip]="'RESERVATION_PAYMENTS.EDIT.TOOLTIP' | translate">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" *ngIf="canDelete(row)" (click)="onDelete(row)"
+                  [attr.aria-label]="'RESERVATION_PAYMENTS.DELETE.TOOLTIP' | translate"
+                  [matTooltip]="'RESERVATION_PAYMENTS.DELETE.TOOLTIP' | translate">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <tr class="mat-row no-data-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          <div class="no-data-content">
+            <mat-icon>inbox</mat-icon>
+            <p>{{ (hasActiveFilter ? 'RESERVATION_PAYMENTS.ADMIN.NO_DATA_FILTER' : 'RESERVATION_PAYMENTS.ADMIN.NO_DATA') | translate }}</p>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="paginator-wrapper">
+      <app-fit-paginator-bar [vm]="this"></app-fit-paginator-bar>
+    </div>
+  </div>
+</div>

@@ -12,6 +12,7 @@ import { SubjectsComponent } from './subjects/subjects.component';
 import { TutorsComponent } from './tutors/tutors.component';
 import { StudentsComponent } from './students/students.component';
 import { AdminLessonsComponent } from './lessons/lessons.component';
+import { AdminReservationPaymentsComponent } from './reservation-payments/reservation-payments.component';
 import { myAuthGuard, myAuthData } from '../../core/guards/my-auth-guard';
 
 const routes: Routes = [
@@ -67,6 +68,14 @@ const routes: Routes = [
       {
         path: 'lessons',
         component: AdminLessonsComponent,
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAuth: true, requireAdmin: true }),
+      },
+
+      // RESERVATION PAYMENTS
+      {
+        path: 'reservation-payments',
+        component: AdminReservationPaymentsComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requireAuth: true, requireAdmin: true }),
       },

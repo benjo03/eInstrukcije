@@ -45,7 +45,8 @@
       "SYSTEM": "SYSTEM",
       "SETTINGS": "Settings",
       "LOGOUT": "Logout",
-      "LESSONS": "Lessons"
+      "LESSONS": "Lessons",
+      "RESERVATION_PAYMENTS": "Reservation payments"
     }
   },
   "SUBJECTS": {
@@ -615,6 +616,7 @@
       "PROFILE": "My profile",
       "LESSONS": "My lessons",
       "ADMIN_LESSONS": "Lessons list",
+      "ADMIN_RESERVATION_PAYMENTS": "Reservation payments",
       "RESERVATIONS": "My reservations",
       "PAYMENTS": "My payments",
       "EARNINGS": "Earnings"
@@ -915,6 +917,60 @@
       "TIMEOUT": "Payment received, confirmation is taking longer. Check My payments.",
       "ERROR_START": "The payment could not be started. Please try again.",
       "ERROR_CONFIRM": "The payment was not completed. Please check the card details and try again."
+    }
+  },
+  "RESERVATION_PAYMENTS": {
+    "ADMIN": {
+      "TITLE": "Reservation payments",
+      "SUBTITLE": "All payments of lesson reservations. The status is changed only by Stripe.",
+      "NEW": "New payment",
+      "ERROR_LOAD": "Failed to load reservation payments.",
+      "NO_DATA": "There are no reservation payments yet",
+      "NO_DATA_FILTER": "No payments match the filters"
+    },
+    "FIELDS": {
+      "CURRENCY": "Currency",
+      "TUTOR_PAID": "Tutor paid",
+      "CREATED": "Created",
+      "ADMIN_NOTE": "Admin note",
+      "ADMIN_NOTE_TOO_LONG": "At most {{max}} characters",
+      "SYSTEM_FEE": "System fee",
+      "TUTOR_SHARE": "Tutor share",
+      "FAILURE_REASON": "Failure reason"
+    },
+    "FILTERS": {
+      "SEARCH": "Search (student, tutor, subject)",
+      "TUTOR_PAID_YES": "Paid out",
+      "TUTOR_PAID_NO": "Not paid out"
+    },
+    "FORM": {
+      "CANCEL": "Cancel"
+    },
+    "CREATE": {
+      "TITLE": "New reservation payment",
+      "INTRO": "Creates the payment of an approved reservation that has none. Normally the payment is created when the tutor approves the reservation.",
+      "RESERVATION": "Approved reservation",
+      "RESERVATION_REQUIRED": "Choose a reservation",
+      "NO_CHOICES": "There is no approved reservation without a payment.",
+      "ERROR_LOAD": "Failed to load the reservations.",
+      "AMOUNT_HINT": "The amount is calculated by the server and the payment starts as awaiting payment.",
+      "SUBMIT": "Create",
+      "SUCCESS": "The payment was created."
+    },
+    "EDIT": {
+      "TITLE": "Edit payment",
+      "TOOLTIP": "Edit",
+      "READ_ONLY_NOTE": "Only the note and the tutor-paid flag can be changed. The status and the amounts are read-only.",
+      "TUTOR_PAID_HINT": "The tutor can be marked as paid only while the payment is paid (Succeeded).",
+      "SUBMIT": "Save",
+      "SUCCESS": "The payment was updated."
+    },
+    "DELETE": {
+      "TITLE": "Delete payment",
+      "MESSAGE": "Delete the payment for \"{{subject}}\" (student {{student}}, tutor {{tutor}})?",
+      "TOOLTIP": "Delete",
+      "SUCCESS": "The payment was deleted.",
+      "ERROR": "Failed to delete the payment."
     }
   },
   "SCHEDULE": {

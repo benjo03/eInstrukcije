@@ -1,0 +1,58 @@
+<h2 mat-dialog-title>{{ 'RESERVATION_PAYMENTS.CREATE.TITLE' | translate }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form">
+    <p class="intro">{{ 'RESERVATION_PAYMENTS.CREATE.INTRO' | translate }}</p>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'RESERVATION_PAYMENTS.CREATE.RESERVATION' | translate }}</mat-label>
+      <mat-select formControlName="reservationId">
+        <mat-option *ngFor="let c of choices" [value]="c.reservationId">
+          {{ c.startTime | date: 'dd.MM.yyyy HH:mm' }} - {{ c.subjectName }}, {{ c.studentName }} / {{ c.tutorName }} (#{{ c.reservationId }})
+        </mat-option>
+      </mat-select>
+      <mat-spinner *ngIf="isLoadingChoices" matSuffix diameter="20"></mat-spinner>
+      <mat-error *ngIf="form.controls['reservationId'].hasError('required') || form.controls['reservationId'].hasError('min')">
+        {{ 'RESERVATION_PAYMENTS.CREATE.RESERVATION_REQUIRED' | translate }}
+      </mat-error>
+    </mat-form-field>
+
+    <p class="hint" *ngIf="!isLoadingChoices && !loadError && choices.length === 0">
+      <mat-icon>info</mat-icon>
+      {{ 'RESERVATION_PAYMENTS.CREATE.NO_CHOICES' | translate }}
+    </p>
+    <p class="hint error" *ngIf="loadError">
+      <mat-icon>error_outline</mat-icon>
+      {{ 'RESERVATION_PAYMENTS.CREATE.ERROR_LOAD' | translate }}
+    </p>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'RESERVATION_PAYMENTS.FIELDS.ADMIN_NOTE' | translate }}</mat-label>
+      <textarea matInput rows="3" formControlName="adminNote" [maxlength]="limits.adminNoteMaxLength"></textarea>
+      <mat-hint align="end">{{ (form.value.adminNote || '').length }} / {{ limits.adminNoteMaxLength }}</mat-hint>
+      <mat-error *ngIf="form.controls['adminNote'].hasError('maxlength')">
+        {{ 'RESERVATION_PAYMENTS.FIELDS.ADMIN_NOTE_TOO_LONG' | translate: { max: limits.adminNoteMaxLength } }}
+      </mat-error>
+    </mat-form-field>
+
+    <p class="hint">
+      <mat-icon>info</mat-icon>
+      {{ 'RESERVATION_PAYMENTS.CREATE.AMOUNT_HINT' | translate }}
+    </p>
+
+    <div class="server-error" *ngIf="serverError">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ serverError | translate }}</span>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">
+    {{ 'RESERVATION_PAYMENTS.FORM.CANCEL' | translate }}
+  </button>
+  <button mat-raised-button color="primary" type="button" (click)="onSubmit()" [disabled]="isSaving || form.invalid">
+    <mat-spinner *ngIf="isSaving" diameter="20"></mat-spinner>
+    {{ 'RESERVATION_PAYMENTS.CREATE.SUBMIT' | translate }}
+  </button>
+</mat-dialog-actions>

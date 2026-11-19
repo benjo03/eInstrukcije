@@ -21,6 +21,9 @@ import { TutorEditComponent } from './tutors/tutor-edit/tutor-edit.component';
 import { StudentsComponent } from './students/students.component';
 import { StudentEditComponent } from './students/student-edit/student-edit.component';
 import { AdminLessonsComponent } from './lessons/lessons.component';
+import { AdminReservationPaymentsComponent } from './reservation-payments/reservation-payments.component';
+import { ReservationPaymentCreateComponent } from './reservation-payments/reservation-payment-create/reservation-payment-create.component';
+import { ReservationPaymentEditComponent } from './reservation-payments/reservation-payment-edit/reservation-payment-edit.component';
 
 
 @NgModule({
@@ -42,6 +45,9 @@ import { AdminLessonsComponent } from './lessons/lessons.component';
     StudentsComponent,
     StudentEditComponent,
     AdminLessonsComponent,
+    AdminReservationPaymentsComponent,
+    ReservationPaymentCreateComponent,
+    ReservationPaymentEditComponent,
   ],
   imports: [
     AdminRoutingModule,

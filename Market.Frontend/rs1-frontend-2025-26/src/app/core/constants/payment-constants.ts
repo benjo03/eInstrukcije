@@ -18,7 +18,7 @@ export const PAYMENT_CURRENCY = 'EUR';
 
 /**
  * Table column id -> backend SortBy value (PaymentListHelper.SortFields: Amount, Status, PaidAt, LessonStart,
- * Student, Tutor, Created). Subject and refunded amount are not sortable; "Created" has no column.
+ * Student, Tutor, Created). Subject and refunded amount are not sortable; "Created" has a column only on the admin screen.
  */
 export const PAYMENT_SORT_BY_COLUMN: Readonly<Record<string, string>> = {
   tutor: 'Tutor',
@@ -27,6 +27,7 @@ export const PAYMENT_SORT_BY_COLUMN: Readonly<Record<string, string>> = {
   amount: 'Amount',
   status: 'Status',
   paidAt: 'PaidAt',
+  created: 'Created',
 };
 
 /** Backend SortBy value -> table column id (reverse of PAYMENT_SORT_BY_COLUMN). */
