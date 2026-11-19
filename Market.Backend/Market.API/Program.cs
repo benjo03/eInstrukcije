@@ -5,6 +5,7 @@ using Market.Infrastructure;
 using Market.Shared.Options;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Options;
 using Serilog;
 
 public partial class Program
@@ -67,6 +68,13 @@ public partial class Program
             });
 
             var app = builder.Build();
+
+            // Stripe keys come from dotnet user-secrets and are checked when first used; warn early which ones are missing.
+            var missingStripeKeys = app.Services.GetRequiredService<IOptions<StripeOptions>>().Value.MissingKeys();
+            if (missingStripeKeys.Count > 0)
+                Log.Warning(
+                    "Stripe is not fully configured. Missing: {MissingKeys}. Payments will fail until they are set, e.g. dotnet user-secrets set \"Stripe:SecretKey\" \"<value>\" --project Market.API",
+                    string.Join(", ", missingStripeKeys.Select(k => "Stripe:" + k)));
 
             // ---------------------------------------------------------
             // 4. Middleware pipeline

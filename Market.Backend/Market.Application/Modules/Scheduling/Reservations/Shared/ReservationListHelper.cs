@@ -111,6 +111,7 @@ internal static class ReservationListHelper
                 Mode = x.Lesson.Mode,
                 LessonStatus = x.Lesson.Status,
                 IsExpired = x.Status == ReservationStatus.Pending && x.Lesson.StartTime <= nowLocal,
+                PaymentStatus = x.Payment == null ? null : x.Payment.Status,
                 HourlyRate = x.Tutor.HourlyRate
             });
     }

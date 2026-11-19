@@ -22,6 +22,7 @@ internal static class LessonRules
         var lessons = await ctx.Lessons
             .Include(x => x.Attendances)
             .Include(x => x.Reservation)
+                .ThenInclude(x => x!.Payment)
             .Where(x => (tutorId != null && x.TutorId == tutorId) || (studentId != null && x.StudentId == studentId))
             .ToListAsync(ct);
 
@@ -31,9 +32,15 @@ internal static class LessonRules
                 ctx.Attendances.Remove(attendance);
 
             // The reservation goes with its lesson, so none points to a hidden person or lesson.
-            // TODO (Payment step): payment records of these reservations must be handled here too.
+            // The payment row goes with it. The delete handlers already refused unsettled payments (paid and not refunded,
+            // or an open intent), so only Pending without an intent, Cancelled and Refunded rows are left here.
             if (lesson.Reservation is not null)
+            {
+                if (lesson.Reservation.Payment is not null)
+                    ctx.ReservationPayments.Remove(lesson.Reservation.Payment);
+
                 ctx.Reservations.Remove(lesson.Reservation);
+            }
 
             ctx.Lessons.Remove(lesson);
         }

@@ -58,6 +58,11 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
 
+        // Stripe: values from dotnet user-secrets only. Not validated on start (each key is checked when first used).
+        services.AddOptions<StripeOptions>()
+            .Bind(configuration.GetSection(StripeOptions.SectionName));
+        services.AddSingleton<IPaymentGateway, Market.Infrastructure.Payments.StripePaymentGateway>();
+
         // TimeProvider (if used in handlers/services)
         services.AddSingleton<TimeProvider>(TimeProvider.System);
 

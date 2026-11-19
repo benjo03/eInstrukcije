@@ -10,21 +10,16 @@ public enum ReservationCancelReason
 }
 
 /// <summary>
-/// Seam between Reservation and Payment (D11, professor item 11). Implementations only add or change rows on the context;
-/// the caller saves, so everything is one transaction. The Payment step replaces <see cref="NoReservationPaymentHook"/>
-/// with one that creates the payment record on approve (the only place that does) and cancels it on cancel.
+/// Seam between Reservation and Payment (D11, professor item 11). The implementation is
+/// <c>Modules/Payments/Shared/ReservationPaymentHook</c>: it creates the payment record on approve (the only place that does)
+/// and, on cancel, cancels an unpaid payment or refunds a paid one through Stripe. It changes rows on the context only; the caller
+/// saves, so everything is one transaction. On cancel it may call Stripe first and throw (a business rule error) when the refund
+/// fails: the caller has not saved yet, so the cancellation does not happen.
 /// </summary>
 public interface IReservationPaymentHook
 {
     Task OnApprovedAsync(ReservationEntity reservation, ReservationPrice price, CancellationToken ct);
 
+    /// <summary>Called after the reservation was set to Cancelled in memory, before the caller saves.</summary>
     Task OnCancelledAsync(ReservationEntity reservation, ReservationCancelReason reason, CancellationToken ct);
-}
-
-/// <summary>Default until the Payment step: does nothing.</summary>
-public sealed class NoReservationPaymentHook : IReservationPaymentHook
-{
-    public Task OnApprovedAsync(ReservationEntity reservation, ReservationPrice price, CancellationToken ct) => Task.CompletedTask;
-
-    public Task OnCancelledAsync(ReservationEntity reservation, ReservationCancelReason reason, CancellationToken ct) => Task.CompletedTask;
 }

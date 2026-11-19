@@ -15,6 +15,14 @@ public sealed class RequestResponseLoggingMiddleware(
 
     public async Task InvokeAsync(HttpContext context)
     {
+        // Payment endpoints are never logged with their bodies: the create-intent response carries the Stripe client secret
+        // and the webhook carries payment data (answer 4).
+        if (context.Request.Path.StartsWithSegments("/Payments", StringComparison.OrdinalIgnoreCase))
+        {
+            await next(context);
+            return;
+        }
+
         var stopwatch = Stopwatch.StartNew();
         var request = context.Request;
 

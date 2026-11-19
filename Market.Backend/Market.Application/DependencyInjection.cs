@@ -25,9 +25,9 @@ public static class DependencyInjection
         // Sarajevo wall-clock "now" for lesson times (D17)
         services.AddSingleton<Market.Application.Common.Time.SarajevoClock>();
 
-        // Reservation -> Payment seam (D11). The Payment step replaces this no-op with the real implementation.
+        // Reservation -> Payment seam (D11): creates the payment on approve, cancels or refunds it on cancel.
         services.AddScoped<Market.Application.Modules.Scheduling.Reservations.Shared.IReservationPaymentHook,
-            Market.Application.Modules.Scheduling.Reservations.Shared.NoReservationPaymentHook>();
+            Market.Application.Modules.Payments.Shared.ReservationPaymentHook>();
 
         return services;
     }

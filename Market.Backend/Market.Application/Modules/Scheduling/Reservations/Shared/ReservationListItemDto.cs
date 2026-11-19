@@ -32,6 +32,9 @@ public sealed class ReservationListItemDto
     public required LessonMode Mode { get; init; }
     public required LessonStatus LessonStatus { get; init; }
 
+    /// <summary>Status of the reservation's payment (Payment step): null while there is no payment row (Pending, Rejected, ...).</summary>
+    public Market.Domain.Entities.Payments.ReservationPaymentStatus? PaymentStatus { get; init; }
+
     /// <summary>Pending and the lesson has already started (Europe/Sarajevo). Computed per request, nothing is stored (lazy expiry).</summary>
     public required bool IsExpired { get; init; }
 

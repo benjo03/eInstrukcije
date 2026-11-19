@@ -25,6 +25,7 @@ public interface IAppDbContext
     DbSet<AttendanceEntity> Attendances { get; }
     DbSet<ReservationEntity> Reservations { get; }
     DbSet<ReviewEntity> Reviews { get; }
+    DbSet<Market.Domain.Entities.Payments.ReservationPaymentEntity> ReservationPayments { get; }
     DbSet<OrderEntity> Orders{ get; }
     DbSet<OrderItemEntity> OrderItems { get; }
 

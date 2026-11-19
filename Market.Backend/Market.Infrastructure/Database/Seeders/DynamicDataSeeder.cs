@@ -4,6 +4,8 @@ using Market.Domain.Entities.Catalog;
 using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Identity;
 using Market.Application.Common.Time;
+using Market.Application.Modules.Scheduling.Reservations.Shared;
+using Market.Domain.Entities.Payments;
 using Market.Domain.Entities.Scheduling;
 using Market.Domain.Entities.Tutoring;
 
@@ -32,6 +34,78 @@ public static class DynamicDataSeeder
         await SeedStudentsAsync(context);
         await SeedLessonsAsync(context);
         await SeedReservationsAsync(context);
+        await SeedReservationPaymentsAsync(context);
+    }
+
+    /// <summary>
+    /// Gives every Approved or Paid reservation without a payment one (the Payment step), so a Paid reservation always has a
+    /// payment. Idempotent: reservations that already have a payment are skipped. Stripe is never called.
+    /// - Approved with a Held lesson: the reservation becomes Paid and the payment Succeeded (no intent id, the lesson is over,
+    ///   so it can never be refunded); the tutor share is marked paid out for every other one.
+    /// - The first Approved lesson that has not started: a Failed payment (so the admin list has that state too).
+    /// - Every other Approved reservation: a Pending payment (payable with a Stripe test card; a past, unmarked lesson is
+    ///   Pending but expired, so create-intent refuses it).
+    /// </summary>
+    private static async Task SeedReservationPaymentsAsync(DatabaseContext context)
+    {
+        var nowUtc = DateTime.UtcNow;
+        var nowLocal = SarajevoClock.ToLocal(nowUtc);
+
+        var reservations = await context.Reservations
+            .Include(r => r.Lesson)
+            .Include(r => r.Tutor)
+            .Where(r => (r.Status == ReservationStatus.Approved || r.Status == ReservationStatus.Paid)
+                        && !context.ReservationPayments.Any(p => p.ReservationId == r.Id))
+            .OrderBy(r => r.Id)
+            .ToListAsync();
+
+        if (reservations.Count == 0)
+            return;
+
+        bool failedSeeded = false;
+        int paidIndex = 0;
+
+        foreach (var reservation in reservations)
+        {
+            var lesson = reservation.Lesson;
+            var price = ReservationPricing.Calculate(reservation.Tutor.HourlyRate, lesson.StartTime, lesson.EndTime);
+
+            // A free lesson cannot have a payment (amount must be positive).
+            if (price.Amount <= 0)
+                continue;
+
+            var payment = new ReservationPaymentEntity
+            {
+                ReservationId = reservation.Id,
+                Amount = price.Amount,
+                SystemFeeAmount = price.SystemFee,
+                TutorExpensesAmount = price.TutorAmount,
+                Currency = ReservationPaymentEntity.Constraints.Currency,
+                Status = ReservationPaymentStatus.Pending
+            };
+
+            bool paid = reservation.Status == ReservationStatus.Paid
+                        || (reservation.Status == ReservationStatus.Approved && lesson.Status == LessonStatus.Held);
+
+            if (paid)
+            {
+                reservation.Status = ReservationStatus.Paid;
+                payment.Status = ReservationPaymentStatus.Succeeded;
+                payment.PaidAtUtc = nowUtc;
+                payment.TutorExpensesPaid = paidIndex++ % 2 == 1;
+            }
+            else if (!failedSeeded && lesson.Status == LessonStatus.Scheduled && lesson.StartTime > nowLocal)
+            {
+                failedSeeded = true;
+                payment.Status = ReservationPaymentStatus.Failed;
+                payment.FailureReason = "Your card was declined. (demo data)";
+            }
+
+            context.ReservationPayments.Add(payment);
+        }
+
+        await context.SaveChangesAsync();
+        Console.WriteLine($"✅ Dynamic seed: reservation payments added.");
     }
 
     /// <summary>

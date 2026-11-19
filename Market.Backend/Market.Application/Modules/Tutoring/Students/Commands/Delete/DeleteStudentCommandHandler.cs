@@ -1,4 +1,5 @@
 using Market.Application.Common.Time;
+using Market.Application.Modules.Payments.Shared;
 using Market.Application.Modules.Scheduling.Lessons.Shared;
 
 namespace Market.Application.Modules.Tutoring.Students.Commands.Delete;
@@ -20,11 +21,15 @@ public sealed class DeleteStudentCommandHandler(IAppDbContext ctx, TimeProvider 
         if (upcoming > 0)
             throw new MarketConflictException($"The student has {upcoming} upcoming lesson(s). Cancel them before deleting the student.");
 
+        // Payments (Payment step, answer 6): refuse while one is paid and not refunded, or still has an open intent.
+        var unsettled = await PaymentRules.CountUnsettledAsync(ctx, tutorId: null, studentId: student.Id, ct);
+        if (unsettled > 0)
+            throw new MarketConflictException($"The student has {unsettled} payment(s) that are paid and not refunded or still open. Settle them before deleting the student.");
+
         await LessonRules.RemoveAllAsync(ctx, tutorId: null, studentId: student.Id, ct);
 
         // Reservations: Pending and Approved ones always have an upcoming lesson (refused above); the rest are soft-deleted
-        // with their lessons in RemoveAllAsync.
-        // TODO (Payment step): also refuse or handle payments here.
+        // with their lessons in RemoveAllAsync, which also soft-deletes their remaining payment rows.
 
         // Soft delete does not cascade, so the dependent rows are removed here (StudentSubjects are entity-only, D8).
         foreach (var link in student.StudentSubjects)

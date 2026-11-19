@@ -24,4 +24,7 @@ public class ReservationEntity : BaseEntity
     public DateTime? ApprovedAtUtc { get; set; }
     public DateTime? RejectedAtUtc { get; set; }
     public DateTime? CancelledAtUtc { get; set; }
+
+    /// <summary>The payment of this reservation, created Pending on approve (Payment step). Navigation only.</summary>
+    public Market.Domain.Entities.Payments.ReservationPaymentEntity? Payment { get; set; }
 }

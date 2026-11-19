@@ -37,16 +37,13 @@ public sealed class CancelLessonCommandHandler(
 
         var reservation = lesson.Reservation;
 
-        // Money was paid: a refund is the Payment step's job, so refuse for now (answer 5) instead of orphaning the payment.
-        if (reservation is { Status: ReservationStatus.Paid })
-            throw new MarketBusinessRuleException("lesson.cancel.paid", "A paid lesson cannot be cancelled yet (refunds are not available).");
-
         var nowUtc = clock.GetUtcNow().UtcDateTime;
         ReservationRules.CancelLesson(lesson, nowUtc);
 
         // D9: the reservation follows the lesson. A tutor cancelling a Pending request is a rejection;
-        // every other Pending or Approved reservation becomes Cancelled and the payment hook is told.
-        if (reservation is { Status: ReservationStatus.Pending or ReservationStatus.Approved })
+        // every other Pending, Approved or Paid reservation becomes Cancelled and the payment hook is told. For a Paid
+        // reservation the hook refunds the money through Stripe first; if that fails it throws and nothing is saved.
+        if (reservation is { Status: ReservationStatus.Pending or ReservationStatus.Approved or ReservationStatus.Paid })
         {
             bool byTutor = !currentUser.IsAdmin && lesson.Tutor.UserId == userId;
 
