@@ -65,6 +65,15 @@
         <span>{{ busyError }}</span>
       </div>
 
+      <!-- Free-text availability from the tutor profile: a hint only, the grid still offers every free slot. -->
+      <div class="availability-hint" *ngIf="t.availability?.trim()">
+        <mat-icon>schedule</mat-icon>
+        <div>
+          <div><strong>{{ 'LESSONS.BOOK.AVAILABILITY' | translate }}</strong> {{ t.availability }}</div>
+          <div class="availability-note">{{ 'LESSONS.BOOK.AVAILABILITY_NOTE' | translate }}</div>
+        </div>
+      </div>
+
       <!-- Keyed by the tutor id so that a new tutor starts with a clean selection. -->
       @for (key of [t.id]; track key) {
         <app-week-schedule

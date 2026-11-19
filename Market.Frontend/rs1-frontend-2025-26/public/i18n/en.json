@@ -702,6 +702,8 @@
       "NO_TUTORS": "No tutors found",
       "NO_SUBJECTS": "This tutor has no subjects yet",
       "NOT_LIVE": "This tutor gives online lessons only",
+      "AVAILABILITY": "Tutor availability:",
+      "AVAILABILITY_NOTE": "The tutor must approve the booking.",
       "PICK_TIME": "Click the first and then the last slot of the lesson",
       "CANCEL": "Cancel",
       "SUBMIT": "Book",

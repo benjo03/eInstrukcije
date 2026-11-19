@@ -55,6 +55,33 @@ mat-dialog-content {
   color: var(--app-text-strong);
 }
 
+.availability-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--app-info-soft-bg);
+  border: 1px solid var(--app-border-soft);
+  color: var(--app-text-strong);
+  font-size: 13px;
+  white-space: pre-line;
+
+  mat-icon {
+    flex: none;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: var(--app-primary-text);
+  }
+
+  .availability-note {
+    margin-top: 2px;
+    color: var(--app-text-secondary);
+  }
+}
+
 .error-message {
   display: flex;
   align-items: center;

@@ -702,6 +702,8 @@
       "NO_TUTORS": "Nema pronađenih instruktora",
       "NO_SUBJECTS": "Ovaj instruktor još nema predmeta",
       "NOT_LIVE": "Ovaj instruktor drži samo online časove",
+      "AVAILABILITY": "Dostupnost instruktora:",
+      "AVAILABILITY_NOTE": "Instruktor mora odobriti zakazivanje.",
       "PICK_TIME": "Kliknite prvi, a zatim posljednji termin časa",
       "CANCEL": "Odustani",
       "SUBMIT": "Zakaži",
