@@ -17,6 +17,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Reservation + Review | round 1 built (`dotnet build` OK: Reservation and Review entities, Pending reservation created with the lesson, approve, reject, `GET Reservations/me`, cancel hook, `UpdateStatus` needs Approved or Paid, payment hook seam, delete rules, seed; see "Reservation backend"), migration `wip-reservations` applied, **live test run on 2026-11-19 (see "Reservation backend: live test results"), one bug found and fixed (`GET Reservations/me` answered 500), awaiting your OK** | round 2a built (tutor side: api-service + model with numeric enums, `/tutor/reservations` with 7 live filters, 6 sortable columns, paging, approve and reject with confirm dialogs, pending-requests card on the dashboard, reservation badge in the tutor schedule list, shortcut `Alt+R`; `ng build --configuration development` OK, see "Reservation frontend, round 2a"), awaiting browser test and your OK (the browser test of 2a passed, you approved it). Round 2b built (student side: `/student/reservations` with 7 live filters, 6 sortable columns, paging, withdraw (Pending) and cancel (Approved) with confirm dialogs, reservation badge in `/student/lessons` list and week view, booking success text and link, dashboard card "My reservations", shortcut `Alt+R` for the student too, shared `app-reservation-status-badge`; `ng build --configuration development` OK, see "Reservation frontend, round 2b"), awaiting browser test and your OK. The Pay button comes with the Payment step | |
 | Payment + ReservationPayment (Stripe) | round 1 built (`dotnet build` OK, 0 errors; `Stripe.net` 53.2.0 in Infrastructure only; `ReservationPaymentEntity`, `IPaymentGateway` + `StripePaymentGateway`, the real payment hook replacing `NoReservationPaymentHook`, create-intent, payment status, `Payments/me`, tutor earnings (list and summary), the signature-verified Stripe webhook, full refund on cancel of a Paid reservation, admin ReservationPayments CRUD with 9 filters, 7 sort fields and paging, payment seeder; see "Payment backend"), migration `wip-payments` applied, **live test run on 2026-11-19 (213 checks, all pass, one backend bug found and fixed: a rejected Stripe key echoed part of the key into the log and the Development error details; see "Payment backend: live test results"; restart your API to pick up the fix), awaiting your OK** | round 2a built (pay flow: `@stripe/stripe-js` installed, `PaymentsApiService` 1:1 with `PaymentsController`, pay dialog with the Stripe Payment Element and webhook polling, payment status badge column and Pay / Retry button in `/student/reservations`, cancel of Paid rows with a full-refund confirm; `ng build --configuration development` OK, see "Payment frontend, round 2a"), round 2a is browser-tested and approved. Round 2b built (student `/student/payments` and tutor `/tutor/earnings` with 6 live filters, 5 sortable columns, backend paging, earnings summary cards, shortcuts `Alt+Shift+P` and `Alt+Shift+E`; `ng build --configuration development` OK, see "Payment frontend, round 2b"), browser-tested and approved. Round 2c built (admin `/admin/reservation-payments`: list with 9 live filters, 7 sortable columns, backend paging, create / edit / delete dialogs, shortcut `Alt+5`; no backend change; `ng build --configuration development` OK, see "Payment frontend, round 2c"), awaiting browser test and your OK | |
 | Public pages (landing, about, contact) | - (no backend change) | built (`ng build --configuration development` OK: real public layout with menu, landing, `/about`, `/contact`, `app-language-switch` in SharedModule; see "Public pages"), awaiting browser test and your OK | |
+| Styling (teal colour scheme of the old project) | - (no backend change) | built (`ng build --configuration development` OK: token values only, Material variables, `--app-info-text`, three shared components, title `eInstrukcije`; see "Styling"), awaiting browser test and your OK | |
 | Chat (Message + SignalR) | todo | todo | |
 | Seed data + DataSeed endpoints | todo | - | |
 | Cleanup (product / category / order) | todo | todo | |
@@ -731,6 +732,11 @@ Missing: `MinTutors`, sort by `TutorCount`, and the `tutorCount` column. All thr
 No open questions at the moment.
 
 ## Technical debt
+
+- **Build warnings (`ng build --configuration development`, cleanup 2026-11-19).** Fixed: NG8107 in `book-lesson-dialog.component.html` (`t.availability?.trim()` became `t.availability.trim()`; the model type is `string` and the `Tutors.Availability` column is required), and every Sass `lighten()` / `darken()` deprecation (replaced by `color.adjust(..., $lightness: ±n%)` with `@use 'sass:color'`, same output) in `product-category-upsert.component.scss` (line 297), `products-add.component.scss` (324), `products-edit.component.scss` (62, 278, 290, 291, 298) and `fit-confirm-dialog.component.scss` (44, 49, 54, 64). The product files are deleted in Phase 4 anyway. Still open: three Sass `@import` deprecations (removed in Dart Sass 3.0): `admin/orders/admin-orders-details-dialog/order-details-dialog.component.scss:2`, `admin/orders/admin-orders.component.scss:2`, `admin/orders/change-status-dialog/change-status-dialog.component.scss:1`. All three import `admin-orders-status-styles.scss` and go away with the orders code in Phase 4 (or switch to `@use`).
+- **Snackbar contrast (Styling step).** The `.snackbar-*` classes in `styles.scss` are fixed on purpose (kept as they are). White text on them is below 4.5:1: success `#4caf50` 2.78, error `#f44336` 3.68, warning `#ff9800` 2.16, info `#2196f3` 3.12. Fix later with darker backgrounds (for example `#2e7d32`, `#c62828`, `#b26a00`, `#1565c0`) or dark text.
+- **Registration wizard step icons (Styling step).** `--app-reg-accent` is `#0e9aa7` (white number on it 3.39:1, a large UI component passes 3:1). The old bright `#20c1bd` would be 2.23:1.
+- **Material text buttons on the soft grey page (Styling step).** `--mat-sys-primary` in light is `#00838f` (the fill colour); as text on `#f1f1f1` it is 4.00:1, on white cards 4.52:1. Only matters for a `mat-button` label placed straight on the grey page background.
 
 - **Admin home and the `/admin` redirect (Phase 4).** `/admin` still redirects to `/admin/products`, which Phase 4 deletes, and there is no admin dashboard. Until then the "Home" shortcut (`Alt+H`) sends an admin to `/admin/subjects` (`ShortcutsService.run`, case `home`). In Phase 4 fix the `/admin` redirect and the admin home together, and update that case.
 - **Shortcut key labels.** Bindings are stored by `KeyboardEvent.code` (layout independent). The letter printed on the user's keyboard comes from `navigator.keyboard.getLayoutMap()`, which only Chromium has; other browsers show the US-layout letter (on a Bosnian QWERTZ keyboard Y and Z are swapped in the label there).
@@ -2920,3 +2926,116 @@ No new list endpoint in this step.
 - Team photos and the Google map are not ported (D21, hard-coded URL).
 - The admin, tutor and student layouts still contain their own copy of the language switch code. Swapping them for `app-language-switch` is a small cleanup for later (Technical debt). I did not do it here because it is not a one-line swap in each.
 - The `<title>` in `index.html` is still `Rs1Frontend202526`; the browser tab title was not part of this step.
+
+## Styling: teal colour scheme (built 2026-11-19, awaiting browser test and your OK)
+
+Scope: the colours of the old eInstrukcije project for the whole new app, by changing token values (D27). No backend, package, git or migration change. Paths relative to `Market.Frontend/rs1-frontend-2025-26/src`.
+
+**Roles of the teal**
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--app-primary` | #00838F | #00838F | fill behind white text (buttons, headers); darker step `--app-primary-dark` #006C77 |
+| `--app-primary-light` | #0E9AA7 | #0E9AA7 | gradient end next to `--app-primary` (white icon on it 3.39:1, large icon) |
+| `--app-primary-text`, `--app-selected-text` | #00707A, #005F68 | #20C1BD, #5EEAD4 | text and icons on a surface |
+| `--app-primary-bright` (new) | #20C1BD | #20C1BD | decorative highlights only |
+| `--app-on-primary` | #FFFFFF | #FFFFFF | text on `--app-primary` (name kept) |
+| `--app-primary-rgb` | 0,131,143 | 32,193,189 | alpha tints, shadows (dark uses the bright teal so tints are visible) |
+
+Surfaces: light page gradient #F8F9FA to #F1F1F1, card #FFFFFF, border #DDDDDD, text #333333, muted #666666, danger #DC3545 (text variant #C82333). Dark: page #0F172A to #111827, card #111827, border #334155, text #E5E7EB, muted #94A3B8, error text #FCA5A5.
+
+**Other changes**
+- `styles/_theme-tokens.scss`: all blue values replaced (brand, sidebar header, nav-active, chips, landing `--app-lp-*`, logout, registration, schedule selected and today, shadows, skeleton). New tokens: `--app-primary-bright(-rgb)`, `--app-info-text`, `--app-surface-base`, `--app-lp-fill` and the `--app-mat-*` bridge. `--app-lp-primary` is now text, border and icon only; `--app-lp-fill` is the fill for the landing CTA and the contact submit button (two one-line component edits).
+- Material (`styles.scss`: palette `mat.$cyan-palette`; `_theme-tokens.scss`: `html.theme-light, html.theme-dark` overrides): `--mat-sys-primary`, `on-primary`, `primary-container`, `on-primary-container`, `surface-tint`, `inverse-primary`, secondary and tertiary (all teal), `surface`, `background`, `surface-container-*`, `on-surface`, `on-surface-variant`, `outline`, `outline-variant` from the `--app-*` tokens, and `--mat-sort-arrow-color`. In dark, Material filled buttons use #20C1BD with #0F172A text (8.01:1); in light #00838F with white (4.52:1).
+- `--app-info-text` (#1565C0 light, #90CAF9 dark) replaces `--app-primary-text` in the info badges: payment Refunded, reservation Approved, and lesson status 0 in admin lessons, student lessons, tutor dashboard and tutor schedule (6 files).
+- Shared components: `fit-confirm-dialog` (brand variables and the question icon use tokens; success, error, warning and info gradients stay fixed), `fit-loading-bar` (gradient and shadow), `fit-paginator-bar` (gradient). Logout screen: the info-blue accents became `--app-primary`.
+- `index.html` `<title>` is `eInstrukcije`.
+- Snackbars kept as they are; the contrast debt is recorded in Technical debt.
+
+**Old blue values left** (search over `src/styles`, `src/app`, `styles.scss` and `index.html`, excluding `admin/catalogs`, `admin/orders` and products): `#4976b5`, `#6b96d1`, `#7ba7db`, `#365a8f`, `#5b9bd5`, `#2e5c8a`, `#3a5e91`, `#4a90e2`, `rgba(73,118,181)` and similar: **none**. The blues that remain are intentional semantic ones: `--app-info`, `--app-info-text` and `--app-info-soft-bg` (info badges), `--app-sched-online-*` (online lessons against in-person green), the snackbar info and the confirm dialog info icon.
+
+**Contrast checked (WCAG, computed; target 4.5:1 for text, 3:1 for icons)**
+| Pair | Ratio |
+|---|---|
+| white on #00838F (fill) / on #006C77 (darker step, dark header) | 4.52 / 6.16 |
+| #00707A text on white / #F8F9FA / #F1F1F1 / #E0F4F4 | 5.84 / 5.54 / 5.17 / 5.12 |
+| #20C1BD text on #0F172A / #111827 (dark) | 8.01 / 7.96 |
+| #5EEAD4 on #111827; chip #5EEAD4 on teal 18% | 11.99; 8.68 |
+| #333 on white; #666 on white / #F8F9FA / #F1F1F1 | 12.63; 5.74 / 5.45 / 5.08 |
+| #E5E7EB on #0F172A; #94A3B8 on #0F172A / #111827 / #1E293B | 14.42; 6.96 / 6.92 / 5.71 |
+| #C82333 (error text) on white / #F8F9FA; #FCA5A5 on #111827 | 4.53 / 5.32; 9.35 |
+| #0F172A on #20C1BD (Material filled, dark) | 8.01 |
+
+Badges (text on its background; the semi-transparent backgrounds are blended over the card colour):
+| Badge | Light | Dark |
+|---|---|---|
+| Pending / awaiting payment / lesson status 2 | 8.50 | 8.02 |
+| Paid / Succeeded / lesson status 1 | 4.56 | 6.13 |
+| Failed / Rejected | 4.53 | 8.36 |
+| Refunded / Approved / lesson status 0 | 5.16 | 7.99 |
+| Cancelled / lesson status 3 | 4.97 | 5.71 |
+| Expired (pending, lesson already started) | 4.86 | 7.71 |
+
+All badges are 4.5:1 or better in both themes. The tightest are Failed (4.53), Paid (4.56) and Cancelled (4.97) in light.
+
+**Browser test list (do each step in light and in dark; hard refresh once between the themes)**
+1. Public `/`: hero, cards, stats section, CTA button (teal fill, white text), secondary button and links (teal text), floating theme toggle; the tab title is eInstrukcije.
+2. `/about`, `/contact` (submit button teal, reset button neutral), `/tutor-search` (cards, chips, hover shadow, profile dialog).
+3. Auth: `/auth/login` (brand name gradient, focus border, checked checkbox, forgot and register links), `/auth/logout` (teal card and countdown, no blue), forgot password.
+4. `/tutor-registration`, `/student-registration`: stepper icons, teal Next button, red Back button, disabled state, links.
+5. Admin: sidebar header gradient, active menu item, Subjects, Tutors, Students, Lessons and ReservationPayments lists: table header, sort arrows (teal), paginator (selected page), live filter focus, checkbox, select panel, dialog headers, confirm dialog (question icon teal; delete icon stays red).
+6. Tutor panel: dashboard (stat icons, lesson status badges), schedule (selected slot teal, today column, online blue, in-person green), reservations (status badges), subjects, earnings, profile.
+7. Student panel: dashboard, lessons (status badges), reservations (Pending, Approved, Paid, Rejected, Cancelled, Expired), payments (Pending, Paid, Failed, Refunded, Cancelled), pay dialog header gradient, profile.
+8. The loading bar at the top while a list loads (teal wave) and the table skeleton.
+9. Snackbars: success, error, warning and info keep their colours (known contrast debt).
+10. Toggle the theme with the button and with `Alt+T` while a dialog is open: it follows. A refresh keeps the choice.
+11. The Phase 4 screens (`admin/catalogs`, `admin/orders`, products) still use the old blue by design; Phase 4 deletes them.
+
+**Graded functionalities touched:** dark/light theme (token values only; both themes need the browser check). Nothing else is affected. No list endpoint was added or changed, so there are no filter, sort or paging parameters to compare (D25).
+
+## Auth pages cleanup (2026-11-19, awaiting browser test and your OK)
+
+Scope: frontend only (`src/app/modules/auth`). No backend, package, git or migration change. `ng build --configuration development` OK.
+
+1. **Brand name clipped**: `login.component.scss` `.brand-name` had a `background-clip: text` gradient. Replaced with a plain `--app-lp-dark-text` colour, `line-height: 1.4` and `padding: 4px 0` (same fix as the landing `.hero-brand`). Search for `background-clip` over `src/app`, `src/styles` and `styles.scss` (excluding Phase 4 product/order screens): no other match. The register and forgot-password auth routes are still placeholders (`register works!`), so there is nothing to fix there; the real registration pages are the public ones and have no such pattern.
+2. **Icon**: `storefront` replaced by `school` (the icon of the public header) in `login.component.html`. No other auth page had the store icon.
+3. **Stray "eInstrukcije" text**: it was the unstyled `<div class="logo">{{ 'APP.NAME' | translate }}</div>` in `auth-layout.component.html` (its scss is empty, so it rendered top-left). Removed. `index.html` only holds the `<title>`.
+4. **Autofill**: `input:-webkit-autofill` (also hover, focus, active) in the login form fields uses `--app-lp-tint-soft` as background (inset box-shadow) and `--app-text` for the text, so it follows both themes.
+5. **"Prijavi se" button**: it was NOT intentionally white. The Material 3 theme ignores `color="primary"` on `mat-raised-button`, so it fell back to the surface-coloured elevated button. `.submit-button` now sets `--mat-button-protected-*` and `background-color`/`color` to `--app-primary` and `--app-on-primary` (also for the disabled state, which keeps its 0.6 opacity).
+
+Other `mat-raised-button color="primary"` buttons elsewhere may have the same issue; not checked in this step.
+
+Browser test: login in light and dark (brand name not clipped, school icon, no stray text top-left, autofill the saved email, button teal with white text, hover).
+
+## Public header: solid teal bar (2026-11-19, awaiting browser test and your OK)
+
+Frontend only, `public-layout.component.scss`: the header is now a solid `--app-primary` bar (white `--app-on-primary` text and icons = 4.52:1, same fill in the dark theme), active item and hovers use `--app-on-primary-overlay` / `-hover`; Register / "My panel" are inverted (`--app-on-primary` fill, `--app-primary` text) and the language switch, theme toggle, shortcuts button and hamburger icon are forced to white with `::ng-deep` (shared components unchanged); `ng build --configuration development` OK. Browser test: light and dark theme, every header control, and the hamburger menu below 900 px; no backend, package, git or migration change.
+
+Fix (2026-11-19): the `::ng-deep` override of the theme toggle and shortcuts button lost against their own `:host(.is-inline)` colour (same specificity), so both icons stayed dark teal on the teal bar. Now `variant="inline"` reads CSS custom properties `--app-inline-fg`, `--app-inline-hover-bg`, `--app-inline-focus` (defaults = old look, floating and sidebar untouched) and `.public-header` sets them to `--app-on-primary` and its overlay; the `::ng-deep` rule keeps only `.language-button`. `ng build --configuration development` OK.
+Contrast (computed, same in both themes because `--app-primary` / `--app-on-primary` do not change): icon and focus ring white on #00838F = 4.52:1; icon on hover (white 15% overlay, bar becomes ~#2696A0) = 3.53:1 (above the 3:1 WCAG 1.4.11 minimum for icons). Browser test: both icons in light and dark, hover, Tab focus ring, narrow window below 900 px, and the floating pair on `/auth/login` unchanged.
+
+## Sidebar teal
+
+Built 2026-11-19, `ng build --configuration development` OK. Frontend styling only, no backend change, no package, no migration.
+
+- Shared mixin `src/styles/_sidebar-teal.scss` (`sidebar.teal`), included by the admin, tutor and student layout SCSS. New token `--app-sidebar-bg` (light and dark) for the list area; the header keeps `--app-sidebar-header-bg`, so header and list form one teal block. All other colours are `--app-on-primary(-rgb)` alphas.
+- Menu text and icons `--app-on-primary`; hover alpha 0.10; active alpha 0.14 plus a 4px left bar and bold title; section labels alpha 0.85; dividers alpha 0.25; logout is a light outlined item (alpha 0.10 fill, 0.6 border, white text) instead of red.
+- Role chip (the same for ADMINISTRATOR, TUTOR, STUDENT): white text on a dark overlay `rgba(--app-shadow-rgb, 0.3)` with a light border. The old text was invisible because `mat-chip` paints its own label colour, so the `--mat-chip-*` variables are now set.
+
+Contrast checked (WCAG, worst point of the gradient):
+
+| Element | Light theme | Dark theme |
+|---|---|---|
+| Menu text and icons (white on list) | 6.16:1 | 9.15:1 |
+| Section labels (CATALOG, SUBJECTS, ORDERS, SYSTEM) | 4.92:1 | 7.09:1 |
+| Hover item | 5.00:1 | 7.04:1 |
+| Active item | 4.61:1 | 6.34:1 |
+| Role chip | 7.76:1 | 9.77:1 |
+| Logout (text on its tinted fill) | 5.00:1 | 7.04:1 |
+
+The active bar is white (graphic, 6.16:1 and 9.15:1); `--app-primary-bright` was only 2.76:1 on the light list, so it is not used.
+
+Browser test list:
+1. Admin, tutor and student: the whole sidebar is teal, active item has the white bar, hover is a light tint, section labels (admin) are readable.
+2. The role chip under the name is clearly readable for all three roles.
+3. Logout is a light outlined item, readable, hover brightens it. Click still logs out.
+4. Switch to dark: sidebar is dark teal, all text readable. Narrow the window below 768px: the sidebar keeps the same colours.

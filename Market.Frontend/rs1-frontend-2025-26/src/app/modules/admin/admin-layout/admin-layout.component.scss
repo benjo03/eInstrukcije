@@ -1,3 +1,5 @@
+@use '../../../../styles/sidebar-teal' as sidebar;
+
 // Colors
 $primary-color: var(--app-primary);
 $primary-dark: var(--app-primary-dark);
@@ -119,24 +121,6 @@ $sidebar-width: 280px;
                 font-size: 16px;
                 width: 16px;
                 height: 16px;
-              }
-
-              &.admin {
-                background: rgba(var(--app-error-rgb), 0.2);
-                color: $on-primary;
-                border: 1px solid rgba(var(--app-on-primary-rgb), 0.3);
-              }
-
-              &.manager {
-                background: rgba(var(--app-warning-rgb), 0.2);
-                color: $on-primary;
-                border: 1px solid rgba(var(--app-on-primary-rgb), 0.3);
-              }
-
-              &.employee {
-                background: rgba(var(--app-success-rgb), 0.2);
-                color: $on-primary;
-                border: 1px solid rgba(var(--app-on-primary-rgb), 0.3);
               }
             }
           }
@@ -312,9 +296,11 @@ $sidebar-width: 280px;
       // Divider
       mat-divider {
         margin: 16px 0;
-        background-color: $border-color;
       }
     }
+
+    // Teal colours (shared with the tutor and student layouts); keep this include last
+    @include sidebar.teal;
   }
 
   // Main Content

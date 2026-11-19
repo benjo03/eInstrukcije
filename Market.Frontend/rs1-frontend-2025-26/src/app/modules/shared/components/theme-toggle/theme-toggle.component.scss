@@ -53,7 +53,20 @@
 :host(.is-inline) {
   display: inline-flex;
 
+  // Defaults keep the old look. A host bar (public header) sets --app-inline-fg / -hover-bg / -focus on an ancestor.
   .theme-toggle-button {
-    color: var(--app-primary-text);
+    color: var(--app-inline-fg, var(--app-primary-text));
+    --mat-icon-button-icon-color: var(--app-inline-fg, var(--app-primary-text));
+    --mat-icon-button-state-layer-color: var(--app-inline-fg, var(--app-primary-text));
+    --mat-focus-indicator-border-color: var(--app-inline-focus, var(--mat-sys-secondary));
+
+    &:hover {
+      background: var(--app-inline-hover-bg, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--app-inline-focus, transparent);
+      outline-offset: 1px;
+    }
   }
 }

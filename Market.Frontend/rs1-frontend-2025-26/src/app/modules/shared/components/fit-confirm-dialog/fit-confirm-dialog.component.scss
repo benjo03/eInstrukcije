@@ -1,10 +1,11 @@
+@use 'sass:color';
 // src/app/modules/shared/components/fit-confirm-dialog/fit-fit-confirm-dialog.component.scss
 
-// Glavne boje - teget paleta #4976b5
-$primary-color: #4976b5;
-$primary-light: #6b96d1;
-$primary-lighter: #e8f0f9;
-$primary-dark: #3a5e91;
+// Brand colours come from the theme tokens (teal, D27).
+$primary-color: var(--app-primary);
+$primary-light: var(--app-primary-light);
+$primary-lighter: var(--app-primary-lighter);
+$primary-dark: var(--app-selected-text);
 
 $success-color: #66bb6a;
 $error-color: #ef5350;
@@ -12,7 +13,7 @@ $warning-color: #ffa726;
 $info-color: #42a5f5;
 
 // Surface, text and border colours come from the theme tokens (D23).
-// The status and brand colours above are the same in both themes (white icon on colour).
+// The status colours above are the same in both themes (white icon on colour).
 $text-primary: var(--app-text-strong);
 $text-secondary: var(--app-text-secondary);
 $border-color: var(--app-border-soft);
@@ -40,27 +41,27 @@ $border-color: var(--app-border-soft);
     }
 
     &.icon-success {
-      background: linear-gradient(135deg, $success-color 0%, darken($success-color, 10%) 100%);
+      background: linear-gradient(135deg, $success-color 0%, color.adjust($success-color, $lightness: -10%) 100%);
       box-shadow: 0 4px 20px rgba($success-color, 0.3);
     }
 
     &.icon-error {
-      background: linear-gradient(135deg, $error-color 0%, darken($error-color, 10%) 100%);
+      background: linear-gradient(135deg, $error-color 0%, color.adjust($error-color, $lightness: -10%) 100%);
       box-shadow: 0 4px 20px rgba($error-color, 0.3);
     }
 
     &.icon-warning {
-      background: linear-gradient(135deg, $warning-color 0%, darken($warning-color, 10%) 100%);
+      background: linear-gradient(135deg, $warning-color 0%, color.adjust($warning-color, $lightness: -10%) 100%);
       box-shadow: 0 4px 20px rgba($warning-color, 0.3);
     }
 
     &.icon-question {
       background: linear-gradient(135deg, $primary-color 0%, $primary-light 100%);
-      box-shadow: 0 4px 20px rgba($primary-color, 0.3);
+      box-shadow: 0 4px 20px rgba(var(--app-primary-rgb), 0.3);
     }
 
     &.icon-info {
-      background: linear-gradient(135deg, $info-color 0%, darken($info-color, 10%) 100%);
+      background: linear-gradient(135deg, $info-color 0%, color.adjust($info-color, $lightness: -10%) 100%);
       box-shadow: 0 4px 20px rgba($info-color, 0.3);
     }
   }

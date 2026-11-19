@@ -11,9 +11,15 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--app-card-bg);
-  border-bottom: 1px solid var(--app-border);
+  // Solid teal bar (white on #00838F = 4.52:1). --app-primary keeps this value in the dark theme too.
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+  border-bottom: 1px solid var(--app-on-primary-overlay);
   box-shadow: var(--app-shadow-card);
+  // Inputs of app-theme-toggle / app-shortcuts-button (variant "inline"): white on the teal bar, both themes.
+  --app-inline-fg: var(--app-on-primary);
+  --app-inline-hover-bg: var(--app-on-primary-overlay);
+  --app-inline-focus: var(--app-on-primary);
 }
 
 .header-inner {
@@ -38,14 +44,14 @@
   width: 32px;
   height: 32px;
   font-size: 32px;
-  color: var(--app-lp-primary);
+  color: var(--app-on-primary);
 }
 
 .brand-text {
   font-size: 22px;
   font-weight: 700;
   line-height: 1.5; // enough height so the text cannot be clipped
-  color: var(--app-lp-dark-text);
+  color: var(--app-on-primary);
 }
 
 .nav-links {
@@ -56,13 +62,17 @@
   min-width: 0;
 
   a {
-    color: var(--app-text-secondary);
+    color: var(--app-on-primary);
     font-weight: 500;
     white-space: nowrap;
 
+    &:hover {
+      background: var(--app-on-primary-overlay);
+    }
+
     &.active {
-      color: var(--app-primary-text);
-      background: var(--app-primary-lighter);
+      color: var(--app-on-primary);
+      background: var(--app-on-primary-overlay-hover);
       font-weight: 600;
     }
   }
@@ -75,27 +85,55 @@
   margin-left: auto;
 
   .login-link {
-    color: var(--app-text-secondary);
+    color: var(--app-on-primary);
     white-space: nowrap;
 
+    &:hover {
+      background: var(--app-on-primary-overlay);
+    }
+
     &.active {
-      color: var(--app-primary-text);
-      background: var(--app-primary-lighter);
+      background: var(--app-on-primary-overlay-hover);
     }
   }
 
+  // Inverted button: a teal button would vanish on the teal bar.
   .register-button,
   .account-link {
     margin-left: 4px;
     white-space: nowrap;
-    background: var(--app-primary);
+    font-weight: 600;
+    --mdc-filled-button-container-color: var(--app-on-primary);
+    --mdc-filled-button-label-text-color: var(--app-primary);
+    --mat-button-filled-container-color: var(--app-on-primary);
+    --mat-button-filled-label-text-color: var(--app-primary);
+    background: var(--app-on-primary);
+    color: var(--app-primary);
+
+    &:hover {
+      background: var(--app-primary-lighter);
+    }
+  }
+}
+
+// Shared components colour themselves with --app-primary-text (teal): make them follow the bar.
+:host ::ng-deep .header-actions {
+  .language-button {
     color: var(--app-on-primary);
+
+    &:hover {
+      background: var(--app-on-primary-overlay);
+    }
   }
 }
 
 .menu-button {
   display: none;
-  color: var(--app-primary-text);
+  color: var(--app-on-primary);
+
+  &:hover {
+    background: var(--app-on-primary-overlay);
+  }
 }
 
 :host ::ng-deep .mat-mdc-menu-item.active {

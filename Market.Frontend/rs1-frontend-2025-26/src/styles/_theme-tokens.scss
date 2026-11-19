@@ -1,135 +1,146 @@
-// Theme tokens (D23).
+// Theme tokens (D23, D27).
 // RULE: new SCSS uses these --app-* tokens or Angular Material's --mat-sys-* variables.
 // No hard-coded colours (hex, rgb, white, black) in component styles.
 //
-// The values under :root are the original light colours (the light theme must look exactly as before).
-// :root.theme-dark overrides them. ThemeService sets the class on <html>.
+// Teal colour scheme of the old eInstrukcije project ("Styling" step, 2026-11-19).
+// Roles of the teal:
+//   --app-primary          fill behind white text (buttons, headers). #00838F, white on it = 4.52:1
+//   --app-primary-text     text and icons on a surface. light #00707A (5.17:1 on #F1F1F1), dark #20C1BD (7.96:1 on #111827)
+//   --app-primary-bright   #20C1BD, decorative highlights only (never text on light)
+// :root holds the light theme, :root.theme-dark overrides it. ThemeService sets the class on <html>.
 
 :root {
   // Page and surfaces
-  --app-page-bg: linear-gradient(135deg, #f0f5fb 0%, #e3ecf7 100%);
+  --app-page-bg: linear-gradient(135deg, #f8f9fa 0%, #f1f1f1 100%);
   --app-card-bg: #ffffff;
-  --app-surface-hover: #f5f8fc;
+  --app-surface-base: #ffffff;
+  --app-surface-hover: #f1f1f1;
   --app-surface-disabled: #f5f5f5;
-  --app-table-head-bg: linear-gradient(135deg, #e8f0f9 0%, #f5f9fd 100%);
+  --app-table-head-bg: linear-gradient(135deg, #f1f1f1 0%, #f8f9fa 100%);
 
   // Borders
-  --app-border: #e3e8ef;
-  --app-border-soft: rgba(73, 118, 181, 0.15);
+  --app-border: #dddddd;
+  --app-border-soft: rgba(0, 131, 143, 0.15);
   --app-border-disabled: #e0e0e0;
-  --app-divider-primary: rgba(73, 118, 181, 0.3);
+  --app-divider-primary: rgba(0, 131, 143, 0.3);
 
   // Text
-  --app-text: #212121;
-  --app-text-strong: #2c3e50;
-  --app-text-secondary: #546e7a;
-  --app-text-muted: #757575;
+  --app-text: #333333;
+  --app-text-strong: #333333;
+  --app-text-secondary: #666666;
+  --app-text-muted: #666666;
   --app-text-light: #9e9e9e;
-  --app-error-text: #d32f2f;
+  --app-error-text: #c82333;
 
-  // Brand (the brand colours are the same in both themes; -text is used for text/icons on a surface)
-  --app-primary: #4976b5;
-  --app-primary-rgb: 73, 118, 181;
-  --app-primary-light: #6b96d1;
-  --app-primary-dark: #365a8f;
-  --app-primary-lighter: #e8f0f9;
-  --app-primary-text: #4976b5;
-  --app-selected-text: #3a5e91;
+  // Brand
+  --app-primary: #00838f;
+  --app-primary-rgb: 0, 131, 143;
+  --app-primary-light: #0e9aa7;
+  --app-primary-dark: #006c77;
+  --app-primary-lighter: #e0f4f4;
+  --app-primary-text: #00707a;
+  --app-selected-text: #005f68;
+  --app-primary-bright: #20c1bd;
+  --app-primary-bright-rgb: 32, 193, 189;
   --app-on-primary: #ffffff;
   --app-on-primary-overlay: rgba(255, 255, 255, 0.15);
   --app-on-primary-overlay-hover: rgba(255, 255, 255, 0.25);
 
-  // Status
+  // Status (semantic, not teal)
   --app-success: #66bb6a;
-  --app-error: #ef5350;
+  --app-error: #dc3545;
   --app-warning: #ffa726;
   --app-info: #42a5f5;
+  --app-info-text: #1565c0;
 
   // Shadows
-  --app-shadow-color: rgba(73, 118, 181, 0.08);
-  --app-shadow-card: 0 2px 8px rgba(73, 118, 181, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
-  --app-shadow-button: 0 4px 12px rgba(73, 118, 181, 0.25);
-  --app-shadow-button-hover: 0 6px 16px rgba(73, 118, 181, 0.35);
+  --app-shadow-color: rgba(0, 131, 143, 0.08);
+  --app-shadow-card: 0 2px 8px rgba(0, 131, 143, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --app-shadow-button: 0 4px 12px rgba(0, 131, 143, 0.25);
+  --app-shadow-button-hover: 0 6px 16px rgba(0, 131, 143, 0.35);
 
   // Skeleton loaders
   --app-skeleton: #e0e0e0;
-  --app-skeleton-head-cell: rgba(73, 118, 181, 0.1);
+  --app-skeleton-head-cell: rgba(0, 131, 143, 0.1);
   --app-shimmer-edge: rgba(255, 255, 255, 0.3);
   --app-shimmer-mid: rgba(255, 255, 255, 0.5);
 
   // ---- Rounds 2 to 4 (auth, public, admin, tutor, student) ----
-  // Channel triplets for rgba(var(--x), alpha). Same in both themes.
+  // Channel triplets for rgba(var(--x), alpha).
   --app-shadow-rgb: 0, 0, 0;
   --app-on-primary-rgb: 255, 255, 255;
-  --app-accent: #5b9bd5;
-  --app-accent-rgb: 91, 155, 213;
+  --app-accent: #20c1bd;
+  --app-accent-rgb: 32, 193, 189;
   --app-success-rgb: 102, 187, 106;
-  --app-error-rgb: 239, 83, 80;
+  --app-error-rgb: 220, 53, 69;
   --app-warning-rgb: 255, 167, 38;
   --app-info-rgb: 66, 165, 245;
 
   // Text variants used by the cards and lists
-  --app-error-soft-text: #ef5350;
+  --app-error-soft-text: #c82333;
   --app-success-strong: #43a047;
-  --app-text-title: #1f1f1f;
-  --app-text-heading: #1a1a1a;
+  --app-text-title: #333333;
+  --app-text-heading: #333333;
   --app-text-body: #444444;
-  --app-text-hint: #888888;
+  --app-text-hint: #707070;
   --app-text-faint: #b0bec5;
   --app-rating: #f9a825;
 
   // Chips, avatars, badges
-  --app-chip-bg: #e3ebf6;
-  --app-chip-text: #365a8f;
+  --app-chip-bg: #ddf3f2;
+  --app-chip-text: #00606a;
   --app-chip-neutral-bg: #eceff1;
   --app-badge-success-bg: #e8f5e9;
   --app-badge-success-text: #2e7d32;
   --app-info-soft-bg: #eaf4fd;
 
   // Page variants
-  --app-page-bg-soft: #f9fcff;
-  --app-scrollbar-track: #e3ecf7;
+  --app-page-bg-soft: #f8f9fa;
+  --app-scrollbar-track: #f1f1f1;
 
   // Admin / tutor / student sidebar
-  --app-sidebar-header-bg: linear-gradient(135deg, #4976b5 0%, #365a8f 100%);
-  --app-nav-active-bg: linear-gradient(135deg, rgba(73, 118, 181, 0.15) 0%, rgba(91, 155, 213, 0.1) 100%);
-  --app-nav-active-bg-tutor: rgba(73, 118, 181, 0.12);
-  --app-shadow-menu: 0 8px 24px rgba(73, 118, 181, 0.15);
+  --app-sidebar-header-bg: linear-gradient(135deg, #00838f 0%, #006c77 100%);
+  --app-nav-active-bg: linear-gradient(135deg, rgba(0, 131, 143, 0.15) 0%, rgba(32, 193, 189, 0.1) 100%);
+  --app-nav-active-bg-tutor: rgba(0, 131, 143, 0.12);
+  --app-shadow-menu: 0 8px 24px rgba(0, 131, 143, 0.15);
+  // Teal list area under the sidebar header (header ends at #006c77, the list continues darker)
+  --app-sidebar-bg: linear-gradient(180deg, #006c77 0%, #00505a 100%);
 
-  // Login and landing palette (the old landing page blues)
-  --app-lp-primary: #4a90e2;
-  --app-lp-primary-rgb: 74, 144, 226;
-  --app-lp-accent: #64b5f6;
-  --app-lp-accent-rgb: 100, 181, 246;
-  --app-lp-brand-dark: #2e5c8a;
-  --app-lp-brand-dark-rgb: 46, 92, 138;
-  --app-lp-dark-text: #2e5c8a;
-  --app-lp-tint: #e8f4fd;
-  --app-lp-tint-soft: #f5faff;
-  --app-lp-bg: linear-gradient(135deg, #f5faff 0%, #e8f4fd 50%, #f5faff 100%);
-  --app-lp-bg-hero: linear-gradient(135deg, #f5faff 0%, #e8f4fd 100%);
-  --app-lp-bg-page: linear-gradient(135deg, #f5faff 0%, #ffffff 50%, #e8f4fd 100%);
-  --app-lp-text: #1a1a1a;
+  // Login and landing palette
+  --app-lp-primary: #00707a;
+  --app-lp-primary-rgb: 0, 112, 122;
+  --app-lp-fill: #00838f;
+  --app-lp-accent: #0e9aa7;
+  --app-lp-accent-rgb: 14, 154, 167;
+  --app-lp-brand-dark: #006c77;
+  --app-lp-brand-dark-rgb: 0, 108, 119;
+  --app-lp-dark-text: #006c77;
+  --app-lp-tint: #e0f4f4;
+  --app-lp-tint-soft: #f4fbfb;
+  --app-lp-bg: linear-gradient(135deg, #f4fbfb 0%, #e0f4f4 50%, #f4fbfb 100%);
+  --app-lp-bg-hero: linear-gradient(135deg, #f4fbfb 0%, #e0f4f4 100%);
+  --app-lp-bg-page: linear-gradient(135deg, #f4fbfb 0%, #ffffff 50%, #e0f4f4 100%);
+  --app-lp-text: #333333;
   --app-lp-text-muted: #666666;
-  --app-lp-error-text: #f44336;
-  --app-lp-error-border: #ef5350;
+  --app-lp-error-text: #dc3545;
+  --app-lp-error-border: #dc3545;
   --app-lp-error-bg: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
 
   // Logout screen
-  --app-logout-bg: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 50%, #90caf9 100%);
-  --app-logout-border: rgba(144, 202, 249, 0.3);
-  --app-logout-track: #e3f2fd;
-  --app-logout-countdown: #1976d2;
+  --app-logout-bg: linear-gradient(135deg, #e0f4f4 0%, #c2ebea 50%, #9fdfdd 100%);
+  --app-logout-border: rgba(32, 193, 189, 0.3);
+  --app-logout-track: #e0f4f4;
+  --app-logout-countdown: #00707a;
 
   // Registration screens (teal wizard)
-  --app-reg-page-bg: #d4e6f1;
-  --app-reg-card-bg: #f7f7f7;
-  --app-reg-accent: #20c1bd;
-  --app-reg-button: #00b2a9;
+  --app-reg-page-bg: #f1f1f1;
+  --app-reg-card-bg: #ffffff;
+  --app-reg-accent: #0e9aa7;
+  --app-reg-button: #00838f;
   --app-reg-back: #dc3545;
   --app-reg-disabled: #b0bec5;
   --app-reg-muted: #6c757d;
-  --app-reg-icon-hover: #17a2b8;
+  --app-reg-icon-hover: #00707a;
 
   // ---- Week schedule (lessons calendar) ----
   --app-sched-online-bg: rgba(66, 165, 245, 0.22);
@@ -138,111 +149,165 @@
   --app-sched-inperson-border: #43a047;
   --app-sched-busy-bg: #e6eaef;
   --app-sched-busy-stripe: #d5dbe3;
-  --app-sched-selected-bg: rgba(73, 118, 181, 0.32);
-  --app-sched-selected-border: #4976b5;
-  --app-sched-grid-line: #e3e8ef;
-  --app-sched-today-bg: rgba(73, 118, 181, 0.06);
+  --app-sched-selected-bg: rgba(0, 131, 143, 0.28);
+  --app-sched-selected-border: #00838f;
+  --app-sched-grid-line: #dddddd;
+  --app-sched-today-bg: rgba(0, 131, 143, 0.06);
+
+  // ---- Angular Material bridge (read by the --mat-sys-* overrides at the end of this file) ----
+  --app-mat-primary: #00838f;
+  --app-mat-on-primary: #ffffff;
+  --app-mat-primary-container: #e0f4f4;
+  --app-mat-on-primary-container: #00404a;
 }
 
 :root.theme-dark {
-  --app-page-bg: linear-gradient(135deg, #1a1f2e 0%, #242b3d 100%);
-  --app-card-bg: #1e2530;
-  --app-surface-hover: #2d3548;
-  --app-surface-disabled: #262d3b;
-  --app-table-head-bg: linear-gradient(135deg, #2a3550 0%, #232c40 100%);
+  --app-page-bg: linear-gradient(135deg, #0f172a 0%, #111827 100%);
+  --app-card-bg: #111827;
+  --app-surface-base: #0f172a;
+  --app-surface-hover: #1e293b;
+  --app-surface-disabled: #172033;
+  --app-table-head-bg: linear-gradient(135deg, #1e293b 0%, #172033 100%);
 
-  --app-border: #3a4255;
-  --app-border-soft: rgba(143, 179, 230, 0.2);
-  --app-border-disabled: #3a4255;
-  --app-divider-primary: rgba(143, 179, 230, 0.35);
+  --app-border: #334155;
+  --app-border-soft: rgba(32, 193, 189, 0.2);
+  --app-border-disabled: #334155;
+  --app-divider-primary: rgba(32, 193, 189, 0.35);
 
-  --app-text: #e4e7eb;
-  --app-text-strong: #e4e7eb;
-  --app-text-secondary: #aab2c0;
-  --app-text-muted: #8891a0;
-  --app-text-light: #6f7889;
-  --app-error-text: #ef9a9a;
+  --app-text: #e5e7eb;
+  --app-text-strong: #e5e7eb;
+  --app-text-secondary: #cbd5e1;
+  --app-text-muted: #94a3b8;
+  --app-text-light: #64748b;
+  --app-error-text: #fca5a5;
 
-  --app-primary-lighter: rgba(73, 118, 181, 0.25);
-  --app-primary-text: #8fb3e6;
-  --app-selected-text: #a9c4ec;
+  // Fills keep #00838F (white text 4.52:1). Tints use the bright teal, which is visible on the dark surfaces.
+  --app-primary-rgb: 32, 193, 189;
+  --app-primary-lighter: rgba(32, 193, 189, 0.15);
+  --app-primary-text: #20c1bd;
+  --app-selected-text: #5eead4;
+
+  --app-info-text: #90caf9;
 
   --app-shadow-color: rgba(0, 0, 0, 0.4);
   --app-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
   --app-shadow-button: 0 4px 12px rgba(0, 0, 0, 0.4);
   --app-shadow-button-hover: 0 6px 16px rgba(0, 0, 0, 0.5);
 
-  --app-skeleton: #3a4255;
-  --app-skeleton-head-cell: rgba(143, 179, 230, 0.15);
+  --app-skeleton: #334155;
+  --app-skeleton-head-cell: rgba(32, 193, 189, 0.15);
   --app-shimmer-edge: rgba(255, 255, 255, 0.06);
   --app-shimmer-mid: rgba(255, 255, 255, 0.12);
 
   // ---- Rounds 2 to 4 ----
-  --app-error-soft-text: #ef9a9a;
+  --app-error-soft-text: #fca5a5;
   --app-success-strong: #66bb6a;
-  --app-text-title: #e4e7eb;
-  --app-text-heading: #e4e7eb;
-  --app-text-body: #c5ccd8;
-  --app-text-hint: #8891a0;
-  --app-text-faint: #6f7889;
+  --app-text-title: #e5e7eb;
+  --app-text-heading: #e5e7eb;
+  --app-text-body: #cbd5e1;
+  --app-text-hint: #94a3b8;
+  --app-text-faint: #64748b;
   --app-rating: #ffca28;
 
-  --app-chip-bg: rgba(73, 118, 181, 0.25);
-  --app-chip-text: #a9c4ec;
-  --app-chip-neutral-bg: #2d3548;
+  --app-chip-bg: rgba(32, 193, 189, 0.18);
+  --app-chip-text: #5eead4;
+  --app-chip-neutral-bg: #1e293b;
   --app-badge-success-bg: rgba(102, 187, 106, 0.2);
   --app-badge-success-text: #81c784;
   --app-info-soft-bg: rgba(66, 165, 245, 0.15);
 
-  --app-page-bg-soft: #1a1f2e;
-  --app-scrollbar-track: #242b3d;
+  --app-page-bg-soft: #0f172a;
+  --app-scrollbar-track: #111827;
 
-  // Same dark header as the round 1 admin sidebar (darken 15%).
-  --app-sidebar-header-bg: linear-gradient(135deg, #33527e 0%, #213757 100%);
-  --app-nav-active-bg: linear-gradient(135deg, rgba(73, 118, 181, 0.25) 0%, rgba(91, 155, 213, 0.15) 100%);
-  --app-nav-active-bg-tutor: rgba(73, 118, 181, 0.25);
+  --app-sidebar-header-bg: linear-gradient(135deg, #006c77 0%, #00505a 100%);
+  --app-nav-active-bg: linear-gradient(135deg, rgba(32, 193, 189, 0.2) 0%, rgba(32, 193, 189, 0.1) 100%);
+  --app-nav-active-bg-tutor: rgba(32, 193, 189, 0.2);
   --app-shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --app-sidebar-bg: linear-gradient(180deg, #00505a 0%, #003a42 100%);
 
-  --app-lp-dark-text: #8fb8e8;
-  --app-lp-tint: #222c3f;
-  --app-lp-tint-soft: #1b2230;
-  --app-lp-bg: linear-gradient(135deg, #1a1f2e 0%, #222c3f 50%, #1a1f2e 100%);
-  --app-lp-bg-hero: linear-gradient(135deg, #1a1f2e 0%, #222c3f 100%);
-  --app-lp-bg-page: linear-gradient(135deg, #1a1f2e 0%, #1e2530 50%, #222c3f 100%);
-  --app-lp-text: #e4e7eb;
-  --app-lp-text-muted: #aab2c0;
-  --app-lp-error-text: #ef9a9a;
-  --app-lp-error-border: #ef5350;
-  --app-lp-error-bg: linear-gradient(135deg, rgba(239, 83, 80, 0.2) 0%, rgba(239, 83, 80, 0.12) 100%);
+  --app-lp-primary: #20c1bd;
+  --app-lp-primary-rgb: 32, 193, 189;
+  --app-lp-dark-text: #5eead4;
+  --app-lp-tint: #1e293b;
+  --app-lp-tint-soft: #111827;
+  --app-lp-bg: linear-gradient(135deg, #0f172a 0%, #111827 50%, #0f172a 100%);
+  --app-lp-bg-hero: linear-gradient(135deg, #0f172a 0%, #111827 100%);
+  --app-lp-bg-page: linear-gradient(135deg, #0f172a 0%, #111827 50%, #1e293b 100%);
+  --app-lp-text: #e5e7eb;
+  --app-lp-text-muted: #94a3b8;
+  --app-lp-error-text: #fca5a5;
+  --app-lp-error-border: #dc3545;
+  --app-lp-error-bg: linear-gradient(135deg, rgba(220, 53, 69, 0.2) 0%, rgba(220, 53, 69, 0.12) 100%);
 
-  --app-logout-bg: linear-gradient(135deg, #1a1f2e 0%, #222c3f 50%, #2a3550 100%);
-  --app-logout-border: rgba(143, 179, 230, 0.2);
-  --app-logout-track: #3a4255;
-  --app-logout-countdown: #64b5f6;
+  --app-logout-bg: linear-gradient(135deg, #0f172a 0%, #111827 50%, #1e293b 100%);
+  --app-logout-border: rgba(32, 193, 189, 0.2);
+  --app-logout-track: #334155;
+  --app-logout-countdown: #20c1bd;
 
-  --app-reg-page-bg: #1a1f2e;
-  --app-reg-card-bg: #1e2530;
-  --app-reg-disabled: #3a4255;
-  --app-reg-muted: #8891a0;
+  --app-reg-page-bg: #0f172a;
+  --app-reg-card-bg: #111827;
+  --app-reg-disabled: #334155;
+  --app-reg-muted: #94a3b8;
+  --app-reg-icon-hover: #5eead4;
 
   --app-sched-online-bg: rgba(66, 165, 245, 0.28);
   --app-sched-online-border: #64b5f6;
   --app-sched-inperson-bg: rgba(102, 187, 106, 0.28);
   --app-sched-inperson-border: #81c784;
-  --app-sched-busy-bg: #2a3141;
-  --app-sched-busy-stripe: #343c50;
-  --app-sched-selected-bg: rgba(143, 179, 230, 0.35);
-  --app-sched-selected-border: #8fb3e6;
-  --app-sched-grid-line: #333b4e;
-  --app-sched-today-bg: rgba(143, 179, 230, 0.08);
+  --app-sched-busy-bg: #1e293b;
+  --app-sched-busy-stripe: #273449;
+  --app-sched-selected-bg: rgba(32, 193, 189, 0.3);
+  --app-sched-selected-border: #20c1bd;
+  --app-sched-grid-line: #273449;
+  --app-sched-today-bg: rgba(32, 193, 189, 0.08);
+
+  // Material: bright teal with dark text on it (8.0:1), so mat buttons, checkboxes and selects read well on dark.
+  --app-mat-primary: #20c1bd;
+  --app-mat-on-primary: #0f172a;
+  --app-mat-primary-container: #00505a;
+  --app-mat-on-primary-container: #b2f0ee;
 }
 
 // Angular Material follows color-scheme (mat.theme() uses light-dark()).
-// html.theme-* has a higher specificity than the `html` rule of mat.theme().
+// html.theme-* has a higher specificity than the `html` rule of mat.theme(), so these overrides win.
 html.theme-light {
   color-scheme: light;
 }
 
 html.theme-dark {
   color-scheme: dark;
+}
+
+html.theme-light,
+html.theme-dark {
+  --mat-sys-primary: var(--app-mat-primary);
+  --mat-sys-on-primary: var(--app-mat-on-primary);
+  --mat-sys-primary-container: var(--app-mat-primary-container);
+  --mat-sys-on-primary-container: var(--app-mat-on-primary-container);
+  --mat-sys-surface-tint: var(--app-mat-primary);
+  --mat-sys-inverse-primary: var(--app-mat-primary);
+  --mat-sys-secondary: var(--app-mat-primary);
+  --mat-sys-on-secondary: var(--app-mat-on-primary);
+  --mat-sys-secondary-container: var(--app-mat-primary-container);
+  --mat-sys-on-secondary-container: var(--app-mat-on-primary-container);
+  --mat-sys-tertiary: var(--app-mat-primary);
+  --mat-sys-on-tertiary: var(--app-mat-on-primary);
+  --mat-sys-tertiary-container: var(--app-mat-primary-container);
+  --mat-sys-on-tertiary-container: var(--app-mat-on-primary-container);
+
+  --mat-sys-surface: var(--app-surface-base);
+  --mat-sys-background: var(--app-surface-base);
+  --mat-sys-surface-container-lowest: var(--app-card-bg);
+  --mat-sys-surface-container-low: var(--app-card-bg);
+  --mat-sys-surface-container: var(--app-card-bg);
+  --mat-sys-surface-container-high: var(--app-card-bg);
+  --mat-sys-surface-container-highest: var(--app-surface-hover);
+  --mat-sys-on-surface: var(--app-text);
+  --mat-sys-on-background: var(--app-text);
+  --mat-sys-on-surface-variant: var(--app-text-secondary);
+  --mat-sys-outline: var(--app-text-muted);
+  --mat-sys-outline-variant: var(--app-border);
+
+  // Sort arrows in table headers
+  --mat-sort-arrow-color: var(--app-primary-text);
 }

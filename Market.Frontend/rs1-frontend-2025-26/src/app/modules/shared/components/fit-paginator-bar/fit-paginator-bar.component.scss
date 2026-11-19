@@ -1,11 +1,11 @@
 // Teget paleta
 $primary-color: var(--app-primary-text);
-$primary-brand: #4976b5;
-$primary-light: #6b96d1;
+$primary-brand: var(--app-primary);
+$primary-light: var(--app-primary-light);
 $primary-lighter: var(--app-primary-lighter);
 $primary-dark: var(--app-selected-text);
 
-// Colours come from the theme tokens (D23). $primary-brand and $primary-light are only used in a brand gradient.
+// Colours come from the theme tokens (D23). $primary-brand and $primary-light are only used in a brand gradient (tokens).
 $text-primary: var(--app-text-strong);
 $text-secondary: var(--app-text-secondary);
 $border-color: var(--app-border-soft);

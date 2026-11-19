@@ -145,12 +145,9 @@ $success-green: var(--app-success);
   font-size: 36px;
   font-weight: 700;
   margin: 0 0 8px 0;
-  padding-top: 5px;
-  padding-bottom: 5px;
-  background: linear-gradient(135deg, $primary-blue 0%, $dark-blue 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  line-height: 1.4; // no gradient text and enough line height, so the descender of "j" cannot clip
+  padding: 4px 0;
+  color: $dark-blue;
 }
 
 .brand-tagline {
@@ -256,6 +253,18 @@ form {
       padding: 16px 12px;
     }
 
+    // Browser autofill: keep the field on the theme colours (light and dark) instead of the browser lavender.
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+      -webkit-text-fill-color: var(--app-text);
+      caret-color: var(--app-text);
+      -webkit-box-shadow: 0 0 0 1000px var(--app-lp-tint-soft) inset;
+      box-shadow: 0 0 0 1000px var(--app-lp-tint-soft) inset;
+      transition: background-color 600000s 0s, color 600000s 0s;
+    }
+
     .mat-mdc-form-field-error {
       font-size: 13px;
       margin-top: 4px;
@@ -333,6 +342,14 @@ form {
 }
 
 .submit-button {
+  // Material 3 ignores color="primary" on raised buttons, so the filled primary look is set here.
+  --mat-button-protected-container-color: var(--app-primary);
+  --mat-button-protected-label-text-color: var(--app-on-primary);
+  --mat-button-protected-disabled-container-color: var(--app-primary);
+  --mat-button-protected-disabled-label-text-color: var(--app-on-primary);
+  --mat-button-protected-icon-color: var(--app-on-primary);
+  background-color: var(--app-primary);
+  color: var(--app-on-primary);
   width: 100%;
   height: 56px;
   font-size: 16px;

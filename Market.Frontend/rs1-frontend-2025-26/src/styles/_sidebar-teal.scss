@@ -1,0 +1,123 @@
+// Teal sidebar shared by the admin, tutor and student layouts ("Sidebar teal").
+// Include inside the `.sidenav` rule:  .sidenav { @include sidebar.teal; }
+// Tokens only: --app-sidebar-bg (_theme-tokens.scss) and --app-on-primary(-rgb). No hard-coded colours.
+// Contrast numbers are in MIGRATION_NOTES.md, section "Sidebar teal".
+
+@mixin teal {
+  background: var(--app-sidebar-bg);
+  border-right: 1px solid rgba(var(--app-shadow-rgb), 0.2);
+  color: var(--app-on-primary);
+
+  // Role chip under the user's name. mat-chip paints its own label colour, so the Material variables are set.
+  .role-chip {
+    --mat-chip-label-text-color: var(--app-on-primary);
+    --mat-chip-elevated-container-color: rgba(var(--app-shadow-rgb), 0.3);
+    --mat-chip-outline-color: rgba(var(--app-on-primary-rgb), 0.5);
+    --mat-chip-outline-width: 1px;
+    --mat-chip-with-icon-icon-color: var(--app-on-primary);
+    background: rgba(var(--app-shadow-rgb), 0.3);
+    color: var(--app-on-primary);
+    border: 1px solid rgba(var(--app-on-primary-rgb), 0.5);
+
+    mat-icon {
+      color: var(--app-on-primary);
+    }
+  }
+
+  mat-nav-list {
+    // Our own hover / focus overlay below replaces the Material state layer.
+    --mat-list-list-item-hover-state-layer-opacity: 0;
+    --mat-list-list-item-focus-state-layer-opacity: 0;
+    --mat-divider-color: rgba(var(--app-on-primary-rgb), 0.25);
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(var(--app-on-primary-rgb), 0.3);
+
+      &:hover {
+        background: rgba(var(--app-on-primary-rgb), 0.5);
+      }
+    }
+
+    .nav-section-title {
+      color: rgba(var(--app-on-primary-rgb), 0.85);
+    }
+
+    mat-divider {
+      border-top-color: rgba(var(--app-on-primary-rgb), 0.25);
+      background-color: rgba(var(--app-on-primary-rgb), 0.25);
+    }
+
+    a[mat-list-item] {
+      color: var(--app-on-primary);
+      box-shadow: none;
+
+      mat-icon[matListItemIcon],
+      span[matListItemTitle] {
+        color: var(--app-on-primary);
+      }
+
+      // Left bar of the active item (admin has its own ::before element, tutor and student get one here).
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 100%;
+        background: var(--app-on-primary);
+        transition: width 0.3s ease;
+      }
+
+      &:hover:not(.active),
+      &:focus-visible:not(.active) {
+        background: rgba(var(--app-on-primary-rgb), 0.1);
+
+        mat-icon[matListItemIcon],
+        span[matListItemTitle] {
+          color: var(--app-on-primary);
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--app-on-primary);
+        outline-offset: -2px;
+      }
+
+      &.active {
+        background: rgba(var(--app-on-primary-rgb), 0.14);
+        box-shadow: none;
+
+        &::before {
+          width: 4px;
+        }
+
+        mat-icon[matListItemIcon],
+        span[matListItemTitle] {
+          color: var(--app-on-primary);
+        }
+
+        span[matListItemTitle] {
+          font-weight: 700;
+        }
+      }
+
+      // Logout: light outlined style, readable on teal (not red on teal).
+      &.logout-item {
+        background: rgba(var(--app-on-primary-rgb), 0.1);
+        border: 1px solid rgba(var(--app-on-primary-rgb), 0.6);
+
+        mat-icon[matListItemIcon],
+        span[matListItemTitle] {
+          color: var(--app-on-primary);
+        }
+
+        &:hover,
+        &:focus-visible {
+          background: rgba(var(--app-on-primary-rgb), 0.2);
+          border-color: var(--app-on-primary);
+          transform: none;
+        }
+      }
+    }
+  }
+}

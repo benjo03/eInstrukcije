@@ -1,3 +1,5 @@
+@use '../../../../styles/sidebar-teal' as sidebar;
+
 // Same look as the admin layout (same colours, sidebar width and spacing).
 $primary: var(--app-primary);
 $text-primary: var(--app-text);
@@ -20,6 +22,9 @@ $hover: var(--app-surface-hover);
   box-shadow: 4px 0 16px var(--app-shadow-color);
   display: flex;
   flex-direction: column;
+
+  // Teal colours (shared with the admin and tutor layouts)
+  @include sidebar.teal;
 }
 
 .sidebar-header {
@@ -83,9 +88,6 @@ $hover: var(--app-surface-hover);
     border-radius: 14px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    background: rgba(var(--app-warning-rgb), 0.2);
-    color: $on-primary;
-    border: 1px solid rgba(var(--app-on-primary-rgb), 0.3);
 
     mat-icon {
       font-size: 16px;

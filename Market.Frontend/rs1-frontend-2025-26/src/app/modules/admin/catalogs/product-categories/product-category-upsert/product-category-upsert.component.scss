@@ -1,3 +1,4 @@
+@use 'sass:color';
 // Colors
 $primary-color: #4976b5;
 $primary-light: #6b92c9;
@@ -293,7 +294,7 @@ mat-dialog-actions {
       }
 
       &[disabled] {
-        background: linear-gradient(135deg, lighten($border-color, 5%) 0%, $border-color 100%);
+        background: linear-gradient(135deg, color.adjust($border-color, $lightness: 5%) 0%, $border-color 100%);
         color: $text-light;
         box-shadow: none;
         cursor: not-allowed;
