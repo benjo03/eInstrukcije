@@ -1,19 +1,16 @@
 // Colors
-$primary-color: #4976b5;
-$primary-light: #6b92c9;
-$primary-dark: #365a8f;
-$accent-color: #5b9bd5;
-$success-color: #66bb6a;
-$error-color: #ef5350;
-$warning-color: #ffa726;
-$text-primary: #212121;
-$text-secondary: #757575;
-$text-light: #9e9e9e;
-$background-page: linear-gradient(135deg, #f0f5fb 0%, #e3ecf7 100%);
-$background-card: #ffffff;
-$border-color: #e3e8ef;
-$hover-color: #f5f8fc;
-$sidebar-bg: #ffffff;
+$primary-color: var(--app-primary);
+$primary-dark: var(--app-primary-dark);
+$accent-color: var(--app-accent);
+$success-color: var(--app-success);
+$error-color: var(--app-error);
+$text-primary: var(--app-text);
+$text-secondary: var(--app-text-muted);
+$background-page: var(--app-page-bg);
+$on-primary: var(--app-on-primary);
+$border-color: var(--app-border);
+$hover-color: var(--app-surface-hover);
+$sidebar-bg: var(--app-card-bg);
 $sidebar-width: 280px;
 
 // Sidenav Container
@@ -27,13 +24,13 @@ $sidebar-width: 280px;
     width: $sidebar-width;
     background: $sidebar-bg;
     border-right: 1px solid $border-color;
-    box-shadow: 4px 0 16px rgba(73, 118, 181, 0.08);
+    box-shadow: 4px 0 16px var(--app-shadow-color);
     display: flex;
     flex-direction: column;
 
     // Sidebar Header
     .sidebar-header {
-      background: linear-gradient(135deg, $primary-color 0%, $primary-dark 100%);
+      background: var(--app-sidebar-header-bg);
       padding: 24px 20px;
       position: relative;
       overflow: hidden;
@@ -46,7 +43,7 @@ $sidebar-width: 280px;
         right: -30px;
         width: 120px;
         height: 120px;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(var(--app-on-primary-rgb), 0.15) 0%, transparent 70%);
         border-radius: 50%;
       }
 
@@ -57,7 +54,7 @@ $sidebar-width: 280px;
         left: -20px;
         width: 80px;
         height: 80px;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(var(--app-on-primary-rgb), 0.1) 0%, transparent 70%);
         border-radius: 50%;
       }
 
@@ -73,19 +70,19 @@ $sidebar-width: 280px;
         .user-avatar {
           width: 56px;
           height: 56px;
-          background: rgba(255, 255, 255, 0.2);
+          background: rgba(var(--app-on-primary-rgb), 0.2);
           border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
           backdrop-filter: blur(10px);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+          box-shadow: 0 4px 12px rgba(var(--app-shadow-rgb), 0.15);
 
           mat-icon {
             font-size: 36px;
             width: 36px;
             height: 36px;
-            color: $background-card;
+            color: $on-primary;
           }
         }
 
@@ -94,14 +91,14 @@ $sidebar-width: 280px;
           min-width: 0;
 
           .user-email {
-            color: $background-card;
+            color: $on-primary;
             font-size: 14px;
             font-weight: 600;
             margin-bottom: 8px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            text-shadow: 0 1px 2px rgba(var(--app-shadow-rgb), 0.1);
           }
 
           .user-role {
@@ -125,21 +122,21 @@ $sidebar-width: 280px;
               }
 
               &.admin {
-                background: rgba(239, 83, 80, 0.2);
-                color: #ffffff;
-                border: 1px solid rgba(255, 255, 255, 0.3);
+                background: rgba(var(--app-error-rgb), 0.2);
+                color: $on-primary;
+                border: 1px solid rgba(var(--app-on-primary-rgb), 0.3);
               }
 
               &.manager {
-                background: rgba(255, 167, 38, 0.2);
-                color: #ffffff;
-                border: 1px solid rgba(255, 255, 255, 0.3);
+                background: rgba(var(--app-warning-rgb), 0.2);
+                color: $on-primary;
+                border: 1px solid rgba(var(--app-on-primary-rgb), 0.3);
               }
 
               &.employee {
-                background: rgba(102, 187, 106, 0.2);
-                color: #ffffff;
-                border: 1px solid rgba(255, 255, 255, 0.3);
+                background: rgba(var(--app-success-rgb), 0.2);
+                color: $on-primary;
+                border: 1px solid rgba(var(--app-on-primary-rgb), 0.3);
               }
             }
           }
@@ -152,10 +149,10 @@ $sidebar-width: 280px;
         z-index: 1;
 
         .lang-button {
-          background: rgba(255, 255, 255, 0.15);
+          background: rgba(var(--app-on-primary-rgb), 0.15);
           border-radius: 12px;
           backdrop-filter: blur(10px);
-          color: $background-card;
+          color: $on-primary;
           width: 100%;
           height: 44px;
           display: flex;
@@ -165,7 +162,7 @@ $sidebar-width: 280px;
           transition: all 0.3s ease;
 
           &:hover {
-            background: rgba(255, 255, 255, 0.25);
+            background: rgba(var(--app-on-primary-rgb), 0.25);
           }
 
           .flag-icon {
@@ -195,11 +192,11 @@ $sidebar-width: 280px;
       }
 
       &::-webkit-scrollbar-thumb {
-        background: rgba($primary-color, 0.2);
+        background: rgba(var(--app-primary-rgb), 0.2);
         border-radius: 3px;
 
         &:hover {
-          background: rgba($primary-color, 0.3);
+          background: rgba(var(--app-primary-rgb), 0.3);
         }
       }
 
@@ -256,41 +253,37 @@ $sidebar-width: 280px;
           background-color: $hover-color;
 
           mat-icon[matListItemIcon] {
-            color: $primary-color;
+            color: var(--app-primary-text);
             transform: translateX(4px);
           }
         }
 
         // Active State
         &.active {
-          background: linear-gradient(
-            135deg,
-            rgba($primary-color, 0.15) 0%,
-            rgba($accent-color, 0.1) 100%
-          );
-          color: $primary-color;
+          background: var(--app-nav-active-bg);
+          color: var(--app-primary-text);
           font-weight: 600;
-          box-shadow: 0 2px 8px rgba($primary-color, 0.15);
+          box-shadow: 0 2px 8px rgba(var(--app-primary-rgb), 0.15);
 
           &::before {
             width: 4px;
           }
 
           mat-icon[matListItemIcon] {
-            color: $primary-color;
+            color: var(--app-primary-text);
             transform: scale(1.1);
           }
 
           span[matListItemTitle] {
-            color: $primary-color;
+            color: var(--app-primary-text);
           }
         }
 
         // Logout Item
         &.logout-item {
           margin-top: auto;
-          background-color: rgba($error-color, 0.05);
-          border: 1px solid rgba($error-color, 0.1);
+          background-color: rgba(var(--app-error-rgb), 0.05);
+          border: 1px solid rgba(var(--app-error-rgb), 0.1);
 
           mat-icon[matListItemIcon] {
             color: $error-color;
@@ -303,10 +296,10 @@ $sidebar-width: 280px;
           &:hover {
             background: linear-gradient(
               135deg,
-              rgba($error-color, 0.15) 0%,
-              rgba($error-color, 0.1) 100%
+              rgba(var(--app-error-rgb), 0.15) 0%,
+              rgba(var(--app-error-rgb), 0.1) 100%
             );
-            border-color: rgba($error-color, 0.3);
+            border-color: rgba(var(--app-error-rgb), 0.3);
             transform: translateX(4px);
 
             mat-icon[matListItemIcon] {
@@ -326,7 +319,7 @@ $sidebar-width: 280px;
 
   // Main Content
   .main-content {
-    background: linear-gradient(135deg, #f0f5fb 0%, #e3ecf7 100%);
+    background: var(--app-page-bg);
     min-height: 100vh;
     overflow-y: auto;
 
@@ -336,15 +329,15 @@ $sidebar-width: 280px;
     }
 
     &::-webkit-scrollbar-track {
-      background: #e3ecf7;
+      background: var(--app-scrollbar-track);
     }
 
     &::-webkit-scrollbar-thumb {
-      background: rgba($primary-color, 0.3);
+      background: rgba(var(--app-primary-rgb), 0.3);
       border-radius: 4px;
 
       &:hover {
-        background: rgba($primary-color, 0.5);
+        background: rgba(var(--app-primary-rgb), 0.5);
       }
     }
   }
@@ -354,7 +347,7 @@ $sidebar-width: 280px;
 .mat-mdc-menu-panel {
   max-width: 240px !important;
   border-radius: 12px !important;
-  box-shadow: 0 8px 24px rgba(73, 118, 181, 0.15) !important;
+  box-shadow: var(--app-shadow-menu) !important;
 
   .mat-mdc-menu-content {
     padding: 8px !important;
@@ -392,10 +385,10 @@ $sidebar-width: 280px;
       &.active-lang {
         background: linear-gradient(
           135deg,
-          rgba($primary-color, 0.1) 0%,
-          rgba($accent-color, 0.05) 100%
+          rgba(var(--app-primary-rgb), 0.1) 0%,
+          rgba(var(--app-accent-rgb), 0.05) 100%
         );
-        color: $primary-color;
+        color: var(--app-primary-text);
         font-weight: 600;
       }
 
@@ -475,51 +468,4 @@ $sidebar-width: 280px;
 
 .sidenav {
   animation: slideIn 0.3s ease-out;
-}
-
-// Dark theme (D23): driven by the toggle (class theme-dark on <html>), not by the system setting.
-// The full token conversion of this layout comes in the admin round.
-:host-context(html.theme-dark) {
-  .sidenav-container {
-    background: linear-gradient(135deg, #1a1f2e 0%, #242b3d 100%);
-
-    .sidenav {
-      background: #1e2530;
-      border-right-color: #3a4255;
-
-      .sidebar-header {
-        background: linear-gradient(
-          135deg,
-          darken($primary-color, 15%) 0%,
-          darken($primary-dark, 15%) 100%
-        );
-      }
-
-      mat-nav-list {
-        a[mat-list-item] {
-          color: #e4e7eb;
-
-          &:hover:not(.active) {
-            background-color: #2d3548;
-          }
-
-          &.active {
-            background: linear-gradient(
-              135deg,
-              rgba($primary-color, 0.25) 0%,
-              rgba($accent-color, 0.15) 100%
-            );
-          }
-        }
-
-        .nav-section-title {
-          color: #8891a0;
-        }
-      }
-    }
-
-    .main-content {
-      background: linear-gradient(135deg, #1a1f2e 0%, #242b3d 100%);
-    }
-  }
 }

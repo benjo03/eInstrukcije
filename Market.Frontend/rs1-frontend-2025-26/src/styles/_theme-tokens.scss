@@ -56,6 +56,80 @@
   --app-skeleton-head-cell: rgba(73, 118, 181, 0.1);
   --app-shimmer-edge: rgba(255, 255, 255, 0.3);
   --app-shimmer-mid: rgba(255, 255, 255, 0.5);
+
+  // ---- Rounds 2 to 4 (auth, public, admin, tutor, student) ----
+  // Channel triplets for rgba(var(--x), alpha). Same in both themes.
+  --app-shadow-rgb: 0, 0, 0;
+  --app-on-primary-rgb: 255, 255, 255;
+  --app-accent: #5b9bd5;
+  --app-accent-rgb: 91, 155, 213;
+  --app-success-rgb: 102, 187, 106;
+  --app-error-rgb: 239, 83, 80;
+  --app-warning-rgb: 255, 167, 38;
+  --app-info-rgb: 66, 165, 245;
+
+  // Text variants used by the cards and lists
+  --app-error-soft-text: #ef5350;
+  --app-success-strong: #43a047;
+  --app-text-title: #1f1f1f;
+  --app-text-heading: #1a1a1a;
+  --app-text-body: #444444;
+  --app-text-hint: #888888;
+  --app-text-faint: #b0bec5;
+  --app-rating: #f9a825;
+
+  // Chips, avatars, badges
+  --app-chip-bg: #e3ebf6;
+  --app-chip-text: #365a8f;
+  --app-chip-neutral-bg: #eceff1;
+  --app-badge-success-bg: #e8f5e9;
+  --app-badge-success-text: #2e7d32;
+  --app-info-soft-bg: #eaf4fd;
+
+  // Page variants
+  --app-page-bg-soft: #f9fcff;
+  --app-scrollbar-track: #e3ecf7;
+
+  // Admin / tutor / student sidebar
+  --app-sidebar-header-bg: linear-gradient(135deg, #4976b5 0%, #365a8f 100%);
+  --app-nav-active-bg: linear-gradient(135deg, rgba(73, 118, 181, 0.15) 0%, rgba(91, 155, 213, 0.1) 100%);
+  --app-nav-active-bg-tutor: rgba(73, 118, 181, 0.12);
+  --app-shadow-menu: 0 8px 24px rgba(73, 118, 181, 0.15);
+
+  // Login and landing palette (the old landing page blues)
+  --app-lp-primary: #4a90e2;
+  --app-lp-primary-rgb: 74, 144, 226;
+  --app-lp-accent: #64b5f6;
+  --app-lp-accent-rgb: 100, 181, 246;
+  --app-lp-brand-dark: #2e5c8a;
+  --app-lp-brand-dark-rgb: 46, 92, 138;
+  --app-lp-dark-text: #2e5c8a;
+  --app-lp-tint: #e8f4fd;
+  --app-lp-tint-soft: #f5faff;
+  --app-lp-bg: linear-gradient(135deg, #f5faff 0%, #e8f4fd 50%, #f5faff 100%);
+  --app-lp-bg-hero: linear-gradient(135deg, #f5faff 0%, #e8f4fd 100%);
+  --app-lp-bg-page: linear-gradient(135deg, #f5faff 0%, #ffffff 50%, #e8f4fd 100%);
+  --app-lp-text: #1a1a1a;
+  --app-lp-text-muted: #666666;
+  --app-lp-error-text: #f44336;
+  --app-lp-error-border: #ef5350;
+  --app-lp-error-bg: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+
+  // Logout screen
+  --app-logout-bg: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 50%, #90caf9 100%);
+  --app-logout-border: rgba(144, 202, 249, 0.3);
+  --app-logout-track: #e3f2fd;
+  --app-logout-countdown: #1976d2;
+
+  // Registration screens (teal wizard)
+  --app-reg-page-bg: #d4e6f1;
+  --app-reg-card-bg: #f7f7f7;
+  --app-reg-accent: #20c1bd;
+  --app-reg-button: #00b2a9;
+  --app-reg-back: #dc3545;
+  --app-reg-disabled: #b0bec5;
+  --app-reg-muted: #6c757d;
+  --app-reg-icon-hover: #17a2b8;
 }
 
 :root.theme-dark {
@@ -90,6 +164,54 @@
   --app-skeleton-head-cell: rgba(143, 179, 230, 0.15);
   --app-shimmer-edge: rgba(255, 255, 255, 0.06);
   --app-shimmer-mid: rgba(255, 255, 255, 0.12);
+
+  // ---- Rounds 2 to 4 ----
+  --app-error-soft-text: #ef9a9a;
+  --app-success-strong: #66bb6a;
+  --app-text-title: #e4e7eb;
+  --app-text-heading: #e4e7eb;
+  --app-text-body: #c5ccd8;
+  --app-text-hint: #8891a0;
+  --app-text-faint: #6f7889;
+  --app-rating: #ffca28;
+
+  --app-chip-bg: rgba(73, 118, 181, 0.25);
+  --app-chip-text: #a9c4ec;
+  --app-chip-neutral-bg: #2d3548;
+  --app-badge-success-bg: rgba(102, 187, 106, 0.2);
+  --app-badge-success-text: #81c784;
+  --app-info-soft-bg: rgba(66, 165, 245, 0.15);
+
+  --app-page-bg-soft: #1a1f2e;
+  --app-scrollbar-track: #242b3d;
+
+  // Same dark header as the round 1 admin sidebar (darken 15%).
+  --app-sidebar-header-bg: linear-gradient(135deg, #33527e 0%, #213757 100%);
+  --app-nav-active-bg: linear-gradient(135deg, rgba(73, 118, 181, 0.25) 0%, rgba(91, 155, 213, 0.15) 100%);
+  --app-nav-active-bg-tutor: rgba(73, 118, 181, 0.25);
+  --app-shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  --app-lp-dark-text: #8fb8e8;
+  --app-lp-tint: #222c3f;
+  --app-lp-tint-soft: #1b2230;
+  --app-lp-bg: linear-gradient(135deg, #1a1f2e 0%, #222c3f 50%, #1a1f2e 100%);
+  --app-lp-bg-hero: linear-gradient(135deg, #1a1f2e 0%, #222c3f 100%);
+  --app-lp-bg-page: linear-gradient(135deg, #1a1f2e 0%, #1e2530 50%, #222c3f 100%);
+  --app-lp-text: #e4e7eb;
+  --app-lp-text-muted: #aab2c0;
+  --app-lp-error-text: #ef9a9a;
+  --app-lp-error-border: #ef5350;
+  --app-lp-error-bg: linear-gradient(135deg, rgba(239, 83, 80, 0.2) 0%, rgba(239, 83, 80, 0.12) 100%);
+
+  --app-logout-bg: linear-gradient(135deg, #1a1f2e 0%, #222c3f 50%, #2a3550 100%);
+  --app-logout-border: rgba(143, 179, 230, 0.2);
+  --app-logout-track: #3a4255;
+  --app-logout-countdown: #64b5f6;
+
+  --app-reg-page-bg: #1a1f2e;
+  --app-reg-card-bg: #1e2530;
+  --app-reg-disabled: #3a4255;
+  --app-reg-muted: #8891a0;
 }
 
 // Angular Material follows color-scheme (mat.theme() uses light-dark()).

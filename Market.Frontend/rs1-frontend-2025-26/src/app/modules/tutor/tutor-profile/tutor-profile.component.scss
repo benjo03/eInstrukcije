@@ -1,8 +1,8 @@
-$primary: #4976b5;
-$text-primary: #2c3e50;
-$text-secondary: #546e7a;
-$error: #ef5350;
-$border: rgba(73, 118, 181, 0.15);
+$primary: var(--app-primary);
+$text-primary: var(--app-text-strong);
+$text-secondary: var(--app-text-secondary);
+$error: var(--app-error-soft-text);
+$border: var(--app-border-soft);
 
 .container {
   padding: 24px;
@@ -11,11 +11,11 @@ $border: rgba(73, 118, 181, 0.15);
 }
 
 .profile-card {
-  background: white;
+  background: var(--app-card-bg);
   border-radius: 16px;
   padding: 24px 32px 16px;
   border: 1px solid $border;
-  box-shadow: 0 2px 8px rgba(73, 118, 181, 0.08);
+  box-shadow: 0 2px 8px var(--app-shadow-color);
 
   h1 {
     margin: 0 0 16px;

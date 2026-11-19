@@ -12,7 +12,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Image upload | built (`dotnet build` OK, 22 live request tests run, see "Image upload"), no migration needed, awaiting your OK | built (`ng build` OK), the component has no screen yet, awaiting your OK | |
 | Tutor (profile, admin, registration, search, TutorSubject) | built, migration applied, delete bug fixed, live-tested (see "Tutor backend" and "Tutor backend: delete bug and live test"), awaiting your OK | round 2a built (api-services, admin tutors list + edit dialog, Subjects MinTutors and TutorCount; `ng build` OK, see "Tutor frontend, round 2a"), awaiting browser test and your OK. Round 2b built (public tutor registration and public tutor search with profile dialog, `ng build` OK, see "Tutor frontend, round 2b"), awaiting browser test and your OK. Round 2c built (tutor module: layout, dashboard, own profile with photo, my subjects, tutor default route `/tutor`; `ng build` OK, see "Tutor frontend, round 2c"), awaiting browser test and your OK. Reservations, lessons and calendar come with the Lesson and Reservation steps | |
 | Student (+ StudentSubjects) | round 1 built, migration `wip-students` applied, live-tested (136 checked cases, all expected codes, no bug found; Tutor regression OK; see "Student backend: live test"), awaiting your OK | round 2a built (api-service + model with numeric enums, admin students list with live filter, sorting and paging, edit dialog, delete, menu and route `/admin/students`; `ng build` OK, see "Student frontend, round 2a"), awaiting browser test and your OK. Round 2b built (public registration `/student-registration`, student module `/student` with layout, dashboard, own profile with photo, default route for students; `ng build` OK, see "Student frontend, round 2b"), awaiting browser test and your OK | |
-| Graded extras (dark/light theme, customizable shortcuts) | - | Theme (D23) **in progress**: round 1 built (shared setup, toggle in all layouts, shared components; `ng build` OK, see "Theme, round 1"), awaiting browser test and your OK; rounds 2 to 4 (auth + public, admin, tutor + student) follow. Customizable shortcuts: todo | |
+| Graded extras (dark/light theme, customizable shortcuts) | - | Theme (D23) **built, awaiting browser test and your OK**: round 1 committed; rounds 2 (auth + public), 3 (admin layout, tutors, students, subjects, dialogs) and 4 (tutor + student panels) built, `ng build` OK, see "Theme, round 2 / 3 / 4" and the one browser test list "Browser test list: theme, all kept screens, both themes". Customizable shortcuts: todo | |
 | Lesson + Attendance | todo | todo | |
 | Reservation + Review | todo | todo | |
 | Payment + ReservationPayment (Stripe) | todo | todo | |
@@ -384,7 +384,7 @@ Confirmed by the user on 2026-11-17 (answers to Open questions 1–19). Where a 
 
 ### Graded functionalities and process (2026-11-18)
 - **D23 (reverses D14)** `ThemeService` (dark/light) and `KeyboardShortcutsService` (**customizable** keyboard shortcuts) are ported as their own step **Graded extras**, after the Student step. See "Graded functionalities" for the old behaviour and the new work.
-  - **D23 status (2026-11-18): theme in progress.** Round 1 done (see "Theme, round 1"). Mechanism: `ThemeService` (signal) puts `theme-light` / `theme-dark` on `<html>`, localStorage key `theme`, first visit follows `prefers-color-scheme`; Material follows `color-scheme`; our colours are `--app-*` tokens whose light values are the old colours. No backend change. Round split: 1 shared setup, 2 auth + public, 3 admin (Phase 4 product / category / order screens skipped), 4 tutor + student. `Alt+T` stays for the shortcuts round and calls `ThemeService.toggle()`.
+  - **D23 status (2026-11-19): theme built, all rounds, awaiting browser test.** Round 1 done and committed (see "Theme, round 1"). Round 2 built 2026-11-19 (see "Theme, round 2"). Round 3 built 2026-11-19 (see "Theme, round 3"). Mechanism: `ThemeService` (signal) puts `theme-light` / `theme-dark` on `<html>`, localStorage key `theme`, first visit follows `prefers-color-scheme`; Material follows `color-scheme`; our colours are `--app-*` tokens whose light values are the old colours. No backend change. Round split: 1 shared setup, 2 auth + public, 3 admin (Phase 4 product / category / order screens skipped), 4 tutor + student; all four are built. New pages (landing, about, contact, chat, lessons, reservations, payments) must start themed with the tokens. `Alt+T` stays for the shortcuts round and calls `ThemeService.toggle()`.
 - **D27 (rule, 2026-11-18)** New SCSS uses the `--app-*` tokens (`src/styles/_theme-tokens.scss`) or the `--mat-sys-*` variables and **no hard-coded colours**, so pages not ported yet (landing, about, contact, chat, lessons, reservations, payments) start themed. Also added to CLAUDE.md, Frontend rules.
 - **D24** The admin ReservationPayments form keeps create, update, delete, list and filters. The payment **status is read-only** there (professor #6; only the Stripe webhook changes it). The exact editable fields are decided at the Payment step.
 - **D25 (rule, Way of working)** At the end of every feature, compare the parameters (filters, sort, paging) of each new list endpoint with the old one and report any that are missing. The old parameters are in "Graded functionalities" and "Other old list endpoints".
@@ -1582,3 +1582,80 @@ Paths relative to `Market.Frontend/rs1-frontend-2025-26`. Decision: D23 (in prog
 8. Light theme: compare a few screens with before; nothing should look different.
 9. Keyboard: Tab to the toggle, press Enter; the aria-label is read.
 10. Block localStorage (private window): the toggle still works for the session, no error in the console.
+
+## Theme, round 2 (built 2026-11-19, awaiting browser test and your OK)
+
+Scope: auth and public screens. Files: `auth/login`, `auth/logout`, `public/public-layout` (landing page), `public/tutor-registration`, `public/student-registration`, `public/tutor-search`, `public/tutor-search/tutor-profile-dialog`. `auth-layout`, `register`, `forgot-password` and `admin-settings` have empty SCSS. `search-products` is a Phase 4 screen and is skipped. The landing, about-us and contact-us pages do not exist yet (Public step); they will start themed because they must use the tokens.
+
+- New token groups in `src/styles/_theme-tokens.scss`: channel triplets for `rgba(var(--x), a)` (`--app-shadow-rgb`, `--app-on-primary-rgb`, `--app-accent-rgb`, `--app-error-rgb`, ...), the login/landing palette `--app-lp-*` (the old landing blues `#4a90e2`, `#e8f4fd`, `#f5faff`, `#2e5c8a`), `--app-logout-*`, `--app-reg-*` (teal registration wizard), and small shared ones (`--app-chip-*`, `--app-badge-success-*`, `--app-rating`, `--app-text-title/heading/body/hint/faint`, `--app-page-bg-soft`, `--app-error-soft-text`). **Every `:root` value is the exact colour that was in the file before**, so the light theme is unchanged.
+- The SCSS variables of these files now point to tokens (`$primary-blue: var(--app-lp-primary)`), so the rules below them did not change. Sass colour functions on tokens are not possible; those places use `rgba(var(--app-...-rgb), alpha)`.
+- **Brand gradients kept in both themes:** login brand-name text gradient start, landing stats section (`#4a90e2` to `#2e5c8a`, white text), logout card header (`#42a5f5` to `#64b5f6`), tutor profile dialog header, registration stepper and buttons (teal `#20c1bd`, `#00b2a9`, red back button). The brand-name **text** gradient ends in `--app-lp-dark-text`, which is lighter in dark (`#8fb8e8`), because `#2e5c8a` text on a dark page has a contrast of about 2.4:1. The stats section uses the fixed `--app-lp-brand-dark`.
+- **Contrast checks:** body text `--app-lp-text` / `--app-lp-text-muted` in dark are `#e4e7eb` / `#aab2c0` on `#1a1f2e` to `#222c3f` (about 12.8:1 and 6.5:1). Links `--app-lp-primary` `#4a90e2` on the dark card `#1e2530`: about 4.6:1 (links and large brand text). Text on the tutor search page uses `--app-primary-text`, the soft error `--app-error-soft-text` is `#ef9a9a` in dark. **Known, same in both themes (not changed, so light stays identical):** white text on the logout header gradient (`#42a5f5` to `#64b5f6`, contrast about 2.2 to 2.6:1) and on the `#4a90e2` stats background (about 3.3:1, passes for the large text used there only).
+- The logout card uses `color-mix(in srgb, var(--app-card-bg) 98%, transparent)`, which gives `rgba(255,255,255,.98)` in light.
+- No inline colours exist in the templates or the TS files of these screens (checked with a search).
+
+**Build:** `ng build --configuration development` OK, 0 errors (same old Sass deprecation warnings).
+
+## Theme, round 3 (built 2026-11-19, awaiting browser test and your OK)
+
+Scope: admin layout and the admin screens we keep: `admin/admin-layout`, `admin/tutors` (+ `tutor-edit` dialog), `admin/students` (+ `student-edit` dialog), `admin/subjects` (+ `subject-upsert` dialog). The confirm dialog, paginator and skeleton were done in round 1. Skipped (Phase 4): `admin/catalogs/*` (products, categories), `admin/orders/*`. `admin-settings` has no styles.
+
+- `admin-layout.component.scss`: fully converted. The SCSS variables point to tokens, `rgba($var, a)` became `rgba(var(--app-...-rgb), a)`. The round 1 `:host-context(html.theme-dark)` block is **removed**; its colours are now token values (`--app-page-bg`, `--app-card-bg`, `--app-border`, `--app-text`, `--app-surface-hover`, `--app-text-muted`, plus the new `--app-sidebar-header-bg` and `--app-nav-active-bg` with the same dark values as before, including the `darken(15%)` header `#33527e` to `#213757`). The dark sidebar therefore looks as it did in round 1, which you already tested. The brand blue used as **text** (active menu item, hover icon, active language) now uses `--app-primary-text`, which is lighter in dark for contrast and `#4976b5` in light.
+- The role chips (admin, manager, employee) keep their tinted backgrounds and white text on the sidebar header in both themes.
+- The three list screens, the three dialogs: the SCSS variables point to tokens; `background: white` is `--app-card-bg`; the shadow is `--app-shadow-color`; the title icon and dialog header gradients (`#4976b5` to `#6b96d1` / `#365a8f`) stay fixed in both themes with white text; the live yes/no icons, the muted cell and the error text use tokens with dark counterparts.
+- Light theme: each replaced value equals the old one (`--app-card-bg` `#fff`, `--app-shadow-color` `rgba(73,118,181,.08)`, `--app-border-soft` `rgba(73,118,181,.15)`, `--app-success-strong` `#43a047`, `--app-text-faint` `#b0bec5`, ...).
+- The page itself (container background) is the layout's `--app-page-bg`; the scrollbar track follows the theme.
+- No inline colours in templates or TS (checked).
+
+## Theme, round 4 (built 2026-11-19, awaiting browser test and your OK)
+
+Scope: tutor and student panels. `tutor/tutor-layout`, `tutor-dashboard`, `tutor-profile`, `tutor-subjects` (+ `tutor-subject-add` dialog), `student/student-layout`, `student-dashboard`, `student-profile`.
+
+- The two layouts were fully light-only. They now use the same tokens as the admin layout (page, sidebar, border, hover, text, header gradient `--app-sidebar-header-bg`, active item `--app-nav-active-bg-tutor`, error item). Brand blue used as text uses `--app-primary-text`.
+- Dashboards: avatar background `--app-info-soft-bg` (`#eaf4fd` in light), the check icon `--app-success-strong`, cards and shadows as in round 3. Profile and subjects screens: same card tokens.
+- The tutor and student panels share one dark sidebar look with the admin sidebar.
+- Language menu `active-lang` text uses `--app-primary-text`.
+
+## Theme: result of rounds 2 to 4
+
+- **D23 rule kept:** the kept screens contain **no** hex, rgb or `white` / `black` colours any more (checked with a search over `auth`, `public`, `admin` (kept screens), `tutor`, `student`). The only colours left are in `src/styles/_theme-tokens.scss` (by design) and in the Phase 4 screens (`admin/catalogs`, `admin/orders`, `public/search-products`), which Phase 4 deletes. The same applies to the old `fit-confirm-dialog` status gradients and the snackbar classes (fixed on purpose, round 1).
+- **For the Public, Lesson, Reservation, Payment and Chat steps:** new SCSS must use `--app-*` tokens (or `--mat-sys-*`). Use `rgba(var(--app-primary-rgb), a)` instead of Sass colour functions. Add a token pair (`:root` and `:root.theme-dark`) when none fits. The landing palette (`--app-lp-*`) is meant for the landing, about-us and contact-us pages.
+- Technical debt (unchanged): the Sass `darken()` / `@import` deprecation warnings (Phase 4 files and `fit-confirm-dialog`).
+- **Build:** `ng build --configuration development` OK, 0 errors. No backend change, no migration, no new package, no git.
+
+## Browser test list: theme, all kept screens, both themes
+
+Do each step once in **light** and once in **dark** (toggle in the sidebar, or the floating button on public pages). Hard refresh between the themes at least once.
+
+**Light must look exactly as before.** Compare with the previous build for each screen.
+
+*Auth and public*
+1. `/auth/login`: background, card, inputs (focus state), the error box (log in with a wrong password), links, the brand name text is readable. Floating toggle works.
+2. `/auth/register` and `/auth/forgot-password`: the page and the toggle (these screens have no own styles).
+3. `/auth/logout` (log in first, then log out): card, header gradient, progress bar and countdown are readable.
+4. `/` (landing): hero, floating cards, feature cards (hover turns the icon blue), stats section (blue, white text in both themes), call-to-action section.
+5. `/tutor-registration` and `/student-registration`: page and card background, stepper icons, teal buttons and the red back button (same in both themes), form text, the "already registered" link, the server error line (try an existing email).
+6. `/tutor-search`: filter panel, tutor cards (hover), rating, "live" badge, subject chips, avatar placeholder, sort bar, empty result (filter to nothing), paginator. Click a card: the profile dialog (gradient header, facts, badges).
+
+*Admin* (log in as admin)
+7. Sidebar: header gradient, role chip, language button and menu, active item, hover item, section titles, logout item. Scrollbars.
+8. `/admin/subjects`: header card, title icon, filters, table (header, rows, hover), paginator, sorting arrows, loading skeleton. Open the add and edit dialogs (header gradient, inputs, error line) and the delete confirm dialog.
+9. `/admin/tutors`: same checks; the live yes/no icons and the muted cells are readable; the edit dialog.
+10. `/admin/students`: same checks; the edit dialog.
+11. `/admin/settings`: the page loads and follows the theme.
+
+*Tutor panel* (log in as a tutor)
+12. Layout: sidebar, header gradient, avatar ring, role chip, active and hover items, language menu.
+13. `/tutor` dashboard: cards, avatar, icons, empty states.
+14. `/tutor/profile`: form cards, photo upload, error text.
+15. `/tutor/subjects`: list card, table, add dialog (open, validation error, save).
+
+*Student panel* (log in as a student)
+16. Layout as in step 12.
+17. `/student` dashboard and `/student/profile`: cards, avatar, form, photo upload.
+
+*Cross-checks*
+18. Toggle theme while a dialog is open: the dialog follows. Toggle on each layout: the choice is the same everywhere (one `localStorage.theme` key) and survives a refresh and a login / logout.
+19. Contrast: no text is hard to read in dark (grey on dark, blue links, error text, table headers). Report any screen where you struggle to read.
+20. Switch bs / en in both themes: labels fit and nothing changes colour by language.
+21. Console: no errors. Private window (blocked localStorage): the toggle still works for the session.

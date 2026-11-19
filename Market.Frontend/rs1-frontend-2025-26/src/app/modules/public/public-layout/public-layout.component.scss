@@ -1,14 +1,16 @@
 // src/app/pages/landing/landing.component.scss
 
 // === VARIJABLE ===
-$primary-blue: #4a90e2;
-$light-blue: #e8f4fd;
-$lighter-blue: #f5faff;
-$dark-blue: #2e5c8a;
-$accent-blue: #64b5f6;
-$text-dark: #1a1a1a;
-$text-light: #666666;
-$white: #ffffff;
+$primary-blue: var(--app-lp-primary);
+$light-blue: var(--app-lp-tint);
+$lighter-blue: var(--app-lp-tint-soft);
+$dark-blue: var(--app-lp-dark-text);
+$brand-dark: var(--app-lp-brand-dark);
+$accent-blue: var(--app-lp-accent);
+$text-dark: var(--app-lp-text);
+$text-light: var(--app-lp-text-muted);
+$white: var(--app-card-bg);
+$on-primary: var(--app-on-primary);
 
 // === MIXINS ===
 @mixin section-padding {
@@ -59,7 +61,7 @@ $white: #ffffff;
 // === MAIN STYLES ===
 .landing-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, $lighter-blue 0%, $white 50%, $light-blue 100%);
+  background: var(--app-lp-bg-page);
 }
 
 // === HERO SECTION ===
@@ -67,7 +69,7 @@ $white: #ffffff;
   @include section-padding;
   padding-top: 120px;
   padding-bottom: 120px;
-  background: linear-gradient(135deg, $lighter-blue 0%, $light-blue 100%);
+  background: var(--app-lp-bg-hero);
   position: relative;
   overflow: hidden;
 
@@ -78,7 +80,7 @@ $white: #ffffff;
     right: -20%;
     width: 800px;
     height: 800px;
-    background: radial-gradient(circle, rgba(74, 144, 226, 0.1) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--app-lp-primary-rgb), 0.1) 0%, transparent 70%);
     border-radius: 50%;
     animation: pulse 8s ease-in-out infinite;
   }
@@ -175,12 +177,12 @@ $white: #ffffff;
   padding: 0 32px;
   font-size: 16px;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+  box-shadow: 0 4px 12px rgba(var(--app-lp-primary-rgb), 0.3);
   transition: all 0.3s ease;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+    box-shadow: 0 6px 20px rgba(var(--app-lp-primary-rgb), 0.4);
   }
 
   mat-icon {
@@ -226,7 +228,7 @@ $white: #ffffff;
   display: flex;
   align-items: center;
   gap: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 24px rgba(var(--app-shadow-rgb), 0.12);
   font-weight: 600;
   color: $text-dark;
   animation: float 3s ease-in-out infinite;
@@ -308,12 +310,12 @@ $white: #ffffff;
 
   &:hover {
     transform: translateY(-8px);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15) !important;
+    box-shadow: 0 12px 32px rgba(var(--app-shadow-rgb), 0.15) !important;
 
     .feature-icon {
       background: $primary-blue;
       mat-icon {
-        color: $white;
+        color: $on-primary;
       }
     }
   }
@@ -355,8 +357,8 @@ $white: #ffffff;
 // === STATS SECTION ===
 .stats-section {
   @include section-padding;
-  background: linear-gradient(135deg, $primary-blue 0%, $dark-blue 100%);
-  color: $white;
+  background: linear-gradient(135deg, $primary-blue 0%, $brand-dark 100%);
+  color: $on-primary;
 }
 
 .stats-grid {
@@ -438,12 +440,12 @@ $white: #ffffff;
   padding: 0 48px;
   font-size: 18px;
   font-weight: 600;
-  box-shadow: 0 8px 24px rgba(74, 144, 226, 0.3);
+  box-shadow: 0 8px 24px rgba(var(--app-lp-primary-rgb), 0.3);
   transition: all 0.3s ease;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 32px rgba(74, 144, 226, 0.4);
+    box-shadow: 0 12px 32px rgba(var(--app-lp-primary-rgb), 0.4);
   }
 
   mat-icon {

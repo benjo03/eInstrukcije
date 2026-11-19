@@ -1,7 +1,7 @@
-$primary: #4976b5;
-$text-primary: #2c3e50;
-$text-secondary: #546e7a;
-$border: rgba(73, 118, 181, 0.15);
+$primary: var(--app-primary);
+$text-primary: var(--app-text-strong);
+$text-secondary: var(--app-text-secondary);
+$border: var(--app-border-soft);
 
 .container {
   padding: 24px;
@@ -10,12 +10,12 @@ $border: rgba(73, 118, 181, 0.15);
 }
 
 .header-card {
-  background: white;
+  background: var(--app-card-bg);
   border-radius: 16px;
   padding: 24px 32px 8px;
   margin-bottom: 16px;
   border: 1px solid $border;
-  box-shadow: 0 2px 8px rgba(73, 118, 181, 0.08);
+  box-shadow: 0 2px 8px var(--app-shadow-color);
 }
 
 .title-row {
@@ -53,10 +53,10 @@ $border: rgba(73, 118, 181, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, $primary 0%, #6b96d1 100%);
+  background: linear-gradient(135deg, $primary 0%, var(--app-primary-light) 100%);
 
   mat-icon {
-    color: white;
+    color: var(--app-on-primary);
   }
 }
 
@@ -72,11 +72,11 @@ $border: rgba(73, 118, 181, 0.15);
 }
 
 .table-card {
-  background: white;
+  background: var(--app-card-bg);
   border-radius: 16px;
   overflow: auto;
   border: 1px solid $border;
-  box-shadow: 0 2px 8px rgba(73, 118, 181, 0.08);
+  box-shadow: 0 2px 8px var(--app-shadow-color);
 
   table {
     width: 100%;

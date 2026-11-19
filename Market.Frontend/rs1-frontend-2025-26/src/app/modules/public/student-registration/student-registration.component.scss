@@ -1,11 +1,11 @@
 // Layout, spacing and colours of the old eInstrukcije registration screen (tutor-registration.component.css),
 // with a Material stepper instead of the Bootstrap nav-pills.
-$page-bg: #d4e6f1;
-$card-bg: #f7f7f7;
-$accent: #20c1bd;
-$button: #00b2a9;
-$back: #dc3545;
-$error: #ef5350;
+$page-bg: var(--app-reg-page-bg);
+$card-bg: var(--app-reg-card-bg);
+$accent: var(--app-reg-accent);
+$button: var(--app-reg-button);
+$back: var(--app-reg-back);
+$error: var(--app-error-soft-text);
 
 .form-container {
   min-height: 100vh;
@@ -22,7 +22,7 @@ $error: #ef5350;
   background-color: $card-bg;
   padding: 30px;
   border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px rgba(var(--app-shadow-rgb), 0.1);
   width: 60%;
 
   @media (max-width: 1100px) {
@@ -84,7 +84,7 @@ mat-stepper {
 .form-text {
   display: block;
   margin: -4px 0 16px;
-  color: #6c757d;
+  color: var(--app-reg-muted);
 }
 
 .photo-note {
@@ -93,7 +93,7 @@ mat-stepper {
   gap: 8px;
   margin: 8px 0 0;
   font-size: 13px;
-  color: #546e7a;
+  color: var(--app-text-secondary);
 
   mat-icon {
     flex: none;
@@ -123,14 +123,14 @@ mat-stepper {
 #btnDaljeStep2,
 #btnRegistrujSe {
   --mat-button-protected-container-color: #{$button};
-  --mat-button-protected-label-text-color: white;
-  --mat-button-protected-disabled-container-color: #b0bec5;
+  --mat-button-protected-label-text-color: var(--app-on-primary);
+  --mat-button-protected-disabled-container-color: var(--app-reg-disabled);
 }
 
 #btnNazadStep2,
 #btnNazadStep3 {
   --mat-button-protected-container-color: #{$back};
-  --mat-button-protected-label-text-color: white;
+  --mat-button-protected-label-text-color: var(--app-on-primary);
 }
 
 #btnRegistrujSe mat-spinner {
@@ -139,10 +139,10 @@ mat-stepper {
 }
 
 .toggle-password-icon {
-  color: #6c757d;
+  color: var(--app-reg-muted);
 
   &:hover {
-    color: #17a2b8;
+    color: var(--app-reg-icon-hover);
   }
 }
 
@@ -160,10 +160,10 @@ mat-stepper {
   text-align: center;
   margin: 24px 0 0;
   font-size: 14px;
-  color: #546e7a;
+  color: var(--app-text-secondary);
 
   a {
-    color: #4a90e2;
+    color: var(--app-lp-primary);
     font-weight: 600;
     text-decoration: none;
     margin-left: 4px;

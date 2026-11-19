@@ -1,7 +1,7 @@
-$primary: #4976b5;
-$text-primary: #2c3e50;
-$text-secondary: #546e7a;
-$border: rgba(73, 118, 181, 0.15);
+$primary: var(--app-primary);
+$text-primary: var(--app-text-strong);
+$text-secondary: var(--app-text-secondary);
+$border: var(--app-border-soft);
 
 .container {
   padding: 24px;
@@ -13,12 +13,12 @@ $border: rgba(73, 118, 181, 0.15);
   display: flex;
   align-items: center;
   gap: 20px;
-  background: white;
+  background: var(--app-card-bg);
   border-radius: 16px;
   padding: 24px 32px;
   margin-bottom: 16px;
   border: 1px solid $border;
-  box-shadow: 0 2px 8px rgba(73, 118, 181, 0.08);
+  box-shadow: 0 2px 8px var(--app-shadow-color);
 
   h1 {
     margin: 0;
@@ -42,7 +42,7 @@ $border: rgba(73, 118, 181, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eaf4fd;
+  background: var(--app-info-soft-bg);
   border: 2px solid $primary;
 
   img {
@@ -55,7 +55,7 @@ $border: rgba(73, 118, 181, 0.15);
     font-size: 56px;
     width: 56px;
     height: 56px;
-    color: $primary;
+    color: var(--app-primary-text);
   }
 }
 
@@ -69,15 +69,15 @@ $border: rgba(73, 118, 181, 0.15);
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: white;
+  background: var(--app-card-bg);
   border-radius: 16px;
   padding: 20px;
   border: 1px solid $border;
-  box-shadow: 0 2px 8px rgba(73, 118, 181, 0.08);
+  box-shadow: 0 2px 8px var(--app-shadow-color);
   text-decoration: none;
 
   mat-icon {
-    color: $primary;
+    color: var(--app-primary-text);
   }
 
   .stat-label {
@@ -92,7 +92,7 @@ $border: rgba(73, 118, 181, 0.15);
   }
 
   .live-yes {
-    color: #43a047;
+    color: var(--app-success-strong);
   }
 }
 

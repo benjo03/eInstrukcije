@@ -1,13 +1,13 @@
-$primary: #4976b5;
-$error: #ef5350;
+$primary: var(--app-primary);
+$error: var(--app-error-soft-text);
 
 ::ng-deep .tutor-subject-dialog .mat-mdc-dialog-container {
   border-radius: 16px;
 }
 
 h2[mat-dialog-title] {
-  background: linear-gradient(135deg, $primary 0%, #365a8f 100%);
-  color: white;
+  background: linear-gradient(135deg, $primary 0%, var(--app-primary-dark) 100%);
+  color: var(--app-on-primary);
   margin: 0;
   padding: 20px 28px;
   font-size: 22px;
