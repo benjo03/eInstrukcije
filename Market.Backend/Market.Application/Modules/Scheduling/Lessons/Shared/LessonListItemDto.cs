@@ -17,6 +17,11 @@ public sealed class LessonListItemDto
     public required LessonStatus Status { get; init; }
     public required LessonMode Mode { get; init; }
 
+    /// <summary>The booking request of the lesson. Null only for a lesson from before the Reservation step.</summary>
+    public int? ReservationId { get; init; }
+
+    public ReservationStatus? ReservationStatus { get; init; }
+
     /// <summary>Whole minutes between start and end. Uses TotalMinutes (the old code used .Minutes, professor item 12).</summary>
     public int DurationMinutes => (int)(EndTime - StartTime).TotalMinutes;
 }

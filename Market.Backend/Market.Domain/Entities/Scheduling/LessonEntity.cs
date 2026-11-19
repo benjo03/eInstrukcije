@@ -28,6 +28,9 @@ public class LessonEntity : BaseEntity
 
     public DateTime? CancelledAtUtc { get; set; }
 
+    /// <summary>The booking request of this lesson (created Pending together with it, D9). Null only for rows from before the Reservation step.</summary>
+    public ReservationEntity? Reservation { get; set; }
+
     /// <summary>Entity only (D8): nothing reads or writes these rows yet.</summary>
     public IReadOnlyCollection<AttendanceEntity> Attendances { get; private set; } = new List<AttendanceEntity>();
 

@@ -23,6 +23,8 @@ public interface IAppDbContext
     DbSet<StudentSubjectEntity> StudentSubjects { get; }
     DbSet<LessonEntity> Lessons { get; }
     DbSet<AttendanceEntity> Attendances { get; }
+    DbSet<ReservationEntity> Reservations { get; }
+    DbSet<ReviewEntity> Reviews { get; }
     DbSet<OrderEntity> Orders{ get; }
     DbSet<OrderItemEntity> OrderItems { get; }
 

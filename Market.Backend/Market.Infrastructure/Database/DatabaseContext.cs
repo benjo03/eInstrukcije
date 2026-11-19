@@ -24,6 +24,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<StudentSubjectEntity> StudentSubjects => Set<StudentSubjectEntity>();
     public DbSet<LessonEntity> Lessons => Set<LessonEntity>();
     public DbSet<AttendanceEntity> Attendances => Set<AttendanceEntity>();
+    public DbSet<ReservationEntity> Reservations => Set<ReservationEntity>();
+    public DbSet<ReviewEntity> Reviews => Set<ReviewEntity>();
 
     public DbSet<OrderEntity> Orders => Set<OrderEntity>();
     public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();

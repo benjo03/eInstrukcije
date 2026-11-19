@@ -31,6 +31,50 @@ public static class DynamicDataSeeder
         await SeedTutorsAsync(context);
         await SeedStudentsAsync(context);
         await SeedLessonsAsync(context);
+        await SeedReservationsAsync(context);
+    }
+
+    /// <summary>
+    /// Gives every lesson without a reservation one (D9), so the 12 demo lessons from before the Reservation step and any
+    /// lesson booked earlier get one. Idempotent: lessons that already have a reservation are skipped.
+    /// Held, Missed and past Scheduled lessons -> Approved; Cancelled -> Rejected; future Scheduled alternate
+    /// Pending (odd id) and Approved (even id), so both the tutor and the student screens have data.
+    /// No payments are seeded: the Payment step must create payment records for the seeded Approved reservations (backfill or seed).
+    /// </summary>
+    private static async Task SeedReservationsAsync(DatabaseContext context)
+    {
+        var nowUtc = DateTime.UtcNow;
+        var nowLocal = SarajevoClock.ToLocal(nowUtc);
+
+        var lessons = await context.Lessons
+            .Where(l => !context.Reservations.Any(r => r.LessonId == l.Id))
+            .ToListAsync();
+
+        if (lessons.Count == 0)
+            return;
+
+        foreach (var lesson in lessons)
+        {
+            var status = lesson.Status switch
+            {
+                LessonStatus.Cancelled => ReservationStatus.Rejected,
+                LessonStatus.Held or LessonStatus.Missed => ReservationStatus.Approved,
+                _ => lesson.StartTime <= nowLocal || lesson.Id % 2 == 0 ? ReservationStatus.Approved : ReservationStatus.Pending
+            };
+
+            context.Reservations.Add(new ReservationEntity
+            {
+                LessonId = lesson.Id,
+                StudentId = lesson.StudentId,
+                TutorId = lesson.TutorId,
+                Status = status,
+                ApprovedAtUtc = status == ReservationStatus.Approved ? nowUtc : null,
+                RejectedAtUtc = status == ReservationStatus.Rejected ? nowUtc : null
+            });
+        }
+
+        await context.SaveChangesAsync();
+        Console.WriteLine($"✅ Dynamic seed: {lessons.Count} reservation(s) added.");
     }
 
     private sealed record TutorSeed(

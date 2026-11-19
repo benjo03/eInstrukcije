@@ -62,7 +62,15 @@ public sealed class CreateLessonCommandHandler(IAppDbContext ctx, IAppCurrentUse
             Mode = request.Mode
         };
 
-        // TODO (Reservation step, D9): also add a Pending ReservationEntity here, in the same SaveChanges.
+        // D9: the booking is a request. The Pending reservation is saved together with the lesson (one SaveChanges),
+        // and the Scheduled lesson keeps blocking the slot until the tutor decides.
+        lesson.Reservation = new ReservationEntity
+        {
+            StudentId = studentId,
+            TutorId = tutor.Id,
+            Status = ReservationStatus.Pending
+        };
+
         ctx.Lessons.Add(lesson);
         await ctx.SaveChangesAsync(ct);
 

@@ -24,6 +24,15 @@ public sealed class UpdateLessonStatusCommandHandler(
         if (lesson.Status != LessonStatus.Scheduled)
             throw new MarketBusinessRuleException("lesson.status.notScheduled", "Only a scheduled lesson can be marked as held or missed.");
 
+        // Answer 4: only an approved (or paid) lesson can be marked, never one the tutor has not accepted.
+        var reservationStatus = await ctx.Reservations
+            .Where(x => x.LessonId == lesson.Id)
+            .Select(x => (ReservationStatus?)x.Status)
+            .FirstOrDefaultAsync(ct);
+
+        if (reservationStatus is not (ReservationStatus.Approved or ReservationStatus.Paid))
+            throw new MarketBusinessRuleException("lesson.status.notApproved", "Only a lesson with an approved reservation can be marked as held or missed.");
+
         // Wall-clock comparison in Europe/Sarajevo (D17).
         if (lesson.EndTime > localClock.Now)
             throw new MarketBusinessRuleException("lesson.status.notEnded", "A lesson can only be marked after its end time has passed.");

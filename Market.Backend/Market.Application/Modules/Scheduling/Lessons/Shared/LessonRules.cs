@@ -21,6 +21,7 @@ internal static class LessonRules
     {
         var lessons = await ctx.Lessons
             .Include(x => x.Attendances)
+            .Include(x => x.Reservation)
             .Where(x => (tutorId != null && x.TutorId == tutorId) || (studentId != null && x.StudentId == studentId))
             .ToListAsync(ct);
 
@@ -28,6 +29,11 @@ internal static class LessonRules
         {
             foreach (var attendance in lesson.Attendances)
                 ctx.Attendances.Remove(attendance);
+
+            // The reservation goes with its lesson, so none points to a hidden person or lesson.
+            // TODO (Payment step): payment records of these reservations must be handled here too.
+            if (lesson.Reservation is not null)
+                ctx.Reservations.Remove(lesson.Reservation);
 
             ctx.Lessons.Remove(lesson);
         }

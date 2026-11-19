@@ -96,7 +96,9 @@ internal static class LessonListHelper
                 StartTime = x.StartTime,
                 EndTime = x.EndTime,
                 Status = x.Status,
-                Mode = x.Mode
+                Mode = x.Mode,
+                ReservationId = x.Reservation == null ? (int?)null : x.Reservation.Id,
+                ReservationStatus = x.Reservation == null ? (ReservationStatus?)null : x.Reservation.Status
             });
     }
 

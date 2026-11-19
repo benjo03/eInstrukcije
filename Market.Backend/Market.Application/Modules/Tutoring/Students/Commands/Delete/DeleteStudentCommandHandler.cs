@@ -22,7 +22,9 @@ public sealed class DeleteStudentCommandHandler(IAppDbContext ctx, TimeProvider 
 
         await LessonRules.RemoveAllAsync(ctx, tutorId: null, studentId: student.Id, ct);
 
-        // TODO (Reservation/Payment steps): also refuse or handle reservations and payments here.
+        // Reservations: Pending and Approved ones always have an upcoming lesson (refused above); the rest are soft-deleted
+        // with their lessons in RemoveAllAsync.
+        // TODO (Payment step): also refuse or handle payments here.
 
         // Soft delete does not cascade, so the dependent rows are removed here (StudentSubjects are entity-only, D8).
         foreach (var link in student.StudentSubjects)

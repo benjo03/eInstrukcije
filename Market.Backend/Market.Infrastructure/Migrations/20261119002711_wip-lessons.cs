@@ -103,7 +103,7 @@ namespace Market.Infrastructure.Migrations
                 name: "IX_Lessons_SubjectId",
                 table: "Lessons",
                 column: "SubjectId");
-
+    
             migrationBuilder.CreateIndex(
                 name: "IX_Lessons_TutorId_StartTime",
                 table: "Lessons",
