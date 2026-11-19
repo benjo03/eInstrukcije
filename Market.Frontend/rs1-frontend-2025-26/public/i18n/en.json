@@ -1,4 +1,14 @@
 {
+  "PAGINATOR": {
+    "PAGE": "Page",
+    "OF": "of",
+    "TOTAL": "Total:",
+    "RECORDS_ONE": "record",
+    "RECORDS_OTHER": "records",
+    "PER_PAGE": "Per page:",
+    "PREVIOUS": "Previous",
+    "NEXT": "Next"
+  },
   "APP": {
     "TITLE": "Welcome to our app",
     "DESCRIPTION": "This is an example of localization."

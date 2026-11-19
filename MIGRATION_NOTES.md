@@ -2841,3 +2841,27 @@ ReservationPayments CRUD (list, create, edit, delete, FE + BE validation), backe
 - `getById` has no caller (kept for the 1:1 match with the controller).
 
 **Fix (2026-11-19, payments screens, SCSS and a `search-field` class only):** the long search label ran under the magnifier icon on `/admin/reservation-payments`, `/student/payments` and `/tutor/earnings` (Material lets an unfloated label grow to 133% of the input width); the label is now capped at the input width (ellipsis as the last resort) and the admin search field is 360px wide so both the en and bs labels fit; no token or colour changed; `ng build --configuration development` OK, not checked visually in a browser (please look at both languages).
+
+## Payments cleanup (2026-11-19)
+
+- Search field: the label is capped at the input width (no more running under the magnifier) and the typed text has right padding, on `/admin/reservation-payments` (360px field), `/student/payments` and `/tutor/earnings`. Each screen has its own SCSS, so the rule is repeated in each. The labels are short enough in bs and en (`PAYMENTS.FILTERS.SEARCH` = "Pretraga" / "Search"; admin: "Pretraga (učenik, instruktor, predmet)" fits the 360px field), so no translation was changed.
+- Tutor earnings: new "Your share" column (`PAYMENTS.FIELDS.YOUR_SHARE`, bs "Vaš udio") shows `tutorExpensesAmount`, which the earnings DTO (`PaymentListItemDto`) already returns. The price column and the sorting are unchanged and there is no new sort field. No backend change.
+- `ng build --configuration development` OK (only the known Sass deprecation warnings). Not checked in a browser.
+
+Browser test list:
+1. On the three screens, in bs and en, the search placeholder is fully visible, never under the magnifier, and long typed text stops before the icon.
+2. `/tutor/earnings`: the table has Price and Your share side by side; the share is lower than or equal to the price and matches the "Earned" card for Succeeded rows.
+3. Clicking Student, Lesson start, Price, Status and Paid at still sorts; "Your share" is not clickable.
+4. Light and dark theme: the new column and the search fields use themed colours; narrow the window to see the table scroll without breaking the filters.
+
+
+## Paginator translation (2026-11-19)
+
+`app-fit-paginator-bar` had hard-coded Bosnian texts. All of them now use the `PAGINATOR.*` keys in `public/i18n/bs.json` and `en.json` (PAGE, OF, TOTAL, RECORDS_ONE, RECORDS_OTHER, PER_PAGE, PREVIOUS, NEXT) through the `translate` pipe, so they switch live with the language.
+- Plural: the `recordsKey` getter in the component picks RECORDS_ONE for 1, 21, 31... (not 11) and RECORDS_OTHER otherwise. Bosnian "zapis / zapisa", English "record / records".
+- Inputs, outputs and behaviour are unchanged. There was no MatPaginatorIntl. No backend change, no new package. `ng build --configuration development` passes.
+
+Browser test:
+1. Open /admin/reservation-payments and /admin/subjects, switch the language bs <-> en: Page/Stranica, of/od, Total/Ukupno, records/zapisa, Per page/Po stranici, Previous/Prethodna, Next/Sljedeća change with no reload.
+2. Check both languages with 1 record (zapis/record) and several records (zapisa/records).
+3. Change the page size select (5/10/20/50): the list reloads and prev/next still work.

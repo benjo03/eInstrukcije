@@ -1,4 +1,14 @@
 {
+  "PAGINATOR": {
+    "PAGE": "Stranica",
+    "OF": "od",
+    "TOTAL": "Ukupno:",
+    "RECORDS_ONE": "zapis",
+    "RECORDS_OTHER": "zapisa",
+    "PER_PAGE": "Po stranici:",
+    "PREVIOUS": "Prethodna",
+    "NEXT": "Sljedeća"
+  },
   "APP": {
     "TITLE": "Dobrodošli u našu aplikaciju",
     "DESCRIPTION": "Ovo je primjer lokalizacije."

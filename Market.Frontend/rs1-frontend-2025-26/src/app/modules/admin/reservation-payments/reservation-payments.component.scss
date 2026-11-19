@@ -85,6 +85,10 @@ $border: var(--app-border-soft);
       max-width: 100%;
     }
   }
+  // Keep the typed text clear of the magnifier icon.
+  input[matInput] {
+    padding-right: 8px;
+  }
 }
 
 .range-error {
