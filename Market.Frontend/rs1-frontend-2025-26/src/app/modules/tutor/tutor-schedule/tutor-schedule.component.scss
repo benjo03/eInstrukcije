@@ -142,34 +142,6 @@ $border: var(--app-border-soft);
   }
 }
 
-// Reservation status badge (same colours as the reservations screen)
-.status {
-  &.rstatus-0 {
-    background: rgba(var(--app-warning-rgb), 0.2);
-    color: var(--app-text-body);
-  }
-
-  &.rstatus-1 {
-    background: var(--app-info-soft-bg);
-    color: var(--app-primary-text);
-  }
-
-  &.rstatus-2 {
-    background: var(--app-badge-success-bg);
-    color: var(--app-badge-success-text);
-  }
-
-  &.rstatus-3 {
-    background: rgba(var(--app-error-rgb), 0.15);
-    color: var(--app-error-soft-text);
-  }
-
-  &.rstatus-4 {
-    background: var(--app-chip-neutral-bg);
-    color: var(--app-text-muted);
-  }
-}
-
 .no-data-content,
 .error-container {
   display: flex;

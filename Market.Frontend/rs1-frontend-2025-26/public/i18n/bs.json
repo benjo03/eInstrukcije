@@ -266,7 +266,8 @@
     "MENU": {
       "DASHBOARD": "Početna",
       "PROFILE": "Moj profil",
-      "LESSONS": "Časovi"
+      "LESSONS": "Časovi",
+      "RESERVATIONS": "Rezervacije"
     },
     "DASHBOARD": {
       "WELCOME": "Dobrodošli nazad, {{name}}!",
@@ -720,11 +721,12 @@
       "PICK_TIME": "Kliknite prvi, a zatim posljednji termin časa",
       "CANCEL": "Odustani",
       "SUBMIT": "Zakaži",
-      "SUCCESS": "Čas je zakazan.",
+      "SUCCESS": "Zahtjev je poslan, čeka se odobrenje instruktora.",
       "ERROR_CREATE": "Greška pri zakazivanju časa.",
       "ERROR_BUSY": "Učitavanje zauzetih termina instruktora nije uspjelo.",
       "LOGIN_HINT": "Prijavite se kao student da zakažete čas.",
-      "LOGIN": "Prijava"
+      "LOGIN": "Prijava",
+      "GO_TO_RESERVATIONS": "Moje rezervacije"
     },
     "VALIDATION": {
       "SUBJECT_REQUIRED": "Odaberite predmet",
@@ -812,6 +814,28 @@
       "SUCCESS": "Zahtjev je odbijen.",
       "ERROR": "Greška pri odbijanju zahtjeva.",
       "TOOLTIP": "Odbij"
+    },
+    "STUDENT": {
+      "TITLE": "Moje rezervacije",
+      "SUBTITLE": "Vaši zahtjevi za časove i njihov status",
+      "CARD": "Moje rezervacije (na čekanju)",
+      "ERROR_LOAD": "Učitavanje rezervacija nije uspjelo.",
+      "NO_DATA": "Još nemate rezervacija",
+      "NO_DATA_FILTER": "Nema rezervacija koje odgovaraju filterima"
+    },
+    "WITHDRAW": {
+      "TITLE": "Povuci zahtjev",
+      "MESSAGE": "Povući zahtjev za \"{{subject}}\" kod instruktora {{tutor}} dana {{date}}? Čas će biti otkazan, a termin oslobođen.",
+      "SUCCESS": "Zahtjev je povučen.",
+      "ERROR": "Greška pri povlačenju zahtjeva.",
+      "TOOLTIP": "Povuci zahtjev"
+    },
+    "CANCEL_APPROVED": {
+      "TITLE": "Otkaži čas",
+      "MESSAGE": "Otkazati odobreni čas \"{{subject}}\" kod instruktora {{tutor}} dana {{date}}?",
+      "SUCCESS": "Čas je otkazan.",
+      "ERROR": "Greška pri otkazivanju časa.",
+      "TOOLTIP": "Otkaži čas"
     }
   },
   "SCHEDULE": {

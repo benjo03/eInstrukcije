@@ -1,0 +1,6 @@
+@if (status !== null && status !== undefined) {
+  <span class="status" [ngClass]="'status-' + status">{{ statusKey(status) | translate }}</span>
+}
+@if (expired) {
+  <span class="status status-expired">{{ 'RESERVATIONS.STATUS.EXPIRED' | translate }}</span>
+}

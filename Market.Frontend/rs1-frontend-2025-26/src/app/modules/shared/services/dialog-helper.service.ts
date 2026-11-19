@@ -2,7 +2,7 @@
 
 import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { DialogConfig, DialogType, DialogButton, DialogResult } from '../models/dialog-config.model';
 import {FitConfirmDialogComponent} from '../components/fit-confirm-dialog/fit-confirm-dialog.component';
@@ -62,6 +62,22 @@ export class DialogHelperService {
         { type: DialogButton.OK, color: 'primary' }
       ]
     });
+  }
+
+  /**
+   * Success dialog after a booking: the lesson is only a request until the tutor approves it.
+   * Offers a button to the student's reservations; emits true when the student chose it, false otherwise.
+   */
+  showBookingRequested(): Observable<boolean> {
+    return this.open({
+      type: DialogType.SUCCESS,
+      titleKey: 'DIALOGS.TITLES.SUCCESS',
+      messageKey: 'LESSONS.BOOK.SUCCESS',
+      buttons: [
+        { type: DialogButton.CLOSE },
+        { type: DialogButton.YES, color: 'primary', translationKey: 'LESSONS.BOOK.GO_TO_RESERVATIONS' }
+      ]
+    }).pipe(map((result) => result?.button === DialogButton.YES));
   }
 
   /**

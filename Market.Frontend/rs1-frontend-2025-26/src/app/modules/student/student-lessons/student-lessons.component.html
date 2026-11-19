@@ -136,6 +136,14 @@
               </td>
             </ng-container>
 
+            <!-- Reservation status of the lesson: Pending, Approved, Paid, Rejected, Cancelled -->
+            <ng-container matColumnDef="reservation">
+              <th mat-header-cell *matHeaderCellDef>{{ 'RESERVATIONS.FIELDS.RESERVATION' | translate }}</th>
+              <td mat-cell *matCellDef="let lesson">
+                <app-reservation-status-badge [status]="lesson.reservationStatus"></app-reservation-status-badge>
+              </td>
+            </ng-container>
+
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef>{{ 'LESSONS.MY.ACTIONS' | translate }}</th>
               <td mat-cell *matCellDef="let lesson">

@@ -266,7 +266,8 @@
     "MENU": {
       "DASHBOARD": "Dashboard",
       "PROFILE": "My profile",
-      "LESSONS": "Lessons"
+      "LESSONS": "Lessons",
+      "RESERVATIONS": "Reservations"
     },
     "DASHBOARD": {
       "WELCOME": "Welcome back, {{name}}!",
@@ -720,11 +721,12 @@
       "PICK_TIME": "Click the first and then the last slot of the lesson",
       "CANCEL": "Cancel",
       "SUBMIT": "Book",
-      "SUCCESS": "Lesson booked.",
+      "SUCCESS": "Request sent, waiting for the tutor's approval.",
       "ERROR_CREATE": "Error while booking the lesson.",
       "ERROR_BUSY": "Failed to load the tutor's busy times.",
       "LOGIN_HINT": "Log in as a student to book a lesson.",
-      "LOGIN": "Log in"
+      "LOGIN": "Log in",
+      "GO_TO_RESERVATIONS": "My reservations"
     },
     "VALIDATION": {
       "SUBJECT_REQUIRED": "Choose a subject",
@@ -812,6 +814,28 @@
       "SUCCESS": "Request rejected.",
       "ERROR": "Error while rejecting the request.",
       "TOOLTIP": "Reject"
+    },
+    "STUDENT": {
+      "TITLE": "My reservations",
+      "SUBTITLE": "Your lesson requests and their status",
+      "CARD": "My reservations (pending)",
+      "ERROR_LOAD": "Failed to load reservations.",
+      "NO_DATA": "You have no reservations yet",
+      "NO_DATA_FILTER": "No reservations match the filters"
+    },
+    "WITHDRAW": {
+      "TITLE": "Withdraw request",
+      "MESSAGE": "Withdraw the request for \"{{subject}}\" with {{tutor}} on {{date}}? The lesson will be cancelled and the time slot freed.",
+      "SUCCESS": "Request withdrawn.",
+      "ERROR": "Error while withdrawing the request.",
+      "TOOLTIP": "Withdraw request"
+    },
+    "CANCEL_APPROVED": {
+      "TITLE": "Cancel lesson",
+      "MESSAGE": "Cancel the approved lesson \"{{subject}}\" with {{tutor}} on {{date}}?",
+      "SUCCESS": "Lesson cancelled.",
+      "ERROR": "Error while cancelling the lesson.",
+      "TOOLTIP": "Cancel lesson"
     }
   },
   "SCHEDULE": {

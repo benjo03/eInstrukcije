@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
+import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Sort } from '@angular/material/sort';
 import { TranslateService } from '@ngx-translate/core';
@@ -17,6 +18,7 @@ import {
   lessonModeKey,
   lessonStatusKey,
 } from '../../../core/constants/lesson-constants';
+import { reservationStatusKey } from '../../../core/constants/reservation-constants';
 import { LessonsApiService } from '../../../api-services/lessons/lessons-api.service';
 import {
   LessonListItemDto,
@@ -59,12 +61,13 @@ export class StudentLessonsComponent
   private api = inject(LessonsApiService);
   private subjectsApi = inject(SubjectsApiService);
   private dialog = inject(MatDialog);
+  private router = inject(Router);
   private dialogHelper = inject(DialogHelperService);
   private translate = inject(TranslateService);
   private fb = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
 
-  displayedColumns: string[] = ['startTime', 'subject', 'tutor', 'duration', 'mode', 'status', 'actions'];
+  displayedColumns: string[] = ['startTime', 'subject', 'tutor', 'duration', 'mode', 'status', 'reservation', 'actions'];
 
   readonly statusOptions = LESSON_STATUS_OPTIONS;
   readonly modeOptions = LESSON_MODE_OPTIONS;
@@ -155,7 +158,8 @@ export class StudentLessonsComponent
           start: lesson.startTime,
           end: lesson.endTime,
           title: lesson.subjectName,
-          subtitle: lesson.tutorName,
+          // The reservation status is part of the label (and of the tooltip), so the student sees Pending, Approved, ...
+          subtitle: this.eventSubtitle(lesson),
           kind: lessonEventKind(lesson.mode),
           cancelled: lesson.status === LessonStatus.Cancelled,
         }));
@@ -202,6 +206,14 @@ export class StudentLessonsComponent
   }
 
   // === Week ===
+
+  private eventSubtitle(lesson: LessonListItemDto): string {
+    if (lesson.reservationStatus === null || lesson.reservationStatus === undefined) {
+      return lesson.tutorName;
+    }
+
+    return `${lesson.tutorName} · ${this.translate.instant(reservationStatusKey(lesson.reservationStatus))}`;
+  }
 
   onWeekChange(monday: Date): void {
     this.weekStart = monday;
@@ -313,7 +325,9 @@ export class StudentLessonsComponent
       .afterClosed()
       .subscribe((booked: boolean) => {
         if (booked) {
-          this.dialogHelper.showSuccess('DIALOGS.TITLES.SUCCESS', 'LESSONS.BOOK.SUCCESS').subscribe();
+          this.dialogHelper.showBookingRequested().subscribe((toReservations) => {
+            if (toReservations) void this.router.navigateByUrl('/student/reservations');
+          });
           this.reloadAll();
         }
       });

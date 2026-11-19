@@ -80,8 +80,8 @@ export class TutorProfileDialogComponent extends BaseComponent implements OnInit
       .afterClosed()
       .subscribe((booked: boolean) => {
         if (booked) {
-          this.dialogHelper.showSuccess('DIALOGS.TITLES.SUCCESS', 'LESSONS.BOOK.SUCCESS').subscribe(() => {
-            void this.router.navigateByUrl('/student/lessons');
+          this.dialogHelper.showBookingRequested().subscribe((toReservations) => {
+            void this.router.navigateByUrl(toReservations ? '/student/reservations' : '/student/lessons');
           });
         }
       });

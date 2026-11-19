@@ -4,6 +4,7 @@ import { StudentLayoutComponent } from './student-layout/student-layout.componen
 import { StudentDashboardComponent } from './student-dashboard/student-dashboard.component';
 import { StudentProfileComponent } from './student-profile/student-profile.component';
 import { StudentLessonsComponent } from './student-lessons/student-lessons.component';
+import { StudentReservationsComponent } from './student-reservations/student-reservations.component';
 
 // The parent 'student' route in app-routing-module.ts already requires auth + the student role (myAuthGuard).
 const routes: Routes = [
@@ -13,6 +14,7 @@ const routes: Routes = [
     children: [
       { path: '', component: StudentDashboardComponent, pathMatch: 'full' },
       { path: 'lessons', component: StudentLessonsComponent },
+      { path: 'reservations', component: StudentReservationsComponent },
       { path: 'profile', component: StudentProfileComponent },
       { path: '**', redirectTo: '' },
     ],

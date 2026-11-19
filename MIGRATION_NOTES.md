@@ -14,7 +14,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Student (+ StudentSubjects) | round 1 built, migration `wip-students` applied, live-tested (136 checked cases, all expected codes, no bug found; Tutor regression OK; see "Student backend: live test"), awaiting your OK | round 2a built (api-service + model with numeric enums, admin students list with live filter, sorting and paging, edit dialog, delete, menu and route `/admin/students`; `ng build` OK, see "Student frontend, round 2a"), awaiting browser test and your OK. Round 2b built (public registration `/student-registration`, student module `/student` with layout, dashboard, own profile with photo, default route for students; `ng build` OK, see "Student frontend, round 2b"), awaiting browser test and your OK | |
 | Graded extras (dark/light theme, customizable shortcuts) | - | Theme (D23) **built, awaiting browser test and your OK**: round 1 committed; rounds 2 (auth + public), 3 (admin layout, tutors, students, subjects, dialogs) and 4 (tutor + student panels) built, `ng build` OK, see "Theme, round 2 / 3 / 4" and the one browser test list "Browser test list: theme, all kept screens, both themes". Customizable shortcuts (D23) **built 2026-11-19, awaiting browser test and your OK**: `ng build --configuration development` OK, see "Customizable shortcuts (built 2026-11-19)" and "Browser test list: customizable shortcuts". | |
 | Lesson + Attendance | round 1 built (`dotnet build` OK: Lesson and Attendance entities, create, cancel, status, admin list, my lessons, tutor busy slots, delete rules for tutor, student, subject and tutor-subject; see "Lesson backend"), migration `wip-lessons` applied, **live test run on 2026-11-19 (all cases passed, no backend bug, see "Lesson backend: live test results"), awaiting your OK** | round 2a built (api-service + model with numeric enums, wall-clock time helper, `app-week-schedule` in SharedModule, theme tokens, translations; `ng build --configuration development` OK, no screen yet, see "Lesson frontend, round 2a"), approved and committed. Round 2b built (student side: `/student/lessons` with week view and list with live filter, sorting and paging, cancel, booking dialog with busy slots, entry points in the public tutor card and the dashboard, upcoming lessons on the dashboard, shortcut `Alt+W`; `ng build --configuration development` OK, see "Lesson frontend, round 2b"), awaiting browser test and your OK. Round 2c built (tutor side: `/tutor/schedule` with week view, list, cancel and mark Held / Missed, dashboard with today's and upcoming lessons; admin side: `/admin/lessons` list with 8 live filters, 6 sortable columns and cancel; shortcuts `Alt+W` for the tutor and `Alt+4` for the admin; `ng build --configuration development` OK, see "Lesson frontend, round 2c"), awaiting browser test and your OK | |
-| Reservation + Review | round 1 built (`dotnet build` OK: Reservation and Review entities, Pending reservation created with the lesson, approve, reject, `GET Reservations/me`, cancel hook, `UpdateStatus` needs Approved or Paid, payment hook seam, delete rules, seed; see "Reservation backend"), migration `wip-reservations` applied, **live test run on 2026-11-19 (see "Reservation backend: live test results"), one bug found and fixed (`GET Reservations/me` answered 500), awaiting your OK** | round 2a built (tutor side: api-service + model with numeric enums, `/tutor/reservations` with 7 live filters, 6 sortable columns, paging, approve and reject with confirm dialogs, pending-requests card on the dashboard, reservation badge in the tutor schedule list, shortcut `Alt+R`; `ng build --configuration development` OK, see "Reservation frontend, round 2a"), awaiting browser test and your OK. Round 2b (student side) todo | |
+| Reservation + Review | round 1 built (`dotnet build` OK: Reservation and Review entities, Pending reservation created with the lesson, approve, reject, `GET Reservations/me`, cancel hook, `UpdateStatus` needs Approved or Paid, payment hook seam, delete rules, seed; see "Reservation backend"), migration `wip-reservations` applied, **live test run on 2026-11-19 (see "Reservation backend: live test results"), one bug found and fixed (`GET Reservations/me` answered 500), awaiting your OK** | round 2a built (tutor side: api-service + model with numeric enums, `/tutor/reservations` with 7 live filters, 6 sortable columns, paging, approve and reject with confirm dialogs, pending-requests card on the dashboard, reservation badge in the tutor schedule list, shortcut `Alt+R`; `ng build --configuration development` OK, see "Reservation frontend, round 2a"), awaiting browser test and your OK (the browser test of 2a passed, you approved it). Round 2b built (student side: `/student/reservations` with 7 live filters, 6 sortable columns, paging, withdraw (Pending) and cancel (Approved) with confirm dialogs, reservation badge in `/student/lessons` list and week view, booking success text and link, dashboard card "My reservations", shortcut `Alt+R` for the student too, shared `app-reservation-status-badge`; `ng build --configuration development` OK, see "Reservation frontend, round 2b"), awaiting browser test and your OK. The Pay button comes with the Payment step | |
 | Payment + ReservationPayment (Stripe) | todo (must replace `NoReservationPaymentHook` and create payment records for the seeded Approved reservations, see "Reservation backend" and Technical debt) | todo | |
 | Chat (Message + SignalR) | todo | todo | |
 | Seed data + DataSeed endpoints | todo | - | |
@@ -2299,3 +2299,84 @@ The graded-list rules are met for this list: 7 filters, 2 sort parameters, 2 pag
 ### Not done in this round
 
 No student side (round 2b: my reservations for the student, the status in the student's lessons and the booking text). The dashboard count includes Pending rows that have expired (the backend has no "not expired" filter; the list shows them with the Expired badge). No payment step (Approved reservations cannot be paid yet; Payment step). Not tried in a browser (only built).
+
+## Reservation frontend, round 2b (built 2026-11-19, student side, awaiting browser test and your OK)
+
+Paths relative to `Market.Frontend/rs1-frontend-2025-26`. **No backend change, no migration, no new package, no git, no new api-service method** (the 2a `ReservationsApiService.listMy`, its model and `LessonsApiService.cancel` are reused). `ng build --configuration development`: OK, 0 errors (only the old Sass deprecation warnings and the NG8107 warning in `book-lesson-dialog.component.html`, not changed here).
+
+### What was built
+
+| Part | Files (under `src/app` unless noted) |
+|---|---|
+| Student screen `/student/reservations`, menu entry (icon `assignment_turned_in`, between Lessons and My profile) | `modules/student/student-reservations/` (`.ts`, `.html`, `.scss`), `student-module.ts`, `student-routing-module.ts`, `student-layout/student-layout.component.html` |
+| Shared badge (moves the status colours out of the tutor screens) | `modules/shared/components/reservation-status-badge/` (`app-reservation-status-badge`, inputs `status` and `expired`), declared and exported in `SharedModule`. Used by the tutor reservations screen, the tutor schedule list, the student reservations screen and the student lessons list. The duplicated `.status-N` and `.rstatus-N` blocks are removed from `tutor-reservations` and `tutor-schedule` SCSS |
+| Student lessons | `modules/student/student-lessons/`: new list column "Reservation" with the badge; the week block label and tooltip show "tutor · status" (Pending, Approved, ...) |
+| Booking success | `modules/shared/services/dialog-helper.service.ts`: new `showBookingRequested()` (success dialog with "Close" and "My reservations"). Used by the student lessons screen, the student dashboard and the public tutor profile dialog |
+| Dashboard card "My reservations" | `modules/student/student-dashboard/` (`.ts`, `.html`, `.scss`) |
+| Shortcut `Alt+R` | `core/services/shortcuts/shortcut.model.ts`, `shortcuts.service.ts` |
+| Translations | `public/i18n/bs.json`, `en.json`: `RESERVATIONS.STUDENT`, `RESERVATIONS.WITHDRAW`, `RESERVATIONS.CANCEL_APPROVED`, `STUDENT_PANEL.MENU.RESERVATIONS`, `LESSONS.BOOK.GO_TO_RESERVATIONS`; `LESSONS.BOOK.SUCCESS` changed to "Request sent, waiting for the tutor's approval." (bs: "Zahtjev je poslan, čeka se odobrenje instruktora.") |
+
+The component is declared in `StudentModule` (not standalone) and extends `BaseListPagedComponent`, like the tutor screen.
+
+### Student screen (`/student/reservations`)
+
+- `GET Reservations/me` with an explicit `ListMyReservationsRequest` (page size 10). **Live filter** (300 ms `debounceTime`, `distinctUntilChanged`, `switchMap`, no search button) on `Search`, `Status`, `SubjectId`, `Mode`, `Upcoming`, `DateFrom`, `DateTo`; every change resets the page to 1. `DateFrom` after `DateTo` shows the error text and sends nothing. The subject filter lists all subjects (`GET Subjects`, explicit request), as the student lessons screen does.
+- **Sorting by header click:** Status, LessonStart (column "Start"), Counterpart (column "Tutor"), Subject, Mode, Requested; `SortBy` and `SortDir` go to the backend. Default is the backend default (Status asc).
+- **Columns:** start, tutor name, subject, duration, mode, amount (estimate), requested, status badge (plus "Expired" when `isExpired`), actions.
+- **Cancel button** (`canCancel`): status Pending (not expired) or Approved, lesson still Scheduled and the start is in the future (Sarajevo time, D17). Pending: dialog "Withdraw request" (texts `RESERVATIONS.WITHDRAW`); Approved: dialog "Cancel lesson" (`RESERVATIONS.CANCEL_APPROVED`). On Yes: `LessonsApiService.cancel(lessonId)`, success dialog, reload. Errors (403, 404, 409) are shown with `extractApiErrorMessage` and the list reloads. **Paid rows have no button** (backend 409 `lesson.cancel.paid` until the Payment step). Rejected, Cancelled and expired rows have none either.
+- **Pay button:** not built. The template has a clearly marked comment in the actions cell ("PAYMENT STEP") for it.
+
+### Student lessons, booking, dashboard
+
+- `/student/lessons`: list column "Reservation" (badge from `reservationStatus`, empty without a reservation); week view: the block shows "tutor · Pending / Approved / ..." and the tooltip too. Rejected and Cancelled lessons behave as before (Cancelled is still drawn faded). The label is translated when the week is loaded, so after a language switch it updates on the next reload.
+- Booking: after a successful booking the dialog says "Request sent, waiting for the tutor's approval." with two buttons, "Close" and "My reservations" (goes to `/student/reservations`). From the public tutor card "Close" keeps the old behaviour (goes to `/student/lessons`).
+- Dashboard: card "My reservations (pending)" with `totalItems` of `GET Reservations/me` (`Status=0`, `PageSize=1`), link to `/student/reservations`; it reloads after a booking from the dashboard. The count includes expired Pending rows (same as the tutor card).
+
+### Shortcut
+
+`reservations` (`Alt+R`) is now available to a **tutor or a student** (`!isAdmin && (isTutor || isStudent)`), like `lessons`. Route by role: tutor to `/tutor/reservations`, student to `/student/reservations`. The default is unchanged, so the 14 defaults stay unique (grep: one `Alt+KeyR`). The action name is the same for both roles ("My reservations").
+
+### Theme (D23 / D27)
+
+No new token. The badge SCSS is the 2a one (existing `--app-*` tokens only). Grep for hex, `rgb(`, `white`, `black` in the new SCSS: 0 hits.
+
+### D25: list parameters compared with the backend
+
+| Screen / call | Backend endpoint | Parameters sent | Missing |
+|---|---|---|---|
+| Student reservations | `GET Reservations/me` (`Search`, `Status`, `SubjectId`, `Mode`, `DateFrom`, `DateTo`, `Upcoming`, `SortBy`, `SortDir`, `Paging`) | `search`, `status`, `subjectId`, `mode`, `upcoming`, `dateFrom`, `dateTo`, `sortBy`, `sortDir`, `paging.page`, `paging.pageSize` | **none** |
+| Sort columns | `SortFields` Status, LessonStart, Counterpart, Subject, Mode, Requested | all six (Counterpart = the tutor here) | none |
+| Dashboard card | `GET Reservations/me` | `status=0`, `paging.pageSize=1` | none (count only) |
+| Old `ReservationEndpoint GET student/{studentId}` | replaced in the backend round | `status`, `search`, `date` as `dateFrom` / `dateTo` | none |
+
+The graded-list rules are met: 7 filters, 2 sort parameters, 2 paging parameters, live filter without a button, header sorting.
+
+### Checklist items checked in this round
+
+- #21: grep for `localhost`, `http://`, `https://`, `toISOString` in the new folders: 0 hits.
+- #27: no new api-service method; the student screen calls only existing 1:1 methods (`listMy`, `cancel`).
+- #26 (frontend side): date-range check as in the backend validator; `SortBy` and `SortDir` only with accepted values.
+- D13: no new package. D23 / D27: see Theme.
+- #6 and #11 stay open (Payment step).
+
+### Browser test list (you run it; API with the Reservation migration running; seeded students have lessons and reservations)
+
+1. **Menu and shortcut:** log in as a student. The menu has "Reservations" between "Lessons" and "My profile". `Alt+R` opens `/student/reservations`; as a tutor it still opens `/tutor/reservations`; as admin it does nothing. `Alt+K` lists "My reservations" with the key for student and tutor, not for admin. A key already taken is refused in the settings dialog.
+2. **List:** columns start, tutor, subject, duration, mode, amount (estimate), requested, status. Default order Status asc.
+3. **Expired:** a Pending reservation whose lesson has started shows "Pending" and "Expired" and no cancel button.
+4. **Live filter:** type in the search box (tutor or subject): reload after about 300 ms, page 1, no button. Change Status, Subject, Mode, Time, Date from, Date to ("from" after "to" shows the error and sends nothing); Reset. Network: `GET /Reservations/me?search=...&status=...&subjectId=...&mode=...&upcoming=...&dateFrom=...&dateTo=...&sortBy=...&sortDir=...&paging.page=1&paging.pageSize=10`.
+5. **Sorting and paging:** click each header twice (Start, Tutor, Subject, Mode, Requested, Status): `sortBy` is `LessonStart`, `Counterpart`, `Subject`, `Mode`, `Requested`, `Status`, `sortDir` asc / desc. Page size selector and paging work.
+6. **Withdraw (Pending):** cancel icon, confirm dialog "Withdraw request" with tutor, subject, date; No does nothing; Yes: success dialog, the row becomes Cancelled, the slot is free for booking again.
+7. **Cancel (Approved):** approve a request as the tutor first, then as the student the cancel icon shows dialog "Cancel lesson"; Yes: row Cancelled.
+8. **Paid:** a Paid row (seed or SQL) has no cancel icon and no Pay button (comment only).
+9. **Backend errors:** open the list, let the tutor approve or reject the same request in another browser, then withdraw here: error dialog with the backend text and the list reloads.
+10. **Lessons:** `/student/lessons` list has the column "Reservation" with the badge; the week block shows "tutor · status" and the tooltip too; Rejected and Cancelled lessons look and behave as before.
+11. **Booking:** book a lesson (dashboard, lessons screen and public tutor card): the dialog says "Request sent, waiting for the tutor's approval." with "Close" and "My reservations"; the second goes to `/student/reservations` and the new Pending row is there; from the public card "Close" goes to `/student/lessons`.
+12. **Dashboard:** card "My reservations (pending)" shows the number of Pending requests (same as the list filtered by Pending) and links to the screen.
+13. **Tutor regression:** `/tutor/reservations` and the tutor schedule list show the same badges as before (Pending, Approved, Rejected, Expired) in both themes.
+14. **Role access:** a tutor or an admin opening `/student/reservations` is redirected by the guard.
+15. **Theme and language:** dark and light theme on the screen, badges, dialogs and dashboard card; bs and en texts for every label, dialog and error.
+
+### Not done in this round
+
+No Pay button and no payment (Payment step: the Pay button goes into the marked place, Stripe webhook is the only thing that sets Paid). No "not expired" filter for the dashboard count (the backend has none). Not tried in a browser (only built).

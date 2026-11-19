@@ -235,7 +235,9 @@ export class ShortcutsService {
         if (ctx.isAdmin) this.go('/admin/lessons');
         break;
       case 'reservations':
+        // One action for both roles (Alt+R), like Alt+W: the tutor's requests or the student's reservations.
         if (ctx.isTutor) this.go('/tutor/reservations');
+        else if (ctx.isStudent) this.go('/student/reservations');
         break;
     }
   }

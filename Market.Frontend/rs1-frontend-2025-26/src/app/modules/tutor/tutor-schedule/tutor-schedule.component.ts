@@ -16,7 +16,6 @@ import {
   lessonModeKey,
   lessonStatusKey,
 } from '../../../core/constants/lesson-constants';
-import { reservationStatusKey } from '../../../core/constants/reservation-constants';
 import { LessonsApiService } from '../../../api-services/lessons/lessons-api.service';
 import {
   LessonListItemDto,
@@ -71,7 +70,6 @@ export class TutorScheduleComponent
   readonly statusKey = lessonStatusKey;
   readonly modeKey = lessonModeKey;
   readonly LessonStatus = LessonStatus;
-  readonly reservationStatusKey = reservationStatusKey;
 
   /** Only the subjects this tutor teaches, one option per subject. */
   subjects: { id: number; name: string }[] = [];
