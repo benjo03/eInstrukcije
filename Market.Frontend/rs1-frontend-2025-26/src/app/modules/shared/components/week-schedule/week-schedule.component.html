@@ -1,0 +1,120 @@
+<div class="ws">
+  <div class="ws-toolbar">
+    <div class="ws-nav">
+      <button type="button" mat-icon-button (click)="previousWeek()"
+              [attr.aria-label]="'SCHEDULE.PREVIOUS_WEEK' | translate"
+              [matTooltip]="'SCHEDULE.PREVIOUS_WEEK' | translate">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button type="button" mat-stroked-button (click)="today()">
+        {{ 'SCHEDULE.TODAY' | translate }}
+      </button>
+      <button type="button" mat-icon-button (click)="nextWeek()"
+              [attr.aria-label]="'SCHEDULE.NEXT_WEEK' | translate"
+              [matTooltip]="'SCHEDULE.NEXT_WEEK' | translate">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <h3 class="ws-range">
+      {{ currentWeek() | date: 'dd.MM.' }} - {{ weekEnd() | date: 'dd.MM.yyyy' }}
+    </h3>
+
+    <div class="ws-legend">
+      <span class="ws-legend-item"><span class="ws-swatch is-online"></span>{{ 'LESSONS.MODE.ONLINE' | translate }}</span>
+      <span class="ws-legend-item"><span class="ws-swatch is-inperson"></span>{{ 'LESSONS.MODE.IN_PERSON' | translate }}</span>
+      @if (busy().length) {
+        <span class="ws-legend-item"><span class="ws-swatch is-busy"></span>{{ 'SCHEDULE.BUSY' | translate }}</span>
+      }
+    </div>
+  </div>
+
+  @if (selectable()) {
+    <div class="ws-selection" role="status">
+      @if (!selection()) {
+        <mat-icon>touch_app</mat-icon>
+        <span>{{ 'SCHEDULE.HINT_START' | translate }}</span>
+      } @else if (!selection()!.end) {
+        <mat-icon>touch_app</mat-icon>
+        <span>
+          {{ 'SCHEDULE.HINT_END' | translate: { start: (selection()!.start | date: 'dd.MM.yyyy HH:mm') } }}
+        </span>
+        <button type="button" mat-button (click)="clearSelection()">{{ 'SCHEDULE.CLEAR' | translate }}</button>
+      } @else {
+        <mat-icon>event_available</mat-icon>
+        <span>
+          {{ 'SCHEDULE.SELECTED' | translate: {
+            date: (selection()!.start | date: 'dd.MM.yyyy'),
+            from: (selection()!.start | date: 'HH:mm'),
+            to: (selection()!.end | date: 'HH:mm')
+          } }}
+        </span>
+        <button type="button" mat-button (click)="clearSelection()">{{ 'SCHEDULE.CLEAR' | translate }}</button>
+      }
+    </div>
+  }
+
+  <div class="ws-scroll">
+    <div class="ws-grid">
+      <div class="ws-head">
+        <div class="ws-corner"></div>
+        @for (day of days(); track day.dayKey) {
+          <div class="ws-day-head" [class.is-today]="day.isToday">
+            <span class="ws-day-name">{{ 'SCHEDULE.DAYS.' + day.dayKey | translate }}</span>
+            <span class="ws-day-date">{{ day.date | date: 'dd.MM.' }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="ws-body">
+        <div class="ws-times">
+          @for (row of timeRows; track $index) {
+            <div class="ws-time">{{ row.label }}</div>
+          }
+        </div>
+
+        @for (day of days(); track day.dayKey) {
+          <div class="ws-day" [class.is-today]="day.isToday">
+            @for (slot of day.slots; track slot.start.getTime()) {
+              @if (selectable()) {
+                <button type="button" class="ws-slot"
+                        [class.is-past]="slot.past"
+                        [class.is-busy]="slot.busy"
+                        [class.is-selected]="slot.selected"
+                        [class.is-half]="slot.start.getMinutes() === 30"
+                        [disabled]="slot.disabled"
+                        [attr.aria-label]="slot.label"
+                        [attr.aria-pressed]="slot.selected"
+                        (click)="onSlotClick(slot)"></button>
+              } @else {
+                <div class="ws-slot is-static"
+                     [class.is-past]="slot.past"
+                     [class.is-busy]="slot.busy"
+                     [class.is-half]="slot.start.getMinutes() === 30"></div>
+              }
+            }
+
+            @for (item of day.events; track item.event.id) {
+              <button type="button" class="ws-event"
+                      [class.is-online]="item.event.kind === 'online'"
+                      [class.is-inperson]="item.event.kind === 'inPerson'"
+                      [class.is-cancelled]="item.event.cancelled"
+                      [style.top.%]="item.topPercent"
+                      [style.height.%]="item.heightPercent"
+                      [style.left.%]="item.leftPercent"
+                      [style.width.%]="item.widthPercent"
+                      [attr.title]="item.event.title + (item.event.subtitle ? ' - ' + item.event.subtitle : '') + ' (' + item.timeLabel + ')'"
+                      (click)="onEventClick(item)">
+                <span class="ws-event-time">{{ item.timeLabel }}</span>
+                <span class="ws-event-title">{{ item.event.title }}</span>
+                @if (item.event.subtitle) {
+                  <span class="ws-event-sub">{{ item.event.subtitle }}</span>
+                }
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

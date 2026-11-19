@@ -1,0 +1,276 @@
+// Week schedule. Colours: --app-* tokens (see _theme-tokens.scss, "Week schedule") and --mat-sys-* only (D23/D27).
+
+:host {
+  display: block;
+  --ws-row-h: 28px;
+  --ws-time-w: 56px;
+  --ws-rows: 26;
+}
+
+.ws {
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  box-shadow: var(--app-shadow-card);
+  padding: 12px;
+  color: var(--app-text);
+}
+
+.ws-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+.ws-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ws-range {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--app-text-strong);
+}
+
+.ws-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--app-text-secondary);
+}
+
+.ws-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ws-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--app-border);
+
+  &.is-online {
+    background: var(--app-sched-online-bg);
+    border-color: var(--app-sched-online-border);
+  }
+
+  &.is-inperson {
+    background: var(--app-sched-inperson-bg);
+    border-color: var(--app-sched-inperson-border);
+  }
+
+  &.is-busy {
+    background: var(--app-sched-busy-bg);
+  }
+}
+
+.ws-selection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--app-primary-lighter);
+  color: var(--app-selected-text);
+  font-size: 0.9rem;
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.ws-scroll {
+  overflow-x: auto;
+}
+
+.ws-grid {
+  min-width: 720px;
+}
+
+.ws-head,
+.ws-body {
+  display: grid;
+  grid-template-columns: var(--ws-time-w) repeat(7, minmax(0, 1fr));
+}
+
+.ws-day-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 2px;
+  border-left: 1px solid var(--app-sched-grid-line);
+  border-bottom: 1px solid var(--app-sched-grid-line);
+  background: var(--app-table-head-bg);
+  color: var(--app-text-strong);
+
+  &.is-today {
+    background: var(--app-primary-lighter);
+    color: var(--app-selected-text);
+    font-weight: 700;
+  }
+}
+
+.ws-day-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ws-day-date {
+  font-size: 0.75rem;
+  color: var(--app-text-secondary);
+}
+
+.ws-times {
+  display: grid;
+  grid-template-rows: repeat(var(--ws-rows), var(--ws-row-h));
+}
+
+.ws-time {
+  height: var(--ws-row-h);
+  padding-right: 6px;
+  font-size: 0.72rem;
+  line-height: 1;
+  text-align: right;
+  color: var(--app-text-muted);
+  transform: translateY(-0.4em);
+}
+
+.ws-day {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(var(--ws-rows), var(--ws-row-h));
+  border-left: 1px solid var(--app-sched-grid-line);
+
+  &.is-today {
+    background: var(--app-sched-today-bg);
+  }
+}
+
+.ws-slot {
+  display: block;
+  width: 100%;
+  height: var(--ws-row-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--app-sched-grid-line);
+  background: transparent;
+  cursor: pointer;
+
+  &.is-half {
+    border-top-style: dashed;
+  }
+
+  &.is-past {
+    background: var(--app-surface-disabled);
+    opacity: 0.6;
+  }
+
+  &.is-busy {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--app-sched-busy-bg),
+      var(--app-sched-busy-bg) 6px,
+      var(--app-sched-busy-stripe) 6px,
+      var(--app-sched-busy-stripe) 12px
+    );
+  }
+
+  &:disabled,
+  &.is-static {
+    cursor: default;
+  }
+
+  &:not(:disabled):not(.is-static):hover {
+    background: var(--app-surface-hover);
+  }
+
+  &:not(.is-static):focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: -2px;
+  }
+
+  &.is-selected {
+    background: var(--app-sched-selected-bg);
+    box-shadow: inset 3px 0 0 var(--app-sched-selected-border);
+  }
+}
+
+.ws-event {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 18px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 2px 6px;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: var(--app-card-bg);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+
+  &.is-online {
+    background: var(--app-sched-online-bg);
+    border-color: var(--app-sched-online-border);
+  }
+
+  &.is-inperson {
+    background: var(--app-sched-inperson-bg);
+    border-color: var(--app-sched-inperson-border);
+  }
+
+  &.is-cancelled {
+    opacity: 0.55;
+
+    .ws-event-title {
+      text-decoration: line-through;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-primary);
+    outline-offset: 1px;
+  }
+}
+
+.ws-event-time {
+  color: var(--app-text-secondary);
+  font-size: 0.7rem;
+}
+
+.ws-event-title {
+  font-weight: 600;
+}
+
+.ws-event-sub {
+  color: var(--app-text-secondary);
+}
+
+@media (max-width: 600px) {
+  .ws {
+    padding: 8px;
+  }
+
+  .ws-legend {
+    margin-left: 0;
+  }
+}

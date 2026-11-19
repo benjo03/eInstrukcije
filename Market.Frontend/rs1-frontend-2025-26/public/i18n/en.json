@@ -636,6 +636,50 @@
     "LIGHT": "Light theme",
     "DARK": "Dark theme"
   },
+  "LESSONS": {
+    "TITLE": "Lessons",
+    "STATUS": {
+      "SCHEDULED": "Scheduled",
+      "HELD": "Held",
+      "MISSED": "Missed",
+      "CANCELLED": "Cancelled"
+    },
+    "MODE": {
+      "ONLINE": "Online",
+      "IN_PERSON": "In person"
+    },
+    "FIELDS": {
+      "SUBJECT": "Subject",
+      "TUTOR": "Tutor",
+      "STUDENT": "Student",
+      "START": "Start",
+      "END": "End",
+      "DURATION": "Duration",
+      "STATUS": "Status",
+      "MODE": "Mode",
+      "DATE": "Date",
+      "MINUTES": "{{count}} min"
+    }
+  },
+  "SCHEDULE": {
+    "PREVIOUS_WEEK": "Previous week",
+    "NEXT_WEEK": "Next week",
+    "TODAY": "Today",
+    "BUSY": "Busy",
+    "DAYS": {
+      "MON": "Mon",
+      "TUE": "Tue",
+      "WED": "Wed",
+      "THU": "Thu",
+      "FRI": "Fri",
+      "SAT": "Sat",
+      "SUN": "Sun"
+    },
+    "HINT_START": "Click a free slot to choose the start of the lesson.",
+    "HINT_END": "Start: {{start}}. Click the last slot of the lesson to choose the end.",
+    "SELECTED": "{{date}}, {{from}} - {{to}}",
+    "CLEAR": "Clear"
+  },
   "COMMON": {
     "YES": "Yes",
     "NO": "No",

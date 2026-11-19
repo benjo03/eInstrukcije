@@ -130,6 +130,18 @@
   --app-reg-disabled: #b0bec5;
   --app-reg-muted: #6c757d;
   --app-reg-icon-hover: #17a2b8;
+
+  // ---- Week schedule (lessons calendar) ----
+  --app-sched-online-bg: rgba(66, 165, 245, 0.22);
+  --app-sched-online-border: #42a5f5;
+  --app-sched-inperson-bg: rgba(102, 187, 106, 0.25);
+  --app-sched-inperson-border: #43a047;
+  --app-sched-busy-bg: #e6eaef;
+  --app-sched-busy-stripe: #d5dbe3;
+  --app-sched-selected-bg: rgba(73, 118, 181, 0.32);
+  --app-sched-selected-border: #4976b5;
+  --app-sched-grid-line: #e3e8ef;
+  --app-sched-today-bg: rgba(73, 118, 181, 0.06);
 }
 
 :root.theme-dark {
@@ -212,6 +224,17 @@
   --app-reg-card-bg: #1e2530;
   --app-reg-disabled: #3a4255;
   --app-reg-muted: #8891a0;
+
+  --app-sched-online-bg: rgba(66, 165, 245, 0.28);
+  --app-sched-online-border: #64b5f6;
+  --app-sched-inperson-bg: rgba(102, 187, 106, 0.28);
+  --app-sched-inperson-border: #81c784;
+  --app-sched-busy-bg: #2a3141;
+  --app-sched-busy-stripe: #343c50;
+  --app-sched-selected-bg: rgba(143, 179, 230, 0.35);
+  --app-sched-selected-border: #8fb3e6;
+  --app-sched-grid-line: #333b4e;
+  --app-sched-today-bg: rgba(143, 179, 230, 0.08);
 }
 
 // Angular Material follows color-scheme (mat.theme() uses light-dark()).

@@ -636,6 +636,50 @@
     "LIGHT": "Svijetla tema",
     "DARK": "Tamna tema"
   },
+  "LESSONS": {
+    "TITLE": "Časovi",
+    "STATUS": {
+      "SCHEDULED": "Zakazan",
+      "HELD": "Održan",
+      "MISSED": "Propušten",
+      "CANCELLED": "Otkazan"
+    },
+    "MODE": {
+      "ONLINE": "Online",
+      "IN_PERSON": "Uživo"
+    },
+    "FIELDS": {
+      "SUBJECT": "Predmet",
+      "TUTOR": "Instruktor",
+      "STUDENT": "Student",
+      "START": "Početak",
+      "END": "Kraj",
+      "DURATION": "Trajanje",
+      "STATUS": "Status",
+      "MODE": "Način",
+      "DATE": "Datum",
+      "MINUTES": "{{count}} min"
+    }
+  },
+  "SCHEDULE": {
+    "PREVIOUS_WEEK": "Prethodna sedmica",
+    "NEXT_WEEK": "Sljedeća sedmica",
+    "TODAY": "Danas",
+    "BUSY": "Zauzeto",
+    "DAYS": {
+      "MON": "Pon",
+      "TUE": "Uto",
+      "WED": "Sri",
+      "THU": "Čet",
+      "FRI": "Pet",
+      "SAT": "Sub",
+      "SUN": "Ned"
+    },
+    "HINT_START": "Kliknite slobodan termin da odaberete početak časa.",
+    "HINT_END": "Početak: {{start}}. Kliknite posljednji termin časa da odaberete kraj.",
+    "SELECTED": "{{date}}, {{from}} - {{to}}",
+    "CLEAR": "Poništi"
+  },
   "COMMON": {
     "YES": "Da",
     "NO": "Ne",
