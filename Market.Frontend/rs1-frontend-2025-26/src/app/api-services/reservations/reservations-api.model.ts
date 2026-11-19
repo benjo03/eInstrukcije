@@ -1,6 +1,7 @@
 import { BasePagedQuery } from '../../core/models/paging/base-paged-query';
 import { PageResult } from '../../core/models/paging/page-result';
 import { DateOnlyString, LessonMode, LessonStatus, WallClockString } from '../lessons/lessons-api.model';
+import type { ReservationPaymentStatus } from '../payments/payments-api.model';
 
 // === ENUMS ===
 // The API has no string enum converter: enums are numbers in the requests and in the responses.
@@ -76,6 +77,9 @@ export interface ReservationListItemDto {
   durationMinutes: number;
   /** Price of the lesson (hourly rate x minutes / 60), calculated by the backend. */
   amount: number;
+
+  /** Status of the reservation's payment; null when it has none (Pending, Rejected, ...). Set only by the Stripe webhook. */
+  paymentStatus?: ReservationPaymentStatus | null;
 }
 
 export type ListMyReservationsResponse = PageResult<ReservationListItemDto>;

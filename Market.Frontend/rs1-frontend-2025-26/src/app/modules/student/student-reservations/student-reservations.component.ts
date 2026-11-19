@@ -17,6 +17,7 @@ import {
   RESERVATION_STATUS_OPTIONS,
 } from '../../../core/constants/reservation-constants';
 import { LessonMode, LessonStatus } from '../../../api-services/lessons/lessons-api.model';
+import { ReservationPaymentStatus } from '../../../api-services/payments/payments-api.model';
 import { LessonsApiService } from '../../../api-services/lessons/lessons-api.service';
 import { parseWallClock, sarajevoNow } from '../../../api-services/lessons/lesson-time';
 import {
@@ -43,8 +44,10 @@ function dateRange(group: AbstractControl): ValidationErrors | null {
 /**
  * Reservations of the student (GET Reservations/me): backend paging, backend filters (live, debounced)
  * and header sorting. Same list as the tutor screen, the counterpart is the tutor.
- * A Pending request can be withdrawn and an Approved lesson cancelled (PUT Lessons/{id}/cancel) while it has
- * not started; the backend checks every rule again and its error text is shown.
+ * A Pending request can be withdrawn and an Approved or Paid lesson cancelled (PUT Lessons/{id}/cancel) while it has
+ * not started (a Paid one is refunded in full); the backend checks every rule again and its error text is shown
+ * (for example a refund failure 409 or payment.refund.tutorPaid). An Approved lesson with a Pending or Failed
+ * payment can be paid in the pay dialog.
  */
 @Component({
   selector: 'app-student-reservations',
@@ -73,6 +76,7 @@ export class StudentReservationsComponent
     'amount',
     'requested',
     'status',
+    'payment',
     'actions',
   ];
 
@@ -207,25 +211,69 @@ export class StudentReservationsComponent
 
   // === Actions ===
 
+  /** The lesson is still Scheduled and has not started (Sarajevo time). */
+  private isFutureScheduled(row: ReservationListItemDto): boolean {
+    const start = parseWallClock(row.startTime);
+    return row.lessonStatus === LessonStatus.Scheduled && !!start && start.getTime() > sarajevoNow().getTime();
+  }
+
   /**
-   * Pending (not expired) or Approved, the lesson still Scheduled and not started (Sarajevo time).
-   * Paid is not offered: the backend answers 409 lesson.cancel.paid until the Payment step.
-   * The backend checks every rule again.
+   * Pending (not expired), Approved or Paid, the lesson still Scheduled and not started (Sarajevo time).
+   * A Paid cancel is refunded in full by the backend. The backend checks every rule again.
    */
   canCancel(row: ReservationListItemDto): boolean {
-    const start = parseWallClock(row.startTime);
     return (
-      (row.status === ReservationStatus.Pending || row.status === ReservationStatus.Approved) &&
+      (row.status === ReservationStatus.Pending ||
+        row.status === ReservationStatus.Approved ||
+        row.status === ReservationStatus.Paid) &&
       !row.isExpired &&
-      row.lessonStatus === LessonStatus.Scheduled &&
-      !!start &&
-      start.getTime() > sarajevoNow().getTime()
+      this.isFutureScheduled(row)
     );
   }
 
-  /** Tooltip and dialog texts differ: a Pending request is withdrawn, an Approved lesson is cancelled. */
+  /**
+   * Approved, not expired, the lesson in the future and the payment Pending or Failed ("Retry" for Failed).
+   * The status is only changed by the Stripe webhook; the backend checks every rule again when the intent is created.
+   */
+  canPay(row: ReservationListItemDto): boolean {
+    return (
+      row.status === ReservationStatus.Approved &&
+      !row.isExpired &&
+      this.isFutureScheduled(row) &&
+      (row.paymentStatus === ReservationPaymentStatus.Pending || row.paymentStatus === ReservationPaymentStatus.Failed)
+    );
+  }
+
+  isRetry(row: ReservationListItemDto): boolean {
+    return row.paymentStatus === ReservationPaymentStatus.Failed;
+  }
+
+  /** Tooltip and dialog texts differ: a Pending request is withdrawn, an Approved lesson is cancelled, a Paid one is cancelled with a refund. */
   cancelKey(row: ReservationListItemDto): string {
-    return row.status === ReservationStatus.Pending ? 'RESERVATIONS.WITHDRAW' : 'RESERVATIONS.CANCEL_APPROVED';
+    switch (row.status) {
+      case ReservationStatus.Pending:
+        return 'RESERVATIONS.WITHDRAW';
+      case ReservationStatus.Paid:
+        return 'RESERVATIONS.CANCEL_PAID';
+      default:
+        return 'RESERVATIONS.CANCEL_APPROVED';
+    }
+  }
+
+  onPay(row: ReservationListItemDto): void {
+    this.dialogHelper
+      .openPayDialog({
+        reservationId: row.id,
+        subjectName: row.subjectName,
+        tutorName: row.tutorName,
+        dateText: this.dateText(row),
+        retry: this.isRetry(row),
+      })
+      .subscribe((reload) => {
+        if (reload) {
+          this.loadPagedData();
+        }
+      });
   }
 
   onCancel(row: ReservationListItemDto): void {

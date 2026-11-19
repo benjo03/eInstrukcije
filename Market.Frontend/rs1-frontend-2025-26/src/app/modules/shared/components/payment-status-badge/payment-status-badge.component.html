@@ -1,0 +1,3 @@
+@if (status !== null && status !== undefined) {
+  <span class="status" [ngClass]="'status-' + status">{{ statusKey(status) | translate }}</span>
+}

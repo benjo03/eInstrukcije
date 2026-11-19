@@ -1,0 +1,98 @@
+<h2 mat-dialog-title>{{ (data.retry ? 'PAYMENTS.PAY.TITLE_RETRY' : 'PAYMENTS.PAY.TITLE') | translate }}</h2>
+
+<mat-dialog-content>
+  <div class="summary">
+    <div class="summary-line"><mat-icon>school</mat-icon><span>{{ data.subjectName }} · {{ data.tutorName }}</span></div>
+    <div class="summary-line"><mat-icon>event</mat-icon><span>{{ data.dateText }}</span></div>
+    @if (intent) {
+      <div class="summary-line amount">
+        <mat-icon>payments</mat-icon>
+        <span>{{ 'PAYMENTS.PAY.AMOUNT' | translate }}: <strong>{{ intent.amount | number: '1.2-2' }} {{ intent.currency }}</strong></span>
+      </div>
+    }
+  </div>
+
+  @if (state === 'loading') {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <p class="status-text">{{ 'PAYMENTS.PAY.LOADING' | translate }}</p>
+  }
+
+  @if (state === 'loadError') {
+    <div class="message error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorMessage }}</span>
+    </div>
+  }
+
+  <!-- Stripe's Payment Element is mounted here; it stays in the DOM and is only hidden while it is not the active step. -->
+  <div class="payment-form" [class.hidden]="state !== 'ready' && state !== 'submitting'">
+    <div #paymentMount class="payment-mount"></div>
+
+    @if (errorMessage && (state === 'ready' || state === 'submitting')) {
+      <div class="message error" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+  </div>
+
+  @if (state === 'submitting') {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (state === 'confirming') {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <p class="status-text">{{ 'PAYMENTS.PAY.CONFIRMING' | translate }}</p>
+  }
+
+  @if (state === 'success') {
+    <div class="message success">
+      <mat-icon>check_circle</mat-icon>
+      <span>{{ 'PAYMENTS.PAY.SUCCESS' | translate }}</span>
+    </div>
+  }
+
+  @if (state === 'failed') {
+    <div class="message error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ 'PAYMENTS.PAY.FAILED' | translate }}@if (failureReason) {: {{ failureReason }}}</span>
+    </div>
+  }
+
+  @if (state === 'timeout') {
+    <div class="message neutral">
+      <mat-icon>hourglass_top</mat-icon>
+      <span>{{ 'PAYMENTS.PAY.TIMEOUT' | translate }}</span>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @switch (state) {
+    @case ('ready') {
+      <button mat-button type="button" (click)="close()">{{ 'PAYMENTS.PAY.CANCEL' | translate }}</button>
+      <button mat-flat-button color="primary" type="button" (click)="onSubmit()" [disabled]="!canSubmit">
+        <mat-icon>lock</mat-icon>
+        {{ 'PAYMENTS.PAY.SUBMIT' | translate }}
+      </button>
+    }
+    @case ('submitting') {
+      <button mat-button type="button" disabled>{{ 'PAYMENTS.PAY.CANCEL' | translate }}</button>
+      <button mat-flat-button color="primary" type="button" disabled>
+        <mat-icon>lock</mat-icon>
+        {{ 'PAYMENTS.PAY.SUBMIT' | translate }}
+      </button>
+    }
+    @case ('failed') {
+      <button mat-button type="button" (click)="close()">{{ 'PAYMENTS.PAY.CLOSE' | translate }}</button>
+      <button mat-flat-button color="primary" type="button" (click)="start()">{{ 'PAYMENTS.PAY.TRY_AGAIN' | translate }}</button>
+    }
+    @case ('loadError') {
+      <button mat-button type="button" (click)="close()">{{ 'PAYMENTS.PAY.CLOSE' | translate }}</button>
+      <button mat-flat-button color="primary" type="button" (click)="start()">{{ 'PAYMENTS.PAY.TRY_AGAIN' | translate }}</button>
+    }
+    @default {
+      <button mat-button type="button" (click)="close()">{{ 'PAYMENTS.PAY.CLOSE' | translate }}</button>
+    }
+  }
+</mat-dialog-actions>

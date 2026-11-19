@@ -130,17 +130,27 @@
         </td>
       </ng-container>
 
+      <ng-container matColumnDef="payment">
+        <th mat-header-cell *matHeaderCellDef>{{ 'PAYMENTS.FIELDS.PAYMENT' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          <app-payment-status-badge [status]="row.paymentStatus"></app-payment-status-badge>
+        </td>
+      </ng-container>
+
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>{{ 'LESSONS.MY.ACTIONS' | translate }}</th>
         <td mat-cell *matCellDef="let row">
+          <!-- Pay: Approved, not expired, future lesson, payment Pending or Failed ("Retry"). The payment status is
+               only changed by the verified Stripe webhook, never by the client. -->
+          <button mat-flat-button color="primary" class="pay-button" *ngIf="canPay(row)" (click)="onPay(row)">
+            <mat-icon>credit_card</mat-icon>
+            {{ (isRetry(row) ? 'PAYMENTS.PAY.RETRY' : 'PAYMENTS.PAY.BUTTON') | translate }}
+          </button>
           <button mat-icon-button color="warn" *ngIf="canCancel(row)" (click)="onCancel(row)"
                   [attr.aria-label]="(cancelKey(row) + '.TOOLTIP') | translate"
                   [matTooltip]="(cancelKey(row) + '.TOOLTIP') | translate">
             <mat-icon>cancel</mat-icon>
           </button>
-          <!-- PAYMENT STEP: the "Pay" button for an Approved reservation goes here (Stripe checkout; the status
-               is only changed by the verified webhook, never by the client). Not built yet. A Paid row shows no
-               cancel button either (the backend answers 409 lesson.cancel.paid). -->
         </td>
       </ng-container>
 

@@ -836,6 +836,43 @@
       "SUCCESS": "Lesson cancelled.",
       "ERROR": "Error while cancelling the lesson.",
       "TOOLTIP": "Cancel lesson"
+    },
+    "CANCEL_PAID": {
+      "TITLE": "Cancel paid lesson",
+      "MESSAGE": "Cancel the paid lesson \"{{subject}}\" with {{tutor}} on {{date}}? The money will be refunded in full.",
+      "SUCCESS": "Lesson cancelled. The money will be refunded in full.",
+      "ERROR": "Error while cancelling the lesson.",
+      "TOOLTIP": "Cancel lesson (full refund)"
+    }
+  },
+  "PAYMENTS": {
+    "FIELDS": {
+      "PAYMENT": "Payment"
+    },
+    "STATUS": {
+      "PENDING": "Awaiting payment",
+      "SUCCEEDED": "Paid",
+      "FAILED": "Failed",
+      "REFUNDED": "Refunded",
+      "CANCELLED": "Cancelled"
+    },
+    "PAY": {
+      "BUTTON": "Pay",
+      "RETRY": "Retry",
+      "TITLE": "Pay for the lesson",
+      "TITLE_RETRY": "Retry the payment",
+      "AMOUNT": "Amount",
+      "LOADING": "Preparing the payment...",
+      "SUBMIT": "Pay now",
+      "CANCEL": "Cancel",
+      "CLOSE": "Close",
+      "TRY_AGAIN": "Try again",
+      "CONFIRMING": "Confirming payment...",
+      "SUCCESS": "Payment successful. Thank you!",
+      "FAILED": "The payment failed",
+      "TIMEOUT": "Payment received, confirmation is taking longer. Check My payments.",
+      "ERROR_START": "The payment could not be started. Please try again.",
+      "ERROR_CONFIRM": "The payment was not completed. Please check the card details and try again."
     }
   },
   "SCHEDULE": {

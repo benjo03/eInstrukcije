@@ -2,7 +2,8 @@
 
 import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { map, Observable } from 'rxjs';
+import { from, map, Observable, switchMap } from 'rxjs';
+import type { PayDialogData } from '../../student/pay-dialog/pay-dialog.component';
 import { TranslateService } from '@ngx-translate/core';
 import { DialogConfig, DialogType, DialogButton, DialogResult } from '../models/dialog-config.model';
 import {FitConfirmDialogComponent} from '../components/fit-confirm-dialog/fit-confirm-dialog.component';
@@ -78,6 +79,28 @@ export class DialogHelperService {
         { type: DialogButton.YES, color: 'primary', translationKey: 'LESSONS.BOOK.GO_TO_RESERVATIONS' }
       ]
     }).pipe(map((result) => result?.button === DialogButton.YES));
+  }
+
+  /**
+   * Opens the student's pay dialog (Stripe Payment Element). Emits true when the reservation list should be
+   * reloaded (the card was accepted), false otherwise. The component is loaded on demand so that Stripe.js
+   * stays out of the main bundle; it is declared in StudentModule, which is already loaded when this is called.
+   */
+  openPayDialog(data: PayDialogData): Observable<boolean> {
+    return from(import('../../student/pay-dialog/pay-dialog.component')).pipe(
+      switchMap(({ PayDialogComponent }) =>
+        this.dialog
+          .open<unknown, PayDialogData, boolean>(PayDialogComponent, {
+            width: '520px',
+            maxWidth: '95vw',
+            autoFocus: false,
+            disableClose: true,
+            data,
+          })
+          .afterClosed()
+      ),
+      map((reload) => reload === true)
+    );
   }
 
   /**

@@ -836,6 +836,43 @@
       "SUCCESS": "Čas je otkazan.",
       "ERROR": "Greška pri otkazivanju časa.",
       "TOOLTIP": "Otkaži čas"
+    },
+    "CANCEL_PAID": {
+      "TITLE": "Otkaži plaćeni čas",
+      "MESSAGE": "Otkazati plaćeni čas \"{{subject}}\" kod instruktora {{tutor}} dana {{date}}? Novac će biti vraćen u cijelosti.",
+      "SUCCESS": "Čas je otkazan. Novac će biti vraćen u cijelosti.",
+      "ERROR": "Greška pri otkazivanju časa.",
+      "TOOLTIP": "Otkaži čas (potpuni povrat novca)"
+    }
+  },
+  "PAYMENTS": {
+    "FIELDS": {
+      "PAYMENT": "Plaćanje"
+    },
+    "STATUS": {
+      "PENDING": "Čeka plaćanje",
+      "SUCCEEDED": "Plaćeno",
+      "FAILED": "Neuspjelo",
+      "REFUNDED": "Vraćeno",
+      "CANCELLED": "Otkazano"
+    },
+    "PAY": {
+      "BUTTON": "Plati",
+      "RETRY": "Pokušaj ponovo",
+      "TITLE": "Plaćanje časa",
+      "TITLE_RETRY": "Ponovni pokušaj plaćanja",
+      "AMOUNT": "Iznos",
+      "LOADING": "Priprema plaćanja...",
+      "SUBMIT": "Plati sada",
+      "CANCEL": "Odustani",
+      "CLOSE": "Zatvori",
+      "TRY_AGAIN": "Pokušaj ponovo",
+      "CONFIRMING": "Potvrda plaćanja...",
+      "SUCCESS": "Plaćanje je uspješno. Hvala!",
+      "FAILED": "Plaćanje nije uspjelo",
+      "TIMEOUT": "Plaćanje je primljeno, potvrda traje duže. Provjerite Moja plaćanja.",
+      "ERROR_START": "Plaćanje nije moguće pokrenuti. Pokušajte ponovo.",
+      "ERROR_CONFIRM": "Plaćanje nije završeno. Provjerite podatke o kartici i pokušajte ponovo."
     }
   },
   "SCHEDULE": {

@@ -17,6 +17,7 @@ import { ShortcutsHelpDialogComponent } from './components/shortcuts-help-dialog
 
 import { WeekScheduleComponent } from './components/week-schedule/week-schedule.component';
 import { ReservationStatusBadgeComponent } from './components/reservation-status-badge/reservation-status-badge.component';
+import { PaymentStatusBadgeComponent } from './components/payment-status-badge/payment-status-badge.component';
 import { BookLessonDialogComponent } from './components/book-lesson-dialog/book-lesson-dialog.component';
 
 @NgModule({
@@ -33,6 +34,7 @@ import { BookLessonDialogComponent } from './components/book-lesson-dialog/book-
     WeekScheduleComponent,
     BookLessonDialogComponent,
     ReservationStatusBadgeComponent,
+    PaymentStatusBadgeComponent,
     ApiUrlPipe
   ],
   imports: [
@@ -59,6 +61,7 @@ import { BookLessonDialogComponent } from './components/book-lesson-dialog/book-
     WeekScheduleComponent,
     BookLessonDialogComponent,
     ReservationStatusBadgeComponent,
+    PaymentStatusBadgeComponent,
     ApiUrlPipe,
     materialModules
   ]

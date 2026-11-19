@@ -1,0 +1,81 @@
+// The dialog surface uses the theme tokens, and the Stripe appearance is built from the same tokens at runtime.
+:host {
+  display: block;
+  background: var(--app-card-bg);
+  color: var(--app-text);
+}
+
+h2[mat-dialog-title] {
+  background: linear-gradient(135deg, var(--app-primary) 0%, var(--app-primary-dark) 100%);
+  color: var(--app-on-primary);
+  margin: 0;
+  padding: 20px 28px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+mat-dialog-content {
+  padding: 20px 28px 8px;
+  min-height: 120px;
+}
+
+.summary {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--app-info-soft-bg);
+  border: 1px solid var(--app-border-soft);
+  color: var(--app-text-strong);
+}
+
+.summary-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+
+  mat-icon {
+    flex: none;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: var(--app-primary-text);
+  }
+
+  &.amount {
+    font-size: 16px;
+  }
+}
+
+.payment-form.hidden {
+  display: none;
+}
+
+.payment-mount {
+  min-height: 60px;
+}
+
+.status-text {
+  margin: 12px 0 0;
+  color: var(--app-text-secondary);
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-weight: 500;
+
+  &.error {
+    color: var(--app-error-text);
+  }
+
+  &.success {
+    color: var(--app-badge-success-text);
+  }
+
+  &.neutral {
+    color: var(--app-text-secondary);
+  }
+}
