@@ -1,0 +1,66 @@
+<div class="contact-page">
+  <h1>{{ 'CONTACT.TITLE' | translate }}</h1>
+  <p class="contact-intro">{{ 'CONTACT.INTRO' | translate }}</p>
+
+  <div class="contact-grid">
+    <section class="info-card">
+      <mat-icon class="info-icon">mail</mat-icon>
+      <h2>{{ 'CONTACT.EMAIL_LABEL' | translate }}</h2>
+      <a class="info-email" [href]="'mailto:' + ('CONTACT.EMAIL' | translate)">{{ 'CONTACT.EMAIL' | translate }}</a>
+      <p>{{ 'CONTACT.INFO_NOTE' | translate }}</p>
+    </section>
+
+    <form class="contact-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'CONTACT.FORM.NAME' | translate }}</mat-label>
+        <input matInput formControlName="name" autocomplete="name" [maxlength]="limits.nameMax" />
+        @if (form.controls.name.errors; as e) {
+          <mat-error>
+            @if (e['required']) { {{ 'VALIDATION.REQUIRED' | translate }} }
+            @else if (e['pattern']) { {{ 'VALIDATION.PATTERN' | translate }} }
+            @else if (e['maxlength']) { {{ 'VALIDATION.MAX_LENGTH' | translate: { max: limits.nameMax } }} }
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'CONTACT.FORM.EMAIL' | translate }}</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="email" [maxlength]="limits.emailMax" />
+        @if (form.controls.email.errors; as e) {
+          <mat-error>
+            @if (e['required']) { {{ 'VALIDATION.REQUIRED' | translate }} }
+            @else if (e['email']) { {{ 'VALIDATION.EMAIL' | translate }} }
+            @else if (e['maxlength']) { {{ 'VALIDATION.MAX_LENGTH' | translate: { max: limits.emailMax } }} }
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'CONTACT.FORM.MESSAGE' | translate }}</mat-label>
+        <textarea matInput rows="6" formControlName="message" [maxlength]="limits.messageMax"></textarea>
+        <mat-hint align="end">{{ form.controls.message.value.length }} / {{ limits.messageMax }}</mat-hint>
+        @if (form.controls.message.errors; as e) {
+          <mat-error>
+            @if (e['required']) { {{ 'VALIDATION.REQUIRED' | translate }} }
+            @else if (e['minlength']) { {{ 'VALIDATION.MIN_LENGTH' | translate: { min: limits.messageMin } }} }
+            @else if (e['maxlength']) { {{ 'VALIDATION.MAX_LENGTH' | translate: { max: limits.messageMax } }} }
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <div class="form-actions">
+        <button type="submit" mat-flat-button class="submit-button">
+          <mat-icon>send</mat-icon>
+          {{ 'CONTACT.FORM.SUBMIT' | translate }}
+        </button>
+        <button type="button" mat-button class="reset-button" (click)="reset()">
+          {{ 'CONTACT.FORM.RESET' | translate }}
+        </button>
+      </div>
+
+      @if (mailOpened) {
+        <p class="mail-note">{{ 'CONTACT.FORM.MAIL_OPENED' | translate }}</p>
+      }
+    </form>
+  </div>
+</div>

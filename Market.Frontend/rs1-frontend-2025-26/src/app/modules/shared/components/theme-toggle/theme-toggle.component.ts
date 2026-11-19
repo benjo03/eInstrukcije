@@ -14,10 +14,11 @@ import { ThemeService } from '../../../../core/services/theme.service';
   host: {
     '[class.is-sidebar]': "variant() === 'sidebar'",
     '[class.is-floating]': "variant() === 'floating'",
+    '[class.is-inline]': "variant() === 'inline'",
   },
 })
 export class ThemeToggleComponent {
   protected readonly theme = inject(ThemeService);
 
-  readonly variant = input<'sidebar' | 'floating'>('sidebar');
+  readonly variant = input<'sidebar' | 'floating' | 'inline'>('sidebar');
 }

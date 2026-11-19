@@ -14,12 +14,13 @@ import { ShortcutsSettingsDialogComponent } from '../shortcuts-settings-dialog/s
   host: {
     '[class.is-sidebar]': "variant() === 'sidebar'",
     '[class.is-floating]': "variant() === 'floating'",
+    '[class.is-inline]': "variant() === 'inline'",
   },
 })
 export class ShortcutsButtonComponent {
   private readonly dialog = inject(MatDialog);
 
-  readonly variant = input<'sidebar' | 'floating'>('sidebar');
+  readonly variant = input<'sidebar' | 'floating' | 'inline'>('sidebar');
 
   open(): void {
     this.dialog.open(ShortcutsSettingsDialogComponent, { autoFocus: false });

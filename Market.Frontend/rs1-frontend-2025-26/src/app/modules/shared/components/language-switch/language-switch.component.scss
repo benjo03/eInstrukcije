@@ -1,0 +1,25 @@
+:host {
+  display: inline-flex;
+}
+
+.language-button {
+  color: var(--app-primary-text);
+  font-weight: 600;
+}
+
+.flag-icon {
+  margin-right: 6px;
+}
+
+.lang-code {
+  margin-right: 2px;
+}
+
+.active-lang {
+  font-weight: 600;
+}
+
+.check-icon {
+  margin-left: auto;
+  color: var(--app-primary-text);
+}

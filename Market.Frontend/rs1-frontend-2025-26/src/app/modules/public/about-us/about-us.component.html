@@ -1,0 +1,41 @@
+<div class="about-page">
+  <section class="about-intro">
+    <h1>{{ 'ABOUT.TITLE' | translate }}</h1>
+    <p class="lead">{{ 'ABOUT.INTRO' | translate }}</p>
+    <p>{{ 'ABOUT.GOAL' | translate }}</p>
+  </section>
+
+  <section class="about-section">
+    <h2>{{ 'ABOUT.HOW_TITLE' | translate }}</h2>
+    <ol class="steps">
+      @for (step of steps; track step.key; let i = $index) {
+        <li class="step-card">
+          <span class="step-number">{{ i + 1 }}</span>
+          <mat-icon class="step-icon">{{ step.icon }}</mat-icon>
+          <h3>{{ 'ABOUT.STEPS.' + step.key + '.TITLE' | translate }}</h3>
+          <p>{{ 'ABOUT.STEPS.' + step.key + '.TEXT' | translate }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="about-section">
+    <h2>{{ 'ABOUT.ROLES_TITLE' | translate }}</h2>
+    <div class="roles">
+      @for (role of roles; track role.key) {
+        <div class="role-card">
+          <div class="role-head">
+            <mat-icon>{{ role.icon }}</mat-icon>
+            <h3>{{ 'ABOUT.ROLES.' + role.key + '.TITLE' | translate }}</h3>
+          </div>
+          <p>{{ 'ABOUT.ROLES.' + role.key + '.TEXT' | translate }}</p>
+          <a mat-stroked-button class="role-link" [routerLink]="role.link">
+            {{ 'ABOUT.ROLES.' + role.key + '.ACTION' | translate }}
+          </a>
+        </div>
+      }
+    </div>
+  </section>
+
+  <p class="about-project">{{ 'ABOUT.PROJECT' | translate }}</p>
+</div>

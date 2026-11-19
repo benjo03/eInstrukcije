@@ -10,6 +10,7 @@
     "NEXT": "Next"
   },
   "APP": {
+    "NAME": "eInstrukcije",
     "TITLE": "Welcome to our app",
     "DESCRIPTION": "This is an example of localization."
   },
@@ -1001,6 +1002,96 @@
     "HINT_END": "Start: {{start}}. Click the last slot of the lesson to choose the end.",
     "SELECTED": "{{date}}, {{from}} - {{to}}",
     "CLEAR": "Clear"
+  },
+  "PUBLIC": {
+    "NAV": {
+      "MENU": "Main menu",
+      "HOME": "Home",
+      "FIND_TUTOR": "Find a tutor",
+      "ABOUT": "About",
+      "CONTACT": "Contact",
+      "LOGIN": "Log in",
+      "REGISTER": "Register",
+      "REGISTER_STUDENT": "Register as a student",
+      "REGISTER_TUTOR": "Become a tutor",
+      "MY_PANEL": "My panel",
+      "LANGUAGE": "Language"
+    },
+    "FOOTER": {
+      "PROJECT": "Seminar project, FIT"
+    }
+  },
+  "LANDING": {
+    "HERO_TITLE": "Find the right tutor and learn at your own pace",
+    "HERO_TEXT": "Browse tutors by subject and price, book a lesson that fits your schedule and pay safely by card.",
+    "FEATURES_TITLE": "How eInstrukcije helps you",
+    "FEATURES": {
+      "FIND": {
+        "TITLE": "Find a tutor",
+        "TEXT": "Filter tutors by subject, category, price and whether they teach in person or online."
+      },
+      "BOOK": {
+        "TITLE": "Book a lesson",
+        "TEXT": "Pick a free time slot from the tutor's schedule and send a request. The tutor confirms it."
+      },
+      "PAY": {
+        "TITLE": "Pay safely with a card",
+        "TEXT": "Pay for an approved lesson by card. Payments are handled by Stripe, so we never see your card data."
+      }
+    },
+    "CTA_TITLE": "Ready to start?",
+    "CTA_TEXT": "Create a free student account and book your first lesson, or share your knowledge as a tutor.",
+    "CTA_LEARN_MORE": "Learn more"
+  },
+  "ABOUT": {
+    "TITLE": "About eInstrukcije",
+    "INTRO": "eInstrukcije is a platform that connects students with tutors in one place: find a tutor, book a lesson and pay for it, without arranging everything through messages and social networks.",
+    "GOAL": "Tutors offer their knowledge to more students, and students find the support they need without extra steps or middlemen.",
+    "HOW_TITLE": "How it works",
+    "STEPS": {
+      "SEARCH": {
+        "TITLE": "Search",
+        "TEXT": "Browse tutors and filter them by subject, category, price and teaching mode."
+      },
+      "BOOK": {
+        "TITLE": "Book",
+        "TEXT": "Choose a free slot in the tutor's schedule. The tutor approves or rejects your request."
+      },
+      "PAY": {
+        "TITLE": "Pay",
+        "TEXT": "Once the lesson is approved, pay by card. The payment status updates automatically."
+      }
+    },
+    "ROLES_TITLE": "Who is it for",
+    "ROLES": {
+      "STUDENT": {
+        "TITLE": "Student",
+        "TEXT": "Search for tutors, book lessons, follow your reservations and payments.",
+        "ACTION": "Register as a student"
+      },
+      "TUTOR": {
+        "TITLE": "Tutor",
+        "TEXT": "Create a profile, choose your subjects and prices, manage your schedule and approve requests.",
+        "ACTION": "Become a tutor"
+      }
+    },
+    "PROJECT": "Seminar project, FIT"
+  },
+  "CONTACT": {
+    "EMAIL": "benjamin.muratovic@edu.fit.ba",
+    "TITLE": "Contact",
+    "INTRO": "Questions or suggestions about eInstrukcije? Write to us.",
+    "EMAIL_LABEL": "Email",
+    "INFO_NOTE": "We read every message and reply as soon as we can.",
+    "MAIL_SUBJECT": "eInstrukcije: message from {{name}}",
+    "FORM": {
+      "NAME": "Full name",
+      "EMAIL": "Your email address",
+      "MESSAGE": "Message",
+      "SUBMIT": "Write the message",
+      "RESET": "Clear",
+      "MAIL_OPENED": "Your email app should open with the message ready to send. If nothing happens, write to the address on the left."
+    }
   },
   "COMMON": {
     "YES": "Yes",

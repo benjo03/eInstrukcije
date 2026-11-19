@@ -48,3 +48,12 @@
     }
   }
 }
+
+// Inline variant: icon button inside a header row (public header).
+:host(.is-inline) {
+  display: inline-flex;
+
+  .theme-toggle-button {
+    color: var(--app-primary-text);
+  }
+}

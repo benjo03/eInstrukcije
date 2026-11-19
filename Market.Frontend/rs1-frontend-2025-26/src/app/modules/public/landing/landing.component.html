@@ -1,0 +1,57 @@
+<div class="landing-page">
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-brand">{{ 'APP.NAME' | translate }}</h1>
+      <h2 class="hero-title">{{ 'LANDING.HERO_TITLE' | translate }}</h2>
+      <p class="hero-description">{{ 'LANDING.HERO_TEXT' | translate }}</p>
+
+      <div class="hero-actions">
+        <a mat-flat-button class="cta-button" routerLink="/tutor-search">
+          <mat-icon>search</mat-icon>
+          {{ 'TUTOR_SEARCH.LANDING_FIND' | translate }}
+        </a>
+        <a mat-stroked-button class="secondary-button" routerLink="/tutor-registration">
+          <mat-icon>school</mat-icon>
+          {{ 'TUTOR_REGISTRATION.LANDING_BECOME' | translate }}
+        </a>
+      </div>
+
+      <p class="hero-links">
+        <a routerLink="/auth/login">{{ 'PUBLIC.NAV.LOGIN' | translate }}</a>
+        <span aria-hidden="true">·</span>
+        <a routerLink="/student-registration">{{ 'STUDENT_REGISTRATION.LANDING_JOIN' | translate }}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="features-section">
+    <div class="section-header">
+      <h2 class="section-title">{{ 'LANDING.FEATURES_TITLE' | translate }}</h2>
+    </div>
+    <div class="features-grid">
+      @for (feature of features; track feature.key) {
+        <div class="feature-card">
+          <div class="feature-icon"><mat-icon>{{ feature.icon }}</mat-icon></div>
+          <h3>{{ 'LANDING.FEATURES.' + feature.key + '.TITLE' | translate }}</h3>
+          <p>{{ 'LANDING.FEATURES.' + feature.key + '.TEXT' | translate }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="cta-content">
+      <h2>{{ 'LANDING.CTA_TITLE' | translate }}</h2>
+      <p>{{ 'LANDING.CTA_TEXT' | translate }}</p>
+      <div class="cta-actions">
+        <a mat-flat-button class="cta-button" routerLink="/student-registration">
+          <mat-icon>person_add</mat-icon>
+          {{ 'STUDENT_REGISTRATION.LANDING_JOIN' | translate }}
+        </a>
+        <a mat-stroked-button class="secondary-button" routerLink="/about">
+          {{ 'LANDING.CTA_LEARN_MORE' | translate }}
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

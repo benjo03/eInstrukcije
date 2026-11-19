@@ -1,0 +1,23 @@
+<button
+  type="button"
+  mat-button
+  class="language-button"
+  [matMenuTriggerFor]="langMenu"
+  [attr.aria-label]="'PUBLIC.NAV.LANGUAGE' | translate"
+>
+  <span class="flag-icon">{{ current.flag }}</span>
+  <span class="lang-code">{{ current.code | uppercase }}</span>
+  <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+</button>
+
+<mat-menu #langMenu="matMenu">
+  @for (lang of languages; track lang.code) {
+    <button mat-menu-item (click)="switchLanguage(lang.code)" [class.active-lang]="currentLang === lang.code">
+      <span class="flag-icon">{{ lang.flag }}</span>
+      <span>{{ lang.name }}</span>
+      @if (currentLang === lang.code) {
+        <mat-icon class="check-icon">check</mat-icon>
+      }
+    </button>
+  }
+</mat-menu>

@@ -10,6 +10,7 @@
     "NEXT": "Sljedeća"
   },
   "APP": {
+    "NAME": "eInstrukcije",
     "TITLE": "Dobrodošli u našu aplikaciju",
     "DESCRIPTION": "Ovo je primjer lokalizacije."
   },
@@ -1001,6 +1002,96 @@
     "HINT_END": "Početak: {{start}}. Kliknite posljednji termin časa da odaberete kraj.",
     "SELECTED": "{{date}}, {{from}} - {{to}}",
     "CLEAR": "Poništi"
+  },
+  "PUBLIC": {
+    "NAV": {
+      "MENU": "Glavni meni",
+      "HOME": "Početna",
+      "FIND_TUTOR": "Pronađi instruktora",
+      "ABOUT": "O nama",
+      "CONTACT": "Kontakt",
+      "LOGIN": "Prijava",
+      "REGISTER": "Registracija",
+      "REGISTER_STUDENT": "Registruj se kao učenik",
+      "REGISTER_TUTOR": "Postani instruktor",
+      "MY_PANEL": "Moj panel",
+      "LANGUAGE": "Jezik"
+    },
+    "FOOTER": {
+      "PROJECT": "Seminarski rad, FIT"
+    }
+  },
+  "LANDING": {
+    "HERO_TITLE": "Pronađi pravog instruktora i uči svojim tempom",
+    "HERO_TEXT": "Pretraži instruktore po predmetu i cijeni, zakaži termin koji ti odgovara i plati sigurno karticom.",
+    "FEATURES_TITLE": "Kako ti eInstrukcije pomažu",
+    "FEATURES": {
+      "FIND": {
+        "TITLE": "Pronađi instruktora",
+        "TEXT": "Filtriraj instruktore po predmetu, kategoriji, cijeni i načinu rada: uživo ili online."
+      },
+      "BOOK": {
+        "TITLE": "Zakaži termin",
+        "TEXT": "Odaberi slobodan termin iz rasporeda instruktora i pošalji zahtjev. Instruktor ga potvrđuje."
+      },
+      "PAY": {
+        "TITLE": "Plati sigurno karticom",
+        "TEXT": "Odobreni termin plaćaš karticom. Plaćanje obrađuje Stripe, pa mi nikada ne vidimo podatke tvoje kartice."
+      }
+    },
+    "CTA_TITLE": "Spreman za početak?",
+    "CTA_TEXT": "Napravi besplatan račun učenika i zakaži prvi termin, ili podijeli svoje znanje kao instruktor.",
+    "CTA_LEARN_MORE": "Saznaj više"
+  },
+  "ABOUT": {
+    "TITLE": "O eInstrukcijama",
+    "INTRO": "eInstrukcije su platforma koja na jednom mjestu povezuje učenike i instruktore: pronađi instruktora, zakaži termin i plati ga, bez dogovaranja preko poruka i društvenih mreža.",
+    "GOAL": "Instruktori svoje znanje nude većem broju učenika, a učenici bez muke pronalaze podršku koja im treba, bez nepotrebnih koraka i posrednika.",
+    "HOW_TITLE": "Kako radi",
+    "STEPS": {
+      "SEARCH": {
+        "TITLE": "Pretraga",
+        "TEXT": "Pregledaj instruktore i filtriraj ih po predmetu, kategoriji, cijeni i načinu rada."
+      },
+      "BOOK": {
+        "TITLE": "Zakazivanje",
+        "TEXT": "Odaberi slobodan termin u rasporedu instruktora. Instruktor odobrava ili odbija tvoj zahtjev."
+      },
+      "PAY": {
+        "TITLE": "Plaćanje",
+        "TEXT": "Kad je termin odobren, plati karticom. Status plaćanja se ažurira automatski."
+      }
+    },
+    "ROLES_TITLE": "Za koga je",
+    "ROLES": {
+      "STUDENT": {
+        "TITLE": "Učenik",
+        "TEXT": "Traži instruktore, zakazuj termine, prati svoje rezervacije i plaćanja.",
+        "ACTION": "Registruj se kao učenik"
+      },
+      "TUTOR": {
+        "TITLE": "Instruktor",
+        "TEXT": "Napravi profil, odaberi predmete i cijene, vodi svoj raspored i odobravaj zahtjeve.",
+        "ACTION": "Postani instruktor"
+      }
+    },
+    "PROJECT": "Seminarski rad, FIT"
+  },
+  "CONTACT": {
+    "EMAIL": "benjamin.muratovic@edu.fit.ba",
+    "TITLE": "Kontakt",
+    "INTRO": "Imaš pitanje ili prijedlog o eInstrukcijama? Piši nam.",
+    "EMAIL_LABEL": "Email",
+    "INFO_NOTE": "Čitamo svaku poruku i odgovaramo čim stignemo.",
+    "MAIL_SUBJECT": "eInstrukcije: poruka od {{name}}",
+    "FORM": {
+      "NAME": "Ime i prezime",
+      "EMAIL": "Tvoja email adresa",
+      "MESSAGE": "Poruka",
+      "SUBMIT": "Napiši poruku",
+      "RESET": "Očisti",
+      "MAIL_OPENED": "Tvoja email aplikacija bi se trebala otvoriti s pripremljenom porukom. Ako se ništa ne desi, piši na adresu s lijeve strane."
+    }
   },
   "COMMON": {
     "YES": "Da",

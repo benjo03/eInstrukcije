@@ -15,6 +15,7 @@ import { ShortcutsButtonComponent } from './components/shortcuts-button/shortcut
 import { ShortcutsSettingsDialogComponent } from './components/shortcuts-settings-dialog/shortcuts-settings-dialog.component';
 import { ShortcutsHelpDialogComponent } from './components/shortcuts-help-dialog/shortcuts-help-dialog.component';
 
+import { LanguageSwitchComponent } from './components/language-switch/language-switch.component';
 import { WeekScheduleComponent } from './components/week-schedule/week-schedule.component';
 import { ReservationStatusBadgeComponent } from './components/reservation-status-badge/reservation-status-badge.component';
 import { PaymentStatusBadgeComponent } from './components/payment-status-badge/payment-status-badge.component';
@@ -28,6 +29,7 @@ import { BookLessonDialogComponent } from './components/book-lesson-dialog/book-
     FitTableSkeletonComponent,
     FitImageUploadComponent,
     ThemeToggleComponent,
+    LanguageSwitchComponent,
     ShortcutsButtonComponent,
     ShortcutsSettingsDialogComponent,
     ShortcutsHelpDialogComponent,
@@ -57,6 +59,7 @@ import { BookLessonDialogComponent } from './components/book-lesson-dialog/book-
     FitTableSkeletonComponent,
     FitImageUploadComponent,
     ThemeToggleComponent,
+    LanguageSwitchComponent,
     ShortcutsButtonComponent,
     WeekScheduleComponent,
     BookLessonDialogComponent,

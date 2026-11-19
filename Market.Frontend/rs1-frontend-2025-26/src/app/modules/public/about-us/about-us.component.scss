@@ -1,0 +1,136 @@
+// About page. Colours only through --app-* tokens (D27).
+.about-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 48px 16px 64px;
+  color: var(--app-lp-text);
+}
+
+.about-intro {
+  text-align: center;
+  margin-bottom: 48px;
+
+  h1 {
+    margin: 0 0 16px;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--app-lp-dark-text);
+  }
+
+  p {
+    margin: 0 auto 12px;
+    max-width: 760px;
+    line-height: 1.7;
+    color: var(--app-lp-text-muted);
+  }
+
+  .lead {
+    font-size: 18px;
+    color: var(--app-lp-text);
+  }
+}
+
+.about-section {
+  margin-bottom: 48px;
+
+  h2 {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--app-lp-text);
+  }
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.step-card,
+.role-card {
+  position: relative;
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-border);
+  box-shadow: var(--app-shadow-card);
+
+  h3 {
+    margin: 12px 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--app-lp-text);
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--app-lp-text-muted);
+  }
+}
+
+.step-number {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--app-lp-tint);
+  -webkit-text-stroke: 1px var(--app-lp-accent);
+}
+
+.step-icon,
+.role-head mat-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 36px;
+  color: var(--app-lp-primary);
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.role-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.role-card p {
+  margin: 12px 0 20px;
+}
+
+.role-link {
+  color: var(--app-lp-primary);
+  border-color: var(--app-lp-primary);
+}
+
+.about-project {
+  text-align: center;
+  font-size: 14px;
+  color: var(--app-lp-text-muted);
+}
+
+@media (max-width: 800px) {
+  .steps,
+  .roles {
+    grid-template-columns: 1fr;
+  }
+
+  .about-intro h1 {
+    font-size: 30px;
+  }
+}
