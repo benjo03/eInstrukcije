@@ -1,5 +1,6 @@
 import { BasePagedQuery } from '../../core/models/paging/base-paged-query';
 import { PageResult } from '../../core/models/paging/page-result';
+import type { ReservationStatus } from '../reservations/reservations-api.model';
 
 // === ENUMS ===
 // The API has no string enum converter: enums are numbers in the requests and in the responses.
@@ -107,6 +108,9 @@ export interface LessonListItemDto {
   mode: LessonMode;
   /** Whole minutes between start and end (computed by the backend). */
   durationMinutes: number;
+  /** The reservation of the lesson (null only for rows created before the Reservation step). */
+  reservationId?: number | null;
+  reservationStatus?: ReservationStatus | null;
 }
 
 export type ListLessonsResponse = PageResult<LessonListItemDto>;

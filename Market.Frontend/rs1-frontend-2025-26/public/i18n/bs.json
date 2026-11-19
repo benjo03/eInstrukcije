@@ -294,7 +294,8 @@
       "DASHBOARD": "Početna",
       "PROFILE": "Moj profil",
       "SUBJECTS": "Moji predmeti",
-      "SCHEDULE": "Moj raspored"
+      "SCHEDULE": "Moj raspored",
+      "RESERVATIONS": "Rezervacije"
     },
     "DASHBOARD": {
       "WELCOME": "Dobrodošli nazad, {{name}}!",
@@ -610,7 +611,8 @@
       "SUBJECTS": "Predmeti",
       "PROFILE": "Moj profil",
       "LESSONS": "Moji časovi",
-      "ADMIN_LESSONS": "Lista časova"
+      "ADMIN_LESSONS": "Lista časova",
+      "RESERVATIONS": "Moje rezervacije"
     },
     "SETTINGS": {
       "TITLE": "Tipkovnički prečaci",
@@ -771,6 +773,45 @@
       "MARK_MISSED": "Označi kao propušten",
       "CHOOSE_TITLE": "Čas je završen",
       "CHOOSE_MESSAGE": "Je li čas \"{{subject}}\" sa studentom {{student}} dana {{date}} održan ili propušten?"
+    }
+  },
+  "RESERVATIONS": {
+    "STATUS": {
+      "PENDING": "Na čekanju",
+      "APPROVED": "Odobrena",
+      "PAID": "Plaćena",
+      "REJECTED": "Odbijena",
+      "CANCELLED": "Otkazana",
+      "EXPIRED": "Istekla"
+    },
+    "FIELDS": {
+      "STATUS": "Status",
+      "RESERVATION": "Rezervacija",
+      "AMOUNT": "Iznos (procjena)",
+      "REQUESTED": "Zatraženo"
+    },
+    "TUTOR": {
+      "TITLE": "Rezervacije",
+      "SUBTITLE": "Zahtjevi studenata za časove",
+      "AVAILABILITY": "Vaša dostupnost:",
+      "PENDING_CARD": "Zahtjevi na čekanju",
+      "ERROR_LOAD": "Učitavanje rezervacija nije uspjelo.",
+      "NO_DATA": "Još nemate zahtjeva za rezervaciju",
+      "NO_DATA_FILTER": "Nema rezervacija koje odgovaraju filterima"
+    },
+    "APPROVE": {
+      "TITLE": "Odobri zahtjev",
+      "MESSAGE": "Odobriti zahtjev studenta {{student}} za \"{{subject}}\" dana {{date}}?",
+      "SUCCESS": "Zahtjev je odobren.",
+      "ERROR": "Greška pri odobravanju zahtjeva.",
+      "TOOLTIP": "Odobri"
+    },
+    "REJECT": {
+      "TITLE": "Odbij zahtjev",
+      "MESSAGE": "Odbiti zahtjev studenta {{student}} za \"{{subject}}\" dana {{date}}? Čas će biti otkazan, a termin oslobođen.",
+      "SUCCESS": "Zahtjev je odbijen.",
+      "ERROR": "Greška pri odbijanju zahtjeva.",
+      "TOOLTIP": "Odbij"
     }
   },
   "SCHEDULE": {

@@ -234,6 +234,9 @@ export class ShortcutsService {
       case 'adminLessons':
         if (ctx.isAdmin) this.go('/admin/lessons');
         break;
+      case 'reservations':
+        if (ctx.isTutor) this.go('/tutor/reservations');
+        break;
     }
   }
 

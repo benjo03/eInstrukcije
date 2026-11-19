@@ -10,6 +10,8 @@ import { LessonsApiService } from '../../../api-services/lessons/lessons-api.ser
 import { LessonListItemDto, LessonStatus, ListMyLessonsRequest } from '../../../api-services/lessons/lessons-api.model';
 import { addDays, formatDateOnly, sarajevoNow } from '../../../api-services/lessons/lesson-time';
 import { lessonModeKey, lessonStatusKey } from '../../../core/constants/lesson-constants';
+import { ReservationsApiService } from '../../../api-services/reservations/reservations-api.service';
+import { ListMyReservationsRequest, ReservationStatus } from '../../../api-services/reservations/reservations-api.model';
 
 /** Dashboard of the tutor: profile summary, the number of subjects, today's lessons and the next upcoming lessons. */
 @Component({
@@ -22,6 +24,7 @@ export class TutorDashboardComponent extends BaseComponent implements OnInit {
   private tutorsApi = inject(TutorsApiService);
   private subjectsApi = inject(TutorSubjectsApiService);
   private lessonsApi = inject(LessonsApiService);
+  private reservationsApi = inject(ReservationsApiService);
   private translate = inject(TranslateService);
 
   readonly lessonModeKey = lessonModeKey;
@@ -38,8 +41,13 @@ export class TutorDashboardComponent extends BaseComponent implements OnInit {
   lessonsLoading = false;
   lessonsError = false;
 
+  /** Number of Pending reservation requests (totalItems of GET Reservations/me with Status = Pending). */
+  pendingCount = 0;
+  pendingLoaded = false;
+
   ngOnInit(): void {
     this.loadLessons();
+    this.loadPendingCount();
     this.startLoading();
 
     forkJoin({
@@ -56,6 +64,23 @@ export class TutorDashboardComponent extends BaseComponent implements OnInit {
       error: (err) => {
         console.error('Load tutor dashboard error:', err);
         this.stopLoading(this.translate.instant('TUTOR_PANEL.DASHBOARD.ERROR_LOAD'));
+      },
+    });
+  }
+
+  private loadPendingCount(): void {
+    // Only the count is needed, so the page is small and totalItems is used.
+    const request = new ListMyReservationsRequest();
+    request.status = ReservationStatus.Pending;
+    request.paging.pageSize = 1;
+
+    this.reservationsApi.listMy(request).subscribe({
+      next: (response) => {
+        this.pendingCount = response.totalItems;
+        this.pendingLoaded = true;
+      },
+      error: (err) => {
+        console.error('Load pending reservations count error:', err);
       },
     });
   }

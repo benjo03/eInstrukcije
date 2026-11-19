@@ -94,6 +94,11 @@ $border: var(--app-border-soft);
   .live-yes {
     color: var(--app-success-strong);
   }
+
+  // At least one request waits for an answer.
+  .pending-some {
+    color: var(--app-primary-text);
+  }
 }
 
 .stat-link:hover {

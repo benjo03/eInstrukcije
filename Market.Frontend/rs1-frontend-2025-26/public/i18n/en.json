@@ -294,7 +294,8 @@
       "DASHBOARD": "Dashboard",
       "PROFILE": "My profile",
       "SUBJECTS": "My subjects",
-      "SCHEDULE": "My schedule"
+      "SCHEDULE": "My schedule",
+      "RESERVATIONS": "Reservations"
     },
     "DASHBOARD": {
       "WELCOME": "Welcome back, {{name}}!",
@@ -610,7 +611,8 @@
       "SUBJECTS": "Subjects",
       "PROFILE": "My profile",
       "LESSONS": "My lessons",
-      "ADMIN_LESSONS": "Lessons list"
+      "ADMIN_LESSONS": "Lessons list",
+      "RESERVATIONS": "My reservations"
     },
     "SETTINGS": {
       "TITLE": "Keyboard shortcuts",
@@ -771,6 +773,45 @@
       "MARK_MISSED": "Mark as missed",
       "CHOOSE_TITLE": "Lesson finished",
       "CHOOSE_MESSAGE": "Was the lesson \"{{subject}}\" with the student {{student}} on {{date}} held or missed?"
+    }
+  },
+  "RESERVATIONS": {
+    "STATUS": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "PAID": "Paid",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "FIELDS": {
+      "STATUS": "Status",
+      "RESERVATION": "Reservation",
+      "AMOUNT": "Amount (estimate)",
+      "REQUESTED": "Requested"
+    },
+    "TUTOR": {
+      "TITLE": "Reservations",
+      "SUBTITLE": "Booking requests from students",
+      "AVAILABILITY": "Your availability:",
+      "PENDING_CARD": "Pending requests",
+      "ERROR_LOAD": "Failed to load reservations.",
+      "NO_DATA": "You have no reservation requests yet",
+      "NO_DATA_FILTER": "No reservations match the filters"
+    },
+    "APPROVE": {
+      "TITLE": "Approve request",
+      "MESSAGE": "Approve the request of the student {{student}} for \"{{subject}}\" on {{date}}?",
+      "SUCCESS": "Request approved.",
+      "ERROR": "Error while approving the request.",
+      "TOOLTIP": "Approve"
+    },
+    "REJECT": {
+      "TITLE": "Reject request",
+      "MESSAGE": "Reject the request of the student {{student}} for \"{{subject}}\" on {{date}}? The lesson will be cancelled and the time slot freed.",
+      "SUCCESS": "Request rejected.",
+      "ERROR": "Error while rejecting the request.",
+      "TOOLTIP": "Reject"
     }
   },
   "SCHEDULE": {
