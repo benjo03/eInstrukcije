@@ -22,6 +22,9 @@ public static class DependencyInjection
         // TimeProvider — if used by handlers
         services.AddSingleton(TimeProvider.System);
 
+        // Sarajevo wall-clock "now" for lesson times (D17)
+        services.AddSingleton<Market.Application.Common.Time.SarajevoClock>();
+
         return services;
     }
 }

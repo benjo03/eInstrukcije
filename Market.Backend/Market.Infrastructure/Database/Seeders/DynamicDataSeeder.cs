@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Market.Domain.Entities.Catalog;
 using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Identity;
+using Market.Application.Common.Time;
+using Market.Domain.Entities.Scheduling;
 using Market.Domain.Entities.Tutoring;
 
 namespace Market.Infrastructure.Database.Seeders;
@@ -28,6 +30,7 @@ public static class DynamicDataSeeder
         // so the users added here must come after the existing ones.
         await SeedTutorsAsync(context);
         await SeedStudentsAsync(context);
+        await SeedLessonsAsync(context);
     }
 
     private sealed record TutorSeed(
@@ -242,6 +245,84 @@ public static class DynamicDataSeeder
 
         await context.SaveChangesAsync();
         Console.WriteLine("✅ Dynamic seed: students added.");
+    }
+
+    private sealed record LessonSeed(
+        int TutorIndex, int StudentIndex, int DayOffset, int Hour, int Minute, int DurationMinutes,
+        LessonMode Mode, LessonStatus Status);
+
+    /// <summary>
+    /// Demo lessons placed relative to today (Europe/Sarajevo wall-clock), so the calendars always have data:
+    /// past lessons (Held, Missed and one still Scheduled, to test marking), one cancelled, and upcoming ones.
+    /// Uses the first 3 tutors that teach a subject and the first 4 students. Runs once: skipped when any lesson exists.
+    /// The old LessonData seed (fixed dates in 2025) is not ported (D15). No attendance rows (D8).
+    /// </summary>
+    private static async Task SeedLessonsAsync(DatabaseContext context)
+    {
+        if (await context.Lessons.AnyAsync())
+            return;
+
+        var tutors = await context.Tutors
+            .Where(t => t.TutorSubjects.Any())
+            .OrderBy(t => t.Id)
+            .Take(3)
+            .Select(t => new
+            {
+                t.Id,
+                t.IsLiveAvailable,
+                SubjectId = t.TutorSubjects.OrderBy(s => s.Id).First().SubjectId
+            })
+            .ToListAsync();
+
+        var studentIds = await context.Students
+            .OrderBy(s => s.Id)
+            .Take(4)
+            .Select(s => s.Id)
+            .ToListAsync();
+
+        if (tutors.Count == 0 || studentIds.Count == 0)
+            return;
+
+        var nowUtc = DateTime.UtcNow;
+        var today = SarajevoClock.ToLocal(nowUtc).Date;
+
+        var seeds = new List<LessonSeed>
+        {
+            new(0, 0, -3, 10, 0, 60, LessonMode.Online, LessonStatus.Held),
+            new(1, 1, -2, 15, 0, 60, LessonMode.InPerson, LessonStatus.Held),
+            new(0, 2, -1, 12, 0, 60, LessonMode.Online, LessonStatus.Missed),
+            new(1, 0, -1, 16, 0, 60, LessonMode.Online, LessonStatus.Scheduled),
+            new(0, 1, 1, 10, 0, 60, LessonMode.Online, LessonStatus.Cancelled),
+            new(0, 0, 1, 14, 0, 90, LessonMode.Online, LessonStatus.Scheduled),
+            new(1, 2, 2, 9, 0, 60, LessonMode.InPerson, LessonStatus.Scheduled),
+            new(1, 0, 2, 16, 0, 60, LessonMode.Online, LessonStatus.Scheduled),
+            new(2, 3, 3, 17, 0, 60, LessonMode.Online, LessonStatus.Scheduled),
+            new(0, 3, 4, 11, 0, 60, LessonMode.InPerson, LessonStatus.Scheduled),
+            new(2, 1, 5, 15, 30, 45, LessonMode.Online, LessonStatus.Scheduled),
+            new(0, 2, 0, 20, 0, 60, LessonMode.Online, LessonStatus.Scheduled),
+        };
+
+        foreach (var s in seeds)
+        {
+            var tutor = tutors[s.TutorIndex % tutors.Count];
+            var start = today.AddDays(s.DayOffset).AddHours(s.Hour).AddMinutes(s.Minute);
+
+            context.Lessons.Add(new LessonEntity
+            {
+                TutorId = tutor.Id,
+                StudentId = studentIds[s.StudentIndex % studentIds.Count],
+                SubjectId = tutor.SubjectId,
+                StartTime = start,
+                EndTime = start.AddMinutes(s.DurationMinutes),
+                // In-person only when the tutor gives in-person lessons.
+                Mode = s.Mode == LessonMode.InPerson && !tutor.IsLiveAvailable ? LessonMode.Online : s.Mode,
+                Status = s.Status,
+                CancelledAtUtc = s.Status == LessonStatus.Cancelled ? nowUtc : null
+            });
+        }
+
+        await context.SaveChangesAsync();
+        Console.WriteLine("✅ Dynamic seed: lessons added.");
     }
 
     private static async Task SeedProductCategoriesAsync(DatabaseContext context)

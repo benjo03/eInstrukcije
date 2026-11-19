@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Sales;
+using Market.Domain.Entities.Scheduling;
 using Market.Domain.Entities.Lookups;
 using Market.Domain.Entities.Subjects;
 using Market.Domain.Entities.Tutoring;
@@ -20,6 +21,8 @@ public interface IAppDbContext
     DbSet<TutorSubjectEntity> TutorSubjects { get; }
     DbSet<StudentEntity> Students { get; }
     DbSet<StudentSubjectEntity> StudentSubjects { get; }
+    DbSet<LessonEntity> Lessons { get; }
+    DbSet<AttendanceEntity> Attendances { get; }
     DbSet<OrderEntity> Orders{ get; }
     DbSet<OrderItemEntity> OrderItems { get; }
 

@@ -1,6 +1,9 @@
+using Market.Application.Common.Time;
+using Market.Application.Modules.Scheduling.Lessons.Shared;
+
 namespace Market.Application.Modules.Tutoring.Tutors.Commands.Delete;
 
-public sealed class DeleteTutorCommandHandler(IAppDbContext ctx, TimeProvider clock)
+public sealed class DeleteTutorCommandHandler(IAppDbContext ctx, TimeProvider clock, SarajevoClock localClock)
     : IRequestHandler<DeleteTutorCommand, Unit>
 {
     public async Task<Unit> Handle(DeleteTutorCommand request, CancellationToken ct)
@@ -11,7 +14,15 @@ public sealed class DeleteTutorCommandHandler(IAppDbContext ctx, TimeProvider cl
             .FirstOrDefaultAsync(x => x.Id == request.Id, ct)
             ?? throw new MarketNotFoundException($"Tutor (ID={request.Id}) was not found.");
 
-        // TODO (Lesson/Reservation steps): refuse or cancel when the tutor still has lessons or reservations.
+        // Lessons (Lesson step): refuse while the tutor has upcoming scheduled lessons (they must be cancelled first),
+        // otherwise all remaining lessons are soft-deleted with the tutor, so no lesson points to a hidden tutor.
+        var upcoming = await LessonRules.Upcoming(ctx.Lessons, localClock).CountAsync(x => x.TutorId == tutor.Id, ct);
+        if (upcoming > 0)
+            throw new MarketConflictException($"The tutor has {upcoming} upcoming lesson(s). Cancel them before deleting the tutor.");
+
+        await LessonRules.RemoveAllAsync(ctx, tutorId: tutor.Id, studentId: null, ct);
+
+        // TODO (Reservation step): also refuse or handle reservations (and later payments) here.
 
         // Soft delete does not cascade, so the dependent rows are removed here.
         foreach (var link in tutor.TutorSubjects)

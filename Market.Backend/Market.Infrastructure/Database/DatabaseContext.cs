@@ -1,5 +1,6 @@
 ﻿using Market.Application.Abstractions;
 using Market.Domain.Entities.Sales;
+using Market.Domain.Entities.Scheduling;
 using Market.Domain.Entities.Lookups;
 using Market.Domain.Entities.Subjects;
 using Market.Domain.Entities.Tutoring;
@@ -21,6 +22,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<TutorSubjectEntity> TutorSubjects => Set<TutorSubjectEntity>();
     public DbSet<StudentEntity> Students => Set<StudentEntity>();
     public DbSet<StudentSubjectEntity> StudentSubjects => Set<StudentSubjectEntity>();
+    public DbSet<LessonEntity> Lessons => Set<LessonEntity>();
+    public DbSet<AttendanceEntity> Attendances => Set<AttendanceEntity>();
 
     public DbSet<OrderEntity> Orders => Set<OrderEntity>();
     public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();

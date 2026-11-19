@@ -15,6 +15,10 @@ public class DeleteSubjectCommandHandler(IAppDbContext context)
         if (await context.TutorSubjects.AnyAsync(x => x.SubjectId == request.Id, cancellationToken))
             throw new MarketConflictException("The subject cannot be deleted because a tutor still teaches it.");
 
+        // Lessons keep a reference to their subject, so a subject that was ever booked cannot be deleted.
+        if (await context.Lessons.AnyAsync(x => x.SubjectId == request.Id, cancellationToken))
+            throw new MarketConflictException("The subject cannot be deleted because lessons use it.");
+
         // Soft delete does not cascade, so the join rows are removed here.
         foreach (var link in subject.SubjectCategories)
             context.SubjectCategories.Remove(link);
