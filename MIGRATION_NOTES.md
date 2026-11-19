@@ -12,7 +12,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Image upload | built (`dotnet build` OK, 22 live request tests run, see "Image upload"), no migration needed, awaiting your OK | built (`ng build` OK), the component has no screen yet, awaiting your OK | |
 | Tutor (profile, admin, registration, search, TutorSubject) | built, migration applied, delete bug fixed, live-tested (see "Tutor backend" and "Tutor backend: delete bug and live test"), awaiting your OK | round 2a built (api-services, admin tutors list + edit dialog, Subjects MinTutors and TutorCount; `ng build` OK, see "Tutor frontend, round 2a"), awaiting browser test and your OK. Round 2b built (public tutor registration and public tutor search with profile dialog, `ng build` OK, see "Tutor frontend, round 2b"), awaiting browser test and your OK. Round 2c built (tutor module: layout, dashboard, own profile with photo, my subjects, tutor default route `/tutor`; `ng build` OK, see "Tutor frontend, round 2c"), awaiting browser test and your OK. Reservations, lessons and calendar come with the Lesson and Reservation steps | |
 | Student (+ StudentSubjects) | round 1 built, migration `wip-students` applied, live-tested (136 checked cases, all expected codes, no bug found; Tutor regression OK; see "Student backend: live test"), awaiting your OK | round 2a built (api-service + model with numeric enums, admin students list with live filter, sorting and paging, edit dialog, delete, menu and route `/admin/students`; `ng build` OK, see "Student frontend, round 2a"), awaiting browser test and your OK. Round 2b built (public registration `/student-registration`, student module `/student` with layout, dashboard, own profile with photo, default route for students; `ng build` OK, see "Student frontend, round 2b"), awaiting browser test and your OK | |
-| Graded extras (dark/light theme, customizable shortcuts) | - | Theme (D23) **built, awaiting browser test and your OK**: round 1 committed; rounds 2 (auth + public), 3 (admin layout, tutors, students, subjects, dialogs) and 4 (tutor + student panels) built, `ng build` OK, see "Theme, round 2 / 3 / 4" and the one browser test list "Browser test list: theme, all kept screens, both themes". Customizable shortcuts: todo | |
+| Graded extras (dark/light theme, customizable shortcuts) | - | Theme (D23) **built, awaiting browser test and your OK**: round 1 committed; rounds 2 (auth + public), 3 (admin layout, tutors, students, subjects, dialogs) and 4 (tutor + student panels) built, `ng build` OK, see "Theme, round 2 / 3 / 4" and the one browser test list "Browser test list: theme, all kept screens, both themes". Customizable shortcuts (D23) **built 2026-11-19, awaiting browser test and your OK**: `ng build --configuration development` OK, see "Customizable shortcuts (built 2026-11-19)" and "Browser test list: customizable shortcuts". | |
 | Lesson + Attendance | todo | todo | |
 | Reservation + Review | todo | todo | |
 | Payment + ReservationPayment (Stripe) | todo | todo | |
@@ -317,7 +317,7 @@ The student's graded functionalities (56 points). Old project read only; "old" p
 | Sort by clicking a table column header | 3 | FE: Subjects frontend and Payment (Material `matSort` headers, sending `SortBy`/`SortDir` to the backend). BE: Subjects (done: `Name`, `DifficultyLevel`; `TutorCount` at Tutor step); Payment (to add: sort fields for amount, date, status, names) | **Not in the old project.** No `mat-sort-header` or `matSort` anywhere; Subject had `SortBy`/`SortDir` in the backend only, with no UI | Subjects: `SortBy`, `SortDir`. ReservationPayments: none |
 | Stripe card payments | 15 | BE: Payment (todo: `IPaymentGateway`, intent, **webhook with signature check**, professor #6, #11, #18). FE: Payment (todo: Stripe Elements, polling `GET Payments/me`). Needs `Stripe.net` and `@stripe/stripe-js` (D13) | `PaymentEndpoint` (`api/Payments`): `POST reservations/{id}/create-intent`, `GET student/{studentId}`, `PUT reservation-payments/{id}/complete`; FE `student-payments-tab` + `reservation-payment` | `GET student/{studentId}`: none (no filter, sort or paging) |
 | Dark/light theme | 4 | FE: **Graded extras** (new step after Student) | `services/theme.service.ts`: body class `theme-dark`, saved in `localStorage` key `theme`, `initTheme()` at startup, `toggle()`; also bound to `Alt+T`. **New:** `core/services/theme.service.ts` (class on `<html>`, signal, system default, see "Theme, round 1"); round 1 built, rounds 2 to 4 open | n/a |
-| Custom keyboard shortcuts | 4 | FE: **Graded extras** | `services/keyboard-shortcuts.service.ts`: global `keydown` listener (ignores typing fields). **Fixed keys only, not customizable.** Global: `Alt+H` home, `Alt+L` login, `Alt+R` register, `Alt+S` tutor search, `Alt+A` about, `Alt+T` theme. Admin: `Alt+1..4`. Student: `Alt+1..5`. `/` (no modifier). **"Customizable" is new work**: a settings dialog to rebind keys, saved in `localStorage` | n/a |
+| Custom keyboard shortcuts | 4 | FE: **Graded extras** (built 2026-11-19) | Old: `services/keyboard-shortcuts.service.ts`, fixed keys only (Alt+H/L/R/S/A/T, Alt+1..5 per role, `/`), no storage, no settings screen, no help dialog. **New:** `core/services/shortcuts/` (`shortcut.model.ts` registry and helpers, `shortcuts.service.ts`): bindings saved in `localStorage` key `shortcuts` (only the differences from the defaults), rebind with conflict detection, reset one or all, global `keydown` listener; settings dialog (`app-shortcuts-settings-dialog`: current key, default key, Change / capture field, per-row reset, Reset all), help dialog (Alt+K), `app-shortcuts-button` in every layout. See "Customizable shortcuts (built 2026-11-19)" | n/a |
 
 Total: 2 + 11 + 4 + 4 + 3 + 6 + 3 + 15 + 4 + 4 = **56**.
 
@@ -385,6 +385,7 @@ Confirmed by the user on 2026-11-17 (answers to Open questions 1–19). Where a 
 ### Graded functionalities and process (2026-11-18)
 - **D23 (reverses D14)** `ThemeService` (dark/light) and `KeyboardShortcutsService` (**customizable** keyboard shortcuts) are ported as their own step **Graded extras**, after the Student step. See "Graded functionalities" for the old behaviour and the new work.
   - **D23 status (2026-11-19): theme built, all rounds, awaiting browser test.** Round 1 done and committed (see "Theme, round 1"). Round 2 built 2026-11-19 (see "Theme, round 2"). Round 3 built 2026-11-19 (see "Theme, round 3"). Mechanism: `ThemeService` (signal) puts `theme-light` / `theme-dark` on `<html>`, localStorage key `theme`, first visit follows `prefers-color-scheme`; Material follows `color-scheme`; our colours are `--app-*` tokens whose light values are the old colours. No backend change. Round split: 1 shared setup, 2 auth + public, 3 admin (Phase 4 product / category / order screens skipped), 4 tutor + student; all four are built. New pages (landing, about, contact, chat, lessons, reservations, payments) must start themed with the tokens. `Alt+T` stays for the shortcuts round and calls `ThemeService.toggle()`.
+  - **D23 shortcuts status (2026-11-19): built, awaiting browser test.** One round, frontend only, localStorage only (the old project stored nothing, no backend). `ShortcutsService` calls `ThemeService.toggle()` for `Alt+T`. Decisions taken with you: help key `Alt+K`; admin "Home" goes to `/admin/subjects` until Phase 4 (Technical debt); only `Alt` or `Alt+Shift` combinations (Ctrl and Meta rejected); navigation blocked while a dialog is open; anonymous bindings are Login, Home and Tutor search. See "Customizable shortcuts (built 2026-11-19)".
 - **D27 (rule, 2026-11-18)** New SCSS uses the `--app-*` tokens (`src/styles/_theme-tokens.scss`) or the `--mat-sys-*` variables and **no hard-coded colours**, so pages not ported yet (landing, about, contact, chat, lessons, reservations, payments) start themed. Also added to CLAUDE.md, Frontend rules.
 - **D24** The admin ReservationPayments form keeps create, update, delete, list and filters. The payment **status is read-only** there (professor #6; only the Stripe webhook changes it). The exact editable fields are decided at the Payment step.
 - **D25 (rule, Way of working)** At the end of every feature, compare the parameters (filters, sort, paging) of each new list endpoint with the old one and report any that are missing. The old parameters are in "Graded functionalities" and "Other old list endpoints".
@@ -727,6 +728,10 @@ Missing: `MinTutors`, sort by `TutorCount`, and the `tutorCount` column. All thr
 No open questions at the moment.
 
 ## Technical debt
+
+- **Admin home and the `/admin` redirect (Phase 4).** `/admin` still redirects to `/admin/products`, which Phase 4 deletes, and there is no admin dashboard. Until then the "Home" shortcut (`Alt+H`) sends an admin to `/admin/subjects` (`ShortcutsService.run`, case `home`). In Phase 4 fix the `/admin` redirect and the admin home together, and update that case.
+- **Shortcut key labels.** Bindings are stored by `KeyboardEvent.code` (layout independent). The letter printed on the user's keyboard comes from `navigator.keyboard.getLayoutMap()`, which only Chromium has; other browsers show the US-layout letter (on a Bosnian QWERTZ keyboard Y and Z are swapped in the label there).
+- **Shortcuts are per browser, not per user.** One `shortcuts` key in localStorage, shared by every account on that browser. Saved overrides of actions a role does not have stay and become active if that browser logs in with another role; clashes are removed on load (`removeDuplicates`).
 
 - **Subject delete and update now check tutors (done in the Tutor backend).** `DeleteSubjectCommandHandler` throws `MarketConflictException` when a `TutorSubject` row uses the subject, and `UpdateSubjectCommandHandler` throws it when a category that a tutor still teaches would be removed. `ListSubjectsQuery` has `MinTutors`, `TutorCount` and sort by `TutorCount`.
 
@@ -1659,3 +1664,66 @@ Do each step once in **light** and once in **dark** (toggle in the sidebar, or t
 19. Contrast: no text is hard to read in dark (grey on dark, blue links, error text, table headers). Report any screen where you struggle to read.
 20. Switch bs / en in both themes: labels fit and nothing changes colour by language.
 21. Console: no errors. Private window (blocked localStorage): the toggle still works for the session.
+
+## Customizable shortcuts (built 2026-11-19, awaiting browser test and your OK)
+
+Graded item (4 points): shortcuts the user can use and **change**. Frontend only; no backend change, no new package, no migration.
+
+**Old project (read only):** `services/keyboard-shortcuts.service.ts` with `if (e.altKey && key === 'x')` blocks, started from `AppComponent`, ignored all typing fields. No storage, no settings page, no help dialog. Reused: the global capture-phase listener, the typing-element check idea, the `data-shortcut="search"` hook, `Alt+T`. Changed: a registry, saved bindings, role filtering, the rebinding UI. The plain `/` key is dropped.
+
+**Files**
+- New `core/services/shortcuts/shortcut.model.ts` (action registry, combination helpers, blocklist) and `shortcuts.service.ts` (bindings as signals, `rebind` with conflict detection, `reset`, `resetAll`, global listener, localStorage).
+- New shared components (declared in `SharedModule`, `standalone: false`): `shortcuts-settings-dialog`, `shortcuts-help-dialog`, `shortcuts-button` (variants `sidebar` and `floating`, like `app-theme-toggle`).
+- Changed: `shared-module.ts`, `app.component.ts` (starts the listener, opens and closes the help dialog), the admin, tutor, student, auth and public layout templates (button), `data-shortcut="search"` on the first filter field of admin tutors, students, subjects and tutor "My subjects", `bs.json` / `en.json` (`SHORTCUTS.*`).
+- All colours are `--app-*` tokens (D27); no new token was needed.
+
+**Defaults** (stored as `event.code`, so they do not depend on the keyboard layout)
+
+| Action | Key | Who |
+|---|---|---|
+| Toggle theme | Alt+T | all |
+| Shortcuts help | Alt+K | all |
+| Focus search / filter | Alt+S | all (toast if the page has no search field) |
+| Home | Alt+H | all: `/` anonymous, `/admin/subjects` admin, `/tutor`, `/student` |
+| Login | Alt+L | anonymous |
+| Logout | Alt+Q | logged in |
+| Tutor search | Alt+U | all |
+| Tutors list | Alt+1 | admin |
+| Students list | Alt+2 | admin |
+| Subjects | Alt+3 | admin (`/admin/subjects`), tutor (`/tutor/subjects`) |
+| My profile | Alt+P | tutor, student |
+
+**Rules implemented**
+- Only `Alt` or `Alt+Shift` with a letter, digit or punctuation key. Ctrl and Meta are rejected. Blocked: Alt+D/E/F, Alt+Left/Right/Home/F4/Tab/Space/Enter/Esc, Alt+Shift+T/B/A/I.
+- `preventDefault()` on every matched combination (also on key repeat), so the browser's Alt menus do not open. The action runs once (repeat ignored).
+- Conflicts: a combination cannot belong to two actions (checked against the actions of all roles); the dialog names the action that uses it. Saved data is cleaned on load (unknown ids, bad or blocked combinations, duplicates).
+- Alt combinations work while typing in a field. Plain keys never trigger anything.
+- While a dialog is open only `Alt+T` and `Alt+K` work; navigation and search are blocked (the combination is still swallowed). `Alt+K` toggles the help dialog.
+- While a key is captured in the settings dialog the global listener is paused (released again when the dialog is destroyed). Esc cancels, Tab leaves, Alt or Shift alone are ignored.
+- Role filtering: `actions()` only contains what the current role may use; `run()` checks the role again; route guards are unchanged. Nothing is registered for routes the user cannot open.
+
+**Graded parameters:** no list endpoint was added or changed, so there are no filter, sort or paging parameters to compare. Login/JWT, Subjects CRUD, ReservationPayments, Stripe and the theme are not affected.
+
+**Build:** `ng build --configuration development` exit 0, 0 errors (only the existing Sass deprecation warnings). Both i18n files parse.
+
+## Browser test list: customizable shortcuts
+
+Use the **Bosnian keyboard layout**: Alt+Shift is the Windows layout switch, so Alt+Shift combinations can switch the layout instead of reaching the page. If that happens, change the Windows hotkey (Settings, Time & language, Typing, Advanced keyboard settings) or test the Alt+Shift cases separately. Test in Chrome and, if possible, Firefox.
+
+1. Not logged in, `/`: the floating keyboard button (left of the theme toggle) opens the dialog. Alt+K opens the help dialog, Alt+K again closes it. Listed: theme, help, search, home, login, tutor search. Not listed: logout and the admin or tutor actions.
+2. Alt+L opens login, Alt+H the landing page, Alt+U the tutor search, Alt+T switches the theme. No browser menu opens (Alt alone, Alt+H, Alt+L).
+3. Log in as **admin**: the list shows theme, help, search, home, logout, tutor search, tutors, students, subjects. Alt+1 tutors, Alt+2 students, Alt+3 subjects, Alt+H subjects, Alt+Q logout. Alt+P does nothing.
+4. Log in as **tutor**: Alt+H dashboard, Alt+P profile, Alt+3 my subjects; Alt+1 and Alt+2 do nothing. As **student**: Alt+H dashboard, Alt+P profile; Alt+3 does nothing.
+5. **Rebind:** sidebar button, Change on "Switch dark / light theme", press Alt+J: the chip shows Alt+J, the default column still shows Alt+T. Close the dialog: Alt+J toggles the theme at once, Alt+T does nothing.
+6. **Conflict:** Change on "Go to home page", press Alt+J: a red message names the theme action, nothing changes. As admin try Alt+1: the message names "Tutors list".
+7. **Rejected keys:** Ctrl+K, a plain letter, Alt+D, Alt+Left give a message and nothing changes. Esc cancels the capture without closing the dialog; a second Esc closes it. Clicking elsewhere cancels the capture.
+8. **Reset:** the per-row reset button is enabled only for changed rows; it restores the default and Alt+T works again. "Reset all" is enabled only when something is changed and restores everything.
+9. **Persistence:** rebind two actions, hard refresh, log out and in: the bindings are kept (`localStorage.shortcuts`). Delete the key: defaults are back. Put garbage into the key (`{`): defaults, no console error.
+10. **Role filtering:** as tutor, edit `localStorage.shortcuts` by hand to bind "Tutors list" to Alt+9: Alt+9 does nothing for the tutor.
+11. **Typing:** focus a filter field and press Alt+T and Alt+3: they work while typing; typing normal letters triggers nothing.
+12. **Search:** on admin tutors, students, subjects and tutor My subjects, Alt+S focuses (and selects) the filter field; on a dashboard it shows the toast "This page has no search field."
+13. **Dialogs open:** open a delete confirm dialog or the add-subject dialog: Alt+3 and Alt+H do nothing (no navigation behind the dialog), Alt+T still toggles the theme, Alt+K still opens the help dialog.
+14. **Both themes:** the settings dialog, the help dialog and the buttons are readable in light and dark (chips, default column, red conflict text, capture field with blue border); toggling the theme while the dialog is open updates it.
+15. Switch bs / en: all texts are translated, the conflict message shows the translated action name.
+16. On Chromium the chips show the letters printed on your keyboard (check Y / Z on the Bosnian layout).
+17. Console: no errors; in a private window (blocked localStorage) rebinding still works for the session.

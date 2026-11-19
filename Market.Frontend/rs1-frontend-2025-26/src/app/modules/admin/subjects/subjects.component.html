@@ -22,7 +22,7 @@
     <form [formGroup]="filterForm" class="filters">
       <mat-form-field appearance="fill" class="filter-name">
         <mat-label>{{ 'SUBJECTS.FILTERS.NAME' | translate }}</mat-label>
-        <input matInput formControlName="name" autocomplete="off"
+        <input matInput formControlName="name" autocomplete="off" data-shortcut="search"
                [placeholder]="'SUBJECTS.FILTERS.NAME_PLACEHOLDER' | translate" />
         <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>

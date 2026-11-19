@@ -591,6 +591,45 @@
       "CANNOT_CHANGE_STATUS": "Status ove narudžbe ne može se promijeniti"
     }
   },
+  "SHORTCUTS": {
+    "BUTTON": "Tipkovnički prečaci",
+    "NO_SEARCH_ON_PAGE": "Ova stranica nema polje za pretragu.",
+    "ACTIONS": {
+      "THEME": "Promijeni tamnu / svijetlu temu",
+      "HELP": "Prikaži tipkovničke prečace",
+      "SEARCH": "Fokusiraj polje za pretragu / filter",
+      "HOME": "Idi na početnu stranicu",
+      "LOGIN": "Idi na prijavu",
+      "LOGOUT": "Odjava",
+      "TUTOR_SEARCH": "Pronađi instruktora",
+      "TUTORS": "Lista instruktora",
+      "STUDENTS": "Lista studenata",
+      "SUBJECTS": "Predmeti",
+      "PROFILE": "Moj profil"
+    },
+    "SETTINGS": {
+      "TITLE": "Tipkovnički prečaci",
+      "INTRO": "Kliknite Promijeni, pa pritisnite novu kombinaciju tipki. Alt ili Alt+Shift sa slovom, brojem ili znakom interpunkcije. Promjene se spremaju u ovom pregledniku i odmah rade.",
+      "ACTION": "Akcija",
+      "CURRENT": "Trenutna tipka",
+      "DEFAULT": "Zadano",
+      "CHANGE": "Promijeni",
+      "PRESS_NEW_KEY": "Pritisnite novu tipku...",
+      "RESET": "Vrati zadano",
+      "RESET_ALL": "Vrati sve",
+      "CLOSE": "Zatvori"
+    },
+    "HELP": {
+      "TITLE": "Tipkovnički prečaci",
+      "CUSTOMIZE": "Prilagodi"
+    },
+    "ERRORS": {
+      "NEEDS_ALT": "Koristite Alt ili Alt+Shift zajedno s tipkom (Ctrl i Meta nisu dozvoljeni).",
+      "BLOCKED": "Preglednik ili sistem koristi ovu kombinaciju. Odaberite drugu.",
+      "UNSUPPORTED_KEY": "Koristite slovo, broj ili znak interpunkcije.",
+      "CONFLICT": "Ovu kombinaciju već koristi \"{{action}}\". Odaberite drugu."
+    }
+  },
   "THEME": {
     "SWITCH_TO_DARK": "Prebaci na tamnu temu",
     "SWITCH_TO_LIGHT": "Prebaci na svijetlu temu",

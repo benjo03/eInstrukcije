@@ -591,6 +591,45 @@
       "CANNOT_CHANGE_STATUS": "This order status cannot be changed"
     }
   },
+  "SHORTCUTS": {
+    "BUTTON": "Keyboard shortcuts",
+    "NO_SEARCH_ON_PAGE": "This page has no search field.",
+    "ACTIONS": {
+      "THEME": "Switch dark / light theme",
+      "HELP": "Show keyboard shortcuts",
+      "SEARCH": "Focus the search / filter field",
+      "HOME": "Go to home page",
+      "LOGIN": "Go to login",
+      "LOGOUT": "Log out",
+      "TUTOR_SEARCH": "Find a tutor",
+      "TUTORS": "Tutors list",
+      "STUDENTS": "Students list",
+      "SUBJECTS": "Subjects",
+      "PROFILE": "My profile"
+    },
+    "SETTINGS": {
+      "TITLE": "Keyboard shortcuts",
+      "INTRO": "Click Change, then press the new key combination. Alt or Alt+Shift with a letter, digit or punctuation key. Changes are saved in this browser and work immediately.",
+      "ACTION": "Action",
+      "CURRENT": "Current key",
+      "DEFAULT": "Default",
+      "CHANGE": "Change",
+      "PRESS_NEW_KEY": "Press the new key...",
+      "RESET": "Reset to default",
+      "RESET_ALL": "Reset all",
+      "CLOSE": "Close"
+    },
+    "HELP": {
+      "TITLE": "Keyboard shortcuts",
+      "CUSTOMIZE": "Customize"
+    },
+    "ERRORS": {
+      "NEEDS_ALT": "Use Alt or Alt+Shift together with a key (Ctrl and Meta are not allowed).",
+      "BLOCKED": "The browser or the system uses this combination. Choose another one.",
+      "UNSUPPORTED_KEY": "Use a letter, a digit or a punctuation key.",
+      "CONFLICT": "This combination is already used by \"{{action}}\". Choose another one."
+    }
+  },
   "THEME": {
     "SWITCH_TO_DARK": "Switch to dark theme",
     "SWITCH_TO_LIGHT": "Switch to light theme",

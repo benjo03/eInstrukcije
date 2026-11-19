@@ -1,0 +1,119 @@
+.shortcuts-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--app-text-strong);
+
+  mat-icon {
+    color: var(--app-primary-text);
+  }
+}
+
+.shortcuts-content {
+  min-width: 640px;
+  max-width: 100%;
+}
+
+.shortcuts-intro {
+  margin: 0 0 16px;
+  color: var(--app-text-secondary);
+  font-size: 14px;
+}
+
+.shortcuts-head,
+.shortcut-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.4fr) minmax(150px, 1fr) minmax(110px, 0.8fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.shortcuts-head {
+  padding: 0 8px 8px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.shortcut-row {
+  padding: 8px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text);
+
+  &.is-capturing {
+    background: var(--app-surface-hover);
+  }
+}
+
+.col-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 140px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--app-border-soft);
+  border-radius: 6px;
+  background: var(--app-chip-bg);
+  color: var(--app-chip-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+
+  &.is-default {
+    background: transparent;
+    color: var(--app-text-muted);
+    font-weight: 500;
+  }
+}
+
+.plus {
+  margin: 0 3px;
+  color: var(--app-text-muted);
+}
+
+.capture-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 2px solid var(--app-primary);
+  border-radius: 6px;
+  background: var(--app-card-bg);
+  color: var(--app-text);
+  font: inherit;
+  outline: none;
+
+  &::placeholder {
+    color: var(--app-text-muted);
+  }
+}
+
+.shortcut-error {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-error-text);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .shortcuts-content {
+    min-width: 0;
+  }
+
+  .shortcuts-head {
+    display: none;
+  }
+
+  .shortcut-row {
+    grid-template-columns: 1fr auto;
+  }
+}

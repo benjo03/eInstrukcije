@@ -1,6 +1,10 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 import { ThemeService } from './core/services/theme.service';
+import { ShortcutsService } from './core/services/shortcuts/shortcuts.service';
+import { ShortcutsHelpDialogComponent } from './modules/shared/components/shortcuts-help-dialog/shortcuts-help-dialog.component';
 
 @Component({
   selector: 'app-root',
@@ -8,9 +12,14 @@ import { ThemeService } from './core/services/theme.service';
   standalone: false,
   styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   protected readonly title = signal('rs1-frontend-2025-26');
   currentLang: string = 'bs';
+
+  private readonly shortcuts = inject(ShortcutsService);
+  private readonly dialog = inject(MatDialog);
+  private helpDialog: MatDialogRef<ShortcutsHelpDialogComponent> | null = null;
+  private helpSubscription?: Subscription;
 
   // ThemeService is injected so the saved theme is applied as soon as the app starts (D23).
   constructor(private translate: TranslateService, private theme: ThemeService) {
@@ -37,6 +46,10 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Customizable keyboard shortcuts (D23): one global listener; the help key opens or closes the help dialog.
+    this.shortcuts.init();
+    this.helpSubscription = this.shortcuts.helpRequested.subscribe(() => this.toggleHelpDialog());
+
     // Test translation
     this.translate.get('PRODUCTS.TITLE').subscribe((res: string) => {
       console.log('Translation for PRODUCTS.TITLE:', res);
@@ -48,6 +61,20 @@ export class AppComponent implements OnInit {
         console.error('3. TranslateService not properly initialized');
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.helpSubscription?.unsubscribe();
+    this.shortcuts.destroy();
+  }
+
+  private toggleHelpDialog(): void {
+    if (this.helpDialog) {
+      this.helpDialog.close();
+      return;
+    }
+    this.helpDialog = this.dialog.open(ShortcutsHelpDialogComponent, { autoFocus: false });
+    this.helpDialog.afterClosed().subscribe(() => (this.helpDialog = null));
   }
 
   switchLanguage(lang: string): void {

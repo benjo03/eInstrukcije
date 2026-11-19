@@ -1,0 +1,79 @@
+<h2 mat-dialog-title class="shortcuts-title">
+  <mat-icon>keyboard</mat-icon>
+  {{ 'SHORTCUTS.SETTINGS.TITLE' | translate }}
+</h2>
+
+<mat-dialog-content class="shortcuts-content">
+  <p class="shortcuts-intro">{{ 'SHORTCUTS.SETTINGS.INTRO' | translate }}</p>
+
+  <div class="shortcuts-head">
+    <span class="col-action">{{ 'SHORTCUTS.SETTINGS.ACTION' | translate }}</span>
+    <span class="col-key">{{ 'SHORTCUTS.SETTINGS.CURRENT' | translate }}</span>
+    <span class="col-default">{{ 'SHORTCUTS.SETTINGS.DEFAULT' | translate }}</span>
+    <span class="col-buttons"></span>
+  </div>
+
+  @for (action of shortcuts.actions(); track action.id) {
+    <div class="shortcut-row" [class.is-capturing]="capturingId() === action.id">
+      <span class="col-action">{{ action.labelKey | translate }}</span>
+
+      <span class="col-key">
+        @if (capturingId() === action.id) {
+          <input
+            #captureInput
+            class="capture-input"
+            readonly
+            autocomplete="off"
+            [placeholder]="'SHORTCUTS.SETTINGS.PRESS_NEW_KEY' | translate"
+            [attr.aria-label]="'SHORTCUTS.SETTINGS.PRESS_NEW_KEY' | translate"
+            (keydown)="onCaptureKeyDown($event, action)"
+            (blur)="onCaptureBlur()" />
+        } @else {
+          @for (part of shortcuts.partsOf(action.id); track $index; let last = $last) {
+            <kbd>{{ part }}</kbd>@if (!last) {<span class="plus">+</span>}
+          }
+        }
+      </span>
+
+      <span class="col-default">
+        @for (part of shortcuts.defaultPartsOf(action.id); track $index; let last = $last) {
+          <kbd class="is-default">{{ part }}</kbd>@if (!last) {<span class="plus">+</span>}
+        }
+      </span>
+
+      <span class="col-buttons">
+        <button type="button" mat-stroked-button (click)="startCapture(action)" [disabled]="capturingId() === action.id">
+          {{ 'SHORTCUTS.SETTINGS.CHANGE' | translate }}
+        </button>
+        <button
+          type="button"
+          mat-icon-button
+          [disabled]="!shortcuts.isCustomized(action.id)"
+          [matTooltip]="'SHORTCUTS.SETTINGS.RESET' | translate"
+          [attr.aria-label]="'SHORTCUTS.SETTINGS.RESET' | translate"
+          (mousedown)="$event.preventDefault()"
+          (click)="reset(action)">
+          <mat-icon>restart_alt</mat-icon>
+        </button>
+      </span>
+    </div>
+
+    @if (error(); as err) {
+      @if (err.id === action.id) {
+        <div class="shortcut-error" role="alert">
+          {{ err.value.key | translate: { action: err.value.conflictLabelKey ? (err.value.conflictLabelKey | translate) : '' } }}
+        </div>
+      }
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-button [disabled]="!shortcuts.hasCustomBindings()" (click)="resetAll()">
+    <mat-icon>restart_alt</mat-icon>
+    {{ 'SHORTCUTS.SETTINGS.RESET_ALL' | translate }}
+  </button>
+  <button type="button" mat-flat-button color="primary" (click)="close()">
+    {{ 'SHORTCUTS.SETTINGS.CLOSE' | translate }}
+  </button>
+</mat-dialog-actions>

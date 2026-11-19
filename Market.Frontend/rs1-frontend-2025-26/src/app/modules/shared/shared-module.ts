@@ -11,6 +11,9 @@ import { FitTableSkeletonComponent } from './components/fit-table-skeleton/fit-t
 import { FitImageUploadComponent } from './components/fit-image-upload/fit-image-upload.component';
 import { ApiUrlPipe } from './pipes/api-url.pipe';
 import { ThemeToggleComponent } from './components/theme-toggle/theme-toggle.component';
+import { ShortcutsButtonComponent } from './components/shortcuts-button/shortcuts-button.component';
+import { ShortcutsSettingsDialogComponent } from './components/shortcuts-settings-dialog/shortcuts-settings-dialog.component';
+import { ShortcutsHelpDialogComponent } from './components/shortcuts-help-dialog/shortcuts-help-dialog.component';
 
 
 
@@ -22,6 +25,9 @@ import { ThemeToggleComponent } from './components/theme-toggle/theme-toggle.com
     FitTableSkeletonComponent,
     FitImageUploadComponent,
     ThemeToggleComponent,
+    ShortcutsButtonComponent,
+    ShortcutsSettingsDialogComponent,
+    ShortcutsHelpDialogComponent,
     ApiUrlPipe
   ],
   imports: [
@@ -44,6 +50,7 @@ import { ThemeToggleComponent } from './components/theme-toggle/theme-toggle.com
     FitTableSkeletonComponent,
     FitImageUploadComponent,
     ThemeToggleComponent,
+    ShortcutsButtonComponent,
     ApiUrlPipe,
     materialModules
   ]

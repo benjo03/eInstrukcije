@@ -1,0 +1,13 @@
+<button
+  type="button"
+  mat-icon-button
+  class="shortcuts-button"
+  (click)="open()"
+  [attr.aria-label]="'SHORTCUTS.BUTTON' | translate"
+  [matTooltip]="'SHORTCUTS.BUTTON' | translate"
+>
+  <mat-icon>keyboard</mat-icon>
+  @if (variant() === 'sidebar') {
+    <span class="shortcuts-button-label">{{ 'SHORTCUTS.BUTTON' | translate }}</span>
+  }
+</button>

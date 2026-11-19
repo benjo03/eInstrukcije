@@ -1,0 +1,27 @@
+<h2 mat-dialog-title class="help-title">
+  <mat-icon>keyboard</mat-icon>
+  {{ 'SHORTCUTS.HELP.TITLE' | translate }}
+</h2>
+
+<mat-dialog-content>
+  <ul class="help-list">
+    @for (action of shortcuts.actions(); track action.id) {
+      <li>
+        <span class="help-label">{{ action.labelKey | translate }}</span>
+        <span class="help-keys">
+          @for (part of shortcuts.partsOf(action.id); track $index; let last = $last) {
+            <kbd>{{ part }}</kbd>@if (!last) {<span class="plus">+</span>}
+          }
+        </span>
+      </li>
+    }
+  </ul>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-button mat-dialog-close>{{ 'SHORTCUTS.SETTINGS.CLOSE' | translate }}</button>
+  <button type="button" mat-flat-button color="primary" (click)="customize()">
+    <mat-icon>tune</mat-icon>
+    {{ 'SHORTCUTS.HELP.CUSTOMIZE' | translate }}
+  </button>
+</mat-dialog-actions>
