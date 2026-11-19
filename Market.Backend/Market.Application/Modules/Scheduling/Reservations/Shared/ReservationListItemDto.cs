@@ -35,8 +35,9 @@ public sealed class ReservationListItemDto
     /// <summary>Pending and the lesson has already started (Europe/Sarajevo). Computed per request, nothing is stored (lazy expiry).</summary>
     public required bool IsExpired { get; init; }
 
+    /// <summary>Only used to calculate Amount. Not serialized; System.Text.Json rejects a [JsonIgnore] property that is also required.</summary>
     [JsonIgnore]
-    public required decimal HourlyRate { get; init; }
+    public decimal HourlyRate { get; init; }
 
     /// <summary>Whole minutes between start and end (TotalMinutes, professor item 12).</summary>
     public int DurationMinutes => (int)(EndTime - StartTime).TotalMinutes;
