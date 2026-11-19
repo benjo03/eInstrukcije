@@ -51,6 +51,66 @@
         <span class="stat-label">{{ 'TUTOR_PANEL.DASHBOARD.SUBJECTS' | translate }}</span>
         <span class="stat-value">{{ subjectCount }}</span>
       </a>
+
+      <a class="stat-card stat-link" routerLink="/tutor/schedule">
+        <mat-icon>event</mat-icon>
+        <span class="stat-label">{{ 'LESSONS.TUTOR.SHORTCUT' | translate }}</span>
+        <span class="stat-value">{{ 'LESSONS.TUTOR.OPEN' | translate }}</span>
+      </a>
+    </div>
+
+    <div class="lessons-grid">
+      <div class="lessons-card">
+        <div class="lessons-head">
+          <h2>{{ 'LESSONS.TUTOR.TODAY_TITLE' | translate }}</h2>
+          <a mat-button routerLink="/tutor/schedule">{{ 'LESSONS.TUTOR.OPEN_SCHEDULE' | translate }}</a>
+        </div>
+
+        <mat-progress-bar mode="indeterminate" *ngIf="lessonsLoading"></mat-progress-bar>
+
+        <p class="lessons-empty" *ngIf="lessonsError">{{ 'LESSONS.MY.ERROR_LOAD' | translate }}</p>
+        <p class="lessons-empty" *ngIf="!lessonsLoading && !lessonsError && todayLessons.length === 0">
+          {{ 'LESSONS.TUTOR.NO_TODAY' | translate }}
+        </p>
+
+        <ul class="lessons-list" *ngIf="todayLessons.length > 0">
+          <li *ngFor="let lesson of todayLessons" [class.lesson-cancelled]="lesson.status === LessonStatus.Cancelled">
+            <div class="lessons-when">
+              <strong>{{ lesson.startTime | date: 'HH:mm' }} - {{ lesson.endTime | date: 'HH:mm' }}</strong>
+              <span class="status" [ngClass]="'status-' + lesson.status">{{ lessonStatusKey(lesson.status) | translate }}</span>
+            </div>
+            <div class="lessons-what">
+              <strong>{{ lesson.subjectName }}</strong>
+              <span>{{ lesson.studentName }} · {{ lessonModeKey(lesson.mode) | translate }}</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="lessons-card">
+        <div class="lessons-head">
+          <h2>{{ 'LESSONS.TUTOR.UPCOMING_TITLE' | translate }}</h2>
+        </div>
+
+        <mat-progress-bar mode="indeterminate" *ngIf="lessonsLoading"></mat-progress-bar>
+
+        <p class="lessons-empty" *ngIf="!lessonsLoading && !lessonsError && upcomingLessons.length === 0">
+          {{ 'LESSONS.TUTOR.NO_UPCOMING' | translate }}
+        </p>
+
+        <ul class="lessons-list" *ngIf="upcomingLessons.length > 0">
+          <li *ngFor="let lesson of upcomingLessons">
+            <div class="lessons-when">
+              <strong>{{ lesson.startTime | date: 'dd.MM.yyyy' }}</strong>
+              <span>{{ lesson.startTime | date: 'HH:mm' }} - {{ lesson.endTime | date: 'HH:mm' }}</span>
+            </div>
+            <div class="lessons-what">
+              <strong>{{ lesson.subjectName }}</strong>
+              <span>{{ lesson.studentName }} · {{ lessonModeKey(lesson.mode) | translate }}</span>
+            </div>
+          </li>
+        </ul>
+      </div>
     </div>
   </ng-container>
 </div>

@@ -5,6 +5,7 @@ import { TutorLayoutComponent } from './tutor-layout/tutor-layout.component';
 import { TutorDashboardComponent } from './tutor-dashboard/tutor-dashboard.component';
 import { TutorProfileComponent } from './tutor-profile/tutor-profile.component';
 import { TutorSubjectsComponent } from './tutor-subjects/tutor-subjects.component';
+import { TutorScheduleComponent } from './tutor-schedule/tutor-schedule.component';
 import { TutorSubjectAddComponent } from './tutor-subjects/tutor-subject-add/tutor-subject-add.component';
 
 @NgModule({
@@ -14,6 +15,7 @@ import { TutorSubjectAddComponent } from './tutor-subjects/tutor-subject-add/tut
     TutorProfileComponent,
     TutorSubjectsComponent,
     TutorSubjectAddComponent,
+    TutorScheduleComponent,
   ],
   imports: [TutorRoutingModule, SharedModule],
 })

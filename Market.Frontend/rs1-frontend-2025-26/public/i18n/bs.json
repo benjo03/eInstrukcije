@@ -44,7 +44,8 @@
       "STUDENTS": "Učenici",
       "SYSTEM": "SISTEM",
       "SETTINGS": "Postavke",
-      "LOGOUT": "Odjava"
+      "LOGOUT": "Odjava",
+      "LESSONS": "Časovi"
     }
   },
   "SUBJECTS": {
@@ -292,7 +293,8 @@
     "MENU": {
       "DASHBOARD": "Početna",
       "PROFILE": "Moj profil",
-      "SUBJECTS": "Moji predmeti"
+      "SUBJECTS": "Moji predmeti",
+      "SCHEDULE": "Moj raspored"
     },
     "DASHBOARD": {
       "WELCOME": "Dobrodošli nazad, {{name}}!",
@@ -607,7 +609,8 @@
       "STUDENTS": "Lista studenata",
       "SUBJECTS": "Predmeti",
       "PROFILE": "Moj profil",
-      "LESSONS": "Moji časovi"
+      "LESSONS": "Moji časovi",
+      "ADMIN_LESSONS": "Lista časova"
     },
     "SETTINGS": {
       "TITLE": "Tipkovnički prečaci",
@@ -669,7 +672,12 @@
       "TIME_ALL": "Svi časovi",
       "TIME_UPCOMING": "Još nisu završeni",
       "TIME_PAST": "Već završeni",
-      "RESET": "Poništi filtere"
+      "RESET": "Poništi filtere",
+      "SEARCH_TUTOR": "Pretraga (predmet, student)",
+      "SEARCH_ADMIN": "Pretraga (predmet, instruktor, student)",
+      "DATE_FROM": "Datum od",
+      "DATE_TO": "Datum do",
+      "DATE_RANGE": "\"Datum od\" ne smije biti poslije \"Datum do\""
     },
     "MY": {
       "TITLE": "Moji časovi",
@@ -687,11 +695,14 @@
       "MESSAGE": "Otkazati čas \"{{subject}}\" kod instruktora {{tutor}} dana {{date}}?",
       "SUCCESS": "Čas je otkazan.",
       "ERROR": "Greška pri otkazivanju časa.",
-      "TOOLTIP": "Otkaži čas"
+      "TOOLTIP": "Otkaži čas",
+      "TUTOR_MESSAGE": "Otkazati čas \"{{subject}}\" sa studentom {{student}} dana {{date}}?",
+      "ADMIN_MESSAGE": "Otkazati čas \"{{subject}}\" instruktora {{tutor}} i studenta {{student}} dana {{date}}?"
     },
     "DETAILS": {
       "TITLE": "Čas",
-      "MESSAGE": "{{subject}}, instruktor {{tutor}}. {{date}}. {{mode}}, {{status}}."
+      "MESSAGE": "{{subject}}, instruktor {{tutor}}. {{date}}. {{mode}}, {{status}}.",
+      "TUTOR_MESSAGE": "{{subject}}, student {{student}}. {{date}}. {{mode}}, {{status}}."
     },
     "BOOK": {
       "BUTTON": "Zakaži čas",
@@ -730,6 +741,36 @@
       "NO_UPCOMING": "Nemate predstojećih časova.",
       "SHORTCUT_LESSONS": "Moji časovi",
       "BOOK_ACTION": "Zakaži"
+    },
+    "TUTOR": {
+      "TITLE": "Moj raspored",
+      "SUBTITLE": "Časovi zakazani kod vas",
+      "WEEK_HINT": "Kliknite završen čas da ga označite kao održan ili propušten, a predstojeći da ga otkažete. Otkazani časovi su prikazani blijedo.",
+      "NO_DATA": "Još nemate časova",
+      "SHORTCUT": "Moj raspored",
+      "OPEN": "Otvori",
+      "OPEN_SCHEDULE": "Otvori raspored",
+      "TODAY_TITLE": "Današnji časovi",
+      "NO_TODAY": "Danas nemate časova.",
+      "UPCOMING_TITLE": "Predstojeći časovi",
+      "NO_UPCOMING": "Nemate predstojećih časova.",
+      "NO_SUBJECTS": "Još nemate predmeta"
+    },
+    "ADMIN": {
+      "TITLE": "Časovi",
+      "SUBTITLE": "Svi časovi svih instruktora i studenata",
+      "ERROR_LOAD": "Učitavanje časova nije uspjelo.",
+      "NO_DATA": "Još nema časova"
+    },
+    "STATUS_UPDATE": {
+      "TITLE": "Označi čas",
+      "MESSAGE": "Označiti čas \"{{subject}}\" sa studentom {{student}} dana {{date}} kao: {{status}}?",
+      "SUCCESS": "Čas je ažuriran.",
+      "ERROR": "Greška pri ažuriranju časa.",
+      "MARK_HELD": "Označi kao održan",
+      "MARK_MISSED": "Označi kao propušten",
+      "CHOOSE_TITLE": "Čas je završen",
+      "CHOOSE_MESSAGE": "Je li čas \"{{subject}}\" sa studentom {{student}} dana {{date}} održan ili propušten?"
     }
   },
   "SCHEDULE": {

@@ -20,6 +20,7 @@ import { TutorsComponent } from './tutors/tutors.component';
 import { TutorEditComponent } from './tutors/tutor-edit/tutor-edit.component';
 import { StudentsComponent } from './students/students.component';
 import { StudentEditComponent } from './students/student-edit/student-edit.component';
+import { AdminLessonsComponent } from './lessons/lessons.component';
 
 
 @NgModule({
@@ -40,6 +41,7 @@ import { StudentEditComponent } from './students/student-edit/student-edit.compo
     TutorEditComponent,
     StudentsComponent,
     StudentEditComponent,
+    AdminLessonsComponent,
   ],
   imports: [
     AdminRoutingModule,

@@ -4,6 +4,7 @@ import { TutorLayoutComponent } from './tutor-layout/tutor-layout.component';
 import { TutorDashboardComponent } from './tutor-dashboard/tutor-dashboard.component';
 import { TutorProfileComponent } from './tutor-profile/tutor-profile.component';
 import { TutorSubjectsComponent } from './tutor-subjects/tutor-subjects.component';
+import { TutorScheduleComponent } from './tutor-schedule/tutor-schedule.component';
 
 // The parent 'tutor' route in app-routing-module.ts already requires auth + the tutor role (myAuthGuard).
 const routes: Routes = [
@@ -14,6 +15,7 @@ const routes: Routes = [
       { path: '', component: TutorDashboardComponent, pathMatch: 'full' },
       { path: 'profile', component: TutorProfileComponent },
       { path: 'subjects', component: TutorSubjectsComponent },
+      { path: 'schedule', component: TutorScheduleComponent },
       { path: '**', redirectTo: '' },
     ],
   },

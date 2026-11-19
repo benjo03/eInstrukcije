@@ -1,0 +1,179 @@
+<div class="container">
+  <div class="header-card">
+    <div class="title-row">
+      <div class="title-section">
+        <div class="title-icon">
+          <mat-icon>event</mat-icon>
+        </div>
+        <div>
+          <h1>{{ 'LESSONS.TUTOR.TITLE' | translate }}</h1>
+          <p class="subtitle">{{ 'LESSONS.TUTOR.SUBTITLE' | translate }}</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <mat-tab-group class="lesson-tabs" animationDuration="0ms">
+    <!-- WEEK -->
+    <mat-tab [label]="'LESSONS.MY.TAB_WEEK' | translate">
+      <div class="tab-body">
+        <mat-progress-bar mode="indeterminate" *ngIf="weekLoading"></mat-progress-bar>
+
+        <div class="error-container" *ngIf="weekError">
+          <mat-icon>error_outline</mat-icon>
+          <p>{{ weekError }}</p>
+        </div>
+
+        <app-week-schedule
+          [weekStart]="weekStart"
+          [events]="weekEvents"
+          (weekChange)="onWeekChange($event)"
+          (eventClick)="onEventClick($event)">
+        </app-week-schedule>
+        <p class="week-hint">
+          <mat-icon>info_outline</mat-icon>
+          <span>{{ 'LESSONS.TUTOR.WEEK_HINT' | translate }}</span>
+        </p>
+      </div>
+    </mat-tab>
+
+    <!-- LIST -->
+    <mat-tab [label]="'LESSONS.MY.TAB_LIST' | translate">
+      <div class="tab-body">
+        <!-- Live filters: the list reloads while typing, there is no search button -->
+        <form [formGroup]="filterForm" class="filters">
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'LESSONS.FILTERS.SEARCH_TUTOR' | translate }}</mat-label>
+            <input matInput formControlName="search" autocomplete="off" data-shortcut="search" />
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'LESSONS.FIELDS.STATUS' | translate }}</mat-label>
+            <mat-select formControlName="status">
+              <mat-option [value]="null">{{ 'LESSONS.FILTERS.ALL' | translate }}</mat-option>
+              <mat-option *ngFor="let o of statusOptions" [value]="o.value">{{ o.labelKey | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'LESSONS.FIELDS.MODE' | translate }}</mat-label>
+            <mat-select formControlName="mode">
+              <mat-option [value]="null">{{ 'LESSONS.FILTERS.ALL' | translate }}</mat-option>
+              <mat-option *ngFor="let o of modeOptions" [value]="o.value">{{ o.labelKey | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'LESSONS.FIELDS.SUBJECT' | translate }}</mat-label>
+            <mat-select formControlName="subjectId">
+              <mat-option [value]="null">{{ 'LESSONS.FILTERS.ALL' | translate }}</mat-option>
+              <mat-option *ngFor="let s of subjects" [value]="s.id">{{ s.name }}</mat-option>
+              <mat-option disabled *ngIf="subjectsLoaded && subjects.length === 0">{{ 'LESSONS.TUTOR.NO_SUBJECTS' | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'LESSONS.FILTERS.TIME' | translate }}</mat-label>
+            <mat-select formControlName="upcoming">
+              <mat-option *ngFor="let o of upcomingOptions" [value]="o.value">{{ o.labelKey | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-stroked-button type="button" (click)="onResetFilters()" [disabled]="!hasActiveFilter">
+            <mat-icon>filter_alt_off</mat-icon>
+            {{ 'LESSONS.FILTERS.RESET' | translate }}
+          </button>
+        </form>
+
+        <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+        <div *ngIf="!isLoading && errorMessage" class="error-container">
+          <mat-icon>error_outline</mat-icon>
+          <p>{{ errorMessage }}</p>
+        </div>
+
+        <div class="table-card" *ngIf="!errorMessage">
+          <table mat-table [dataSource]="items" matSort
+                 [matSortActive]="sortColumn" [matSortDirection]="request.sortDir === 'desc' ? 'desc' : 'asc'"
+                 matSortDisableClear (matSortChange)="onSortChange($event)">
+
+            <ng-container matColumnDef="startTime">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'LESSONS.FIELDS.START' | translate }}</th>
+              <td mat-cell *matCellDef="let lesson">
+                <span class="strong">{{ lesson.startTime | date: 'dd.MM.yyyy HH:mm' }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="subject">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'LESSONS.FIELDS.SUBJECT' | translate }}</th>
+              <td mat-cell *matCellDef="let lesson">{{ lesson.subjectName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="student">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'LESSONS.FIELDS.STUDENT' | translate }}</th>
+              <td mat-cell *matCellDef="let lesson">{{ lesson.studentName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="duration">
+              <th mat-header-cell *matHeaderCellDef>{{ 'LESSONS.FIELDS.DURATION' | translate }}</th>
+              <td mat-cell *matCellDef="let lesson">{{ 'LESSONS.FIELDS.MINUTES' | translate: { count: lesson.durationMinutes } }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="mode">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'LESSONS.FIELDS.MODE' | translate }}</th>
+              <td mat-cell *matCellDef="let lesson">{{ modeKey(lesson.mode) | translate }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'LESSONS.FIELDS.STATUS' | translate }}</th>
+              <td mat-cell *matCellDef="let lesson">
+                <span class="status" [ngClass]="'status-' + lesson.status">{{ statusKey(lesson.status) | translate }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>{{ 'LESSONS.MY.ACTIONS' | translate }}</th>
+              <td mat-cell *matCellDef="let lesson">
+                <button mat-icon-button color="primary" *ngIf="canMark(lesson)"
+                        (click)="onMark(lesson, LessonStatus.Held)"
+                        [attr.aria-label]="'LESSONS.STATUS_UPDATE.MARK_HELD' | translate"
+                        [matTooltip]="'LESSONS.STATUS_UPDATE.MARK_HELD' | translate">
+                  <mat-icon>check_circle</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" *ngIf="canMark(lesson)"
+                        (click)="onMark(lesson, LessonStatus.Missed)"
+                        [attr.aria-label]="'LESSONS.STATUS_UPDATE.MARK_MISSED' | translate"
+                        [matTooltip]="'LESSONS.STATUS_UPDATE.MARK_MISSED' | translate">
+                  <mat-icon>person_off</mat-icon>
+                </button>
+                <button mat-icon-button color="warn" *ngIf="canCancel(lesson)" (click)="onCancel(lesson)"
+                        [attr.aria-label]="'LESSONS.CANCEL.TOOLTIP' | translate"
+                        [matTooltip]="'LESSONS.CANCEL.TOOLTIP' | translate">
+                  <mat-icon>event_busy</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+            <tr class="mat-row no-data-row" *matNoDataRow>
+              <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                <div class="no-data-content">
+                  <mat-icon>inbox</mat-icon>
+                  <p>{{ (hasActiveFilter ? 'LESSONS.MY.NO_DATA_FILTER' : 'LESSONS.TUTOR.NO_DATA') | translate }}</p>
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          <div class="paginator-wrapper">
+            <app-fit-paginator-bar [vm]="this"></app-fit-paginator-bar>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

@@ -44,7 +44,8 @@
       "STUDENTS": "Students",
       "SYSTEM": "SYSTEM",
       "SETTINGS": "Settings",
-      "LOGOUT": "Logout"
+      "LOGOUT": "Logout",
+      "LESSONS": "Lessons"
     }
   },
   "SUBJECTS": {
@@ -292,7 +293,8 @@
     "MENU": {
       "DASHBOARD": "Dashboard",
       "PROFILE": "My profile",
-      "SUBJECTS": "My subjects"
+      "SUBJECTS": "My subjects",
+      "SCHEDULE": "My schedule"
     },
     "DASHBOARD": {
       "WELCOME": "Welcome back, {{name}}!",
@@ -607,7 +609,8 @@
       "STUDENTS": "Students list",
       "SUBJECTS": "Subjects",
       "PROFILE": "My profile",
-      "LESSONS": "My lessons"
+      "LESSONS": "My lessons",
+      "ADMIN_LESSONS": "Lessons list"
     },
     "SETTINGS": {
       "TITLE": "Keyboard shortcuts",
@@ -669,7 +672,12 @@
       "TIME_ALL": "All lessons",
       "TIME_UPCOMING": "Not ended yet",
       "TIME_PAST": "Already ended",
-      "RESET": "Reset filters"
+      "RESET": "Reset filters",
+      "SEARCH_TUTOR": "Search (subject, student)",
+      "SEARCH_ADMIN": "Search (subject, tutor, student)",
+      "DATE_FROM": "Date from",
+      "DATE_TO": "Date to",
+      "DATE_RANGE": "\"Date from\" must not be after \"Date to\""
     },
     "MY": {
       "TITLE": "My lessons",
@@ -687,11 +695,14 @@
       "MESSAGE": "Cancel the lesson \"{{subject}}\" with {{tutor}} on {{date}}?",
       "SUCCESS": "Lesson cancelled.",
       "ERROR": "Error while cancelling the lesson.",
-      "TOOLTIP": "Cancel lesson"
+      "TOOLTIP": "Cancel lesson",
+      "TUTOR_MESSAGE": "Cancel the lesson \"{{subject}}\" with the student {{student}} on {{date}}?",
+      "ADMIN_MESSAGE": "Cancel the lesson \"{{subject}}\" of the tutor {{tutor}} and the student {{student}} on {{date}}?"
     },
     "DETAILS": {
       "TITLE": "Lesson",
-      "MESSAGE": "{{subject}} with {{tutor}}. {{date}}. {{mode}}, {{status}}."
+      "MESSAGE": "{{subject}} with {{tutor}}. {{date}}. {{mode}}, {{status}}.",
+      "TUTOR_MESSAGE": "{{subject}} with the student {{student}}. {{date}}. {{mode}}, {{status}}."
     },
     "BOOK": {
       "BUTTON": "Book a lesson",
@@ -730,6 +741,36 @@
       "NO_UPCOMING": "You have no upcoming lessons.",
       "SHORTCUT_LESSONS": "My lessons",
       "BOOK_ACTION": "Book now"
+    },
+    "TUTOR": {
+      "TITLE": "My schedule",
+      "SUBTITLE": "Lessons booked with you",
+      "WEEK_HINT": "Click a finished lesson to mark it as held or missed, or an upcoming one to cancel it. Cancelled lessons are shown faded.",
+      "NO_DATA": "You have no lessons yet",
+      "SHORTCUT": "My schedule",
+      "OPEN": "Open",
+      "OPEN_SCHEDULE": "Open schedule",
+      "TODAY_TITLE": "Today's lessons",
+      "NO_TODAY": "You have no lessons today.",
+      "UPCOMING_TITLE": "Upcoming lessons",
+      "NO_UPCOMING": "You have no upcoming lessons.",
+      "NO_SUBJECTS": "You have no subjects yet"
+    },
+    "ADMIN": {
+      "TITLE": "Lessons",
+      "SUBTITLE": "All lessons of all tutors and students",
+      "ERROR_LOAD": "Failed to load lessons.",
+      "NO_DATA": "There are no lessons yet"
+    },
+    "STATUS_UPDATE": {
+      "TITLE": "Mark lesson",
+      "MESSAGE": "Mark the lesson \"{{subject}}\" with the student {{student}} on {{date}} as: {{status}}?",
+      "SUCCESS": "Lesson updated.",
+      "ERROR": "Error while updating the lesson.",
+      "MARK_HELD": "Mark as held",
+      "MARK_MISSED": "Mark as missed",
+      "CHOOSE_TITLE": "Lesson finished",
+      "CHOOSE_MESSAGE": "Was the lesson \"{{subject}}\" with the student {{student}} on {{date}} held or missed?"
     }
   },
   "SCHEDULE": {

@@ -227,7 +227,12 @@ export class ShortcutsService {
         else if (ctx.isStudent) this.go('/student/profile');
         break;
       case 'lessons':
-        if (ctx.isStudent) this.go('/student/lessons');
+        // One action for both roles (Alt+W): the tutor's schedule or the student's lessons.
+        if (ctx.isTutor) this.go('/tutor/schedule');
+        else if (ctx.isStudent) this.go('/student/lessons');
+        break;
+      case 'adminLessons':
+        if (ctx.isAdmin) this.go('/admin/lessons');
         break;
     }
   }

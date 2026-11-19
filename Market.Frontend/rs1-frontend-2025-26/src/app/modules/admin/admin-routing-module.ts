@@ -11,6 +11,7 @@ import {AdminSettingsComponent} from './admin-settings/admin-settings.component'
 import { SubjectsComponent } from './subjects/subjects.component';
 import { TutorsComponent } from './tutors/tutors.component';
 import { StudentsComponent } from './students/students.component';
+import { AdminLessonsComponent } from './lessons/lessons.component';
 import { myAuthGuard, myAuthData } from '../../core/guards/my-auth-guard';
 
 const routes: Routes = [
@@ -58,6 +59,14 @@ const routes: Routes = [
       {
         path: 'students',
         component: StudentsComponent,
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireAuth: true, requireAdmin: true }),
+      },
+
+      // LESSONS
+      {
+        path: 'lessons',
+        component: AdminLessonsComponent,
         canActivate: [myAuthGuard],
         data: myAuthData({ requireAuth: true, requireAdmin: true }),
       },
