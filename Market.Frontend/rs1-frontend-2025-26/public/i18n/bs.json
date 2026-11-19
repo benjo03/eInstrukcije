@@ -267,7 +267,8 @@
       "DASHBOARD": "Početna",
       "PROFILE": "Moj profil",
       "LESSONS": "Časovi",
-      "RESERVATIONS": "Rezervacije"
+      "RESERVATIONS": "Rezervacije",
+      "PAYMENTS": "Moja plaćanja"
     },
     "DASHBOARD": {
       "WELCOME": "Dobrodošli nazad, {{name}}!",
@@ -296,7 +297,8 @@
       "PROFILE": "Moj profil",
       "SUBJECTS": "Moji predmeti",
       "SCHEDULE": "Moj raspored",
-      "RESERVATIONS": "Rezervacije"
+      "RESERVATIONS": "Rezervacije",
+      "EARNINGS": "Zarada"
     },
     "DASHBOARD": {
       "WELCOME": "Dobrodošli nazad, {{name}}!",
@@ -613,7 +615,9 @@
       "PROFILE": "Moj profil",
       "LESSONS": "Moji časovi",
       "ADMIN_LESSONS": "Lista časova",
-      "RESERVATIONS": "Moje rezervacije"
+      "RESERVATIONS": "Moje rezervacije",
+      "PAYMENTS": "Moja plaćanja",
+      "EARNINGS": "Zarada"
     },
     "SETTINGS": {
       "TITLE": "Tipkovnički prečaci",
@@ -847,7 +851,45 @@
   },
   "PAYMENTS": {
     "FIELDS": {
-      "PAYMENT": "Plaćanje"
+      "PAYMENT": "Plaćanje",
+      "STATUS": "Status",
+      "AMOUNT": "Iznos",
+      "PRICE": "Cijena",
+      "YOUR_SHARE": "Vaš udio",
+      "PAID_AT": "Plaćeno",
+      "REFUNDED": "Vraćeno"
+    },
+    "FILTERS": {
+      "SEARCH": "Pretraga",
+      "MIN_AMOUNT": "Iznos od",
+      "MAX_AMOUNT": "Iznos do",
+      "AMOUNT_NEGATIVE": "Iznos ne smije biti negativan",
+      "AMOUNT_RANGE": "\"Iznos do\" ne smije biti manji od \"Iznos od\"",
+      "SEARCH_TOO_LONG": "Najviše 100 znakova"
+    },
+    "MY": {
+      "TITLE": "Moja plaćanja",
+      "SUBTITLE": "Plaćanja za vaše časove",
+      "GO_RESERVATIONS": "Plati u rezervacijama",
+      "ERROR_LOAD": "Učitavanje plaćanja nije uspjelo.",
+      "NO_DATA": "Još nemate plaćanja",
+      "NO_DATA_FILTER": "Nema plaćanja za odabrane filtere"
+    },
+    "EARNINGS": {
+      "TITLE": "Zarada",
+      "SUBTITLE": "Plaćanja za vaše časove",
+      "ERROR_LOAD": "Učitavanje zarade nije uspjelo.",
+      "SUMMARY_ERROR": "Učitavanje sažetka nije uspjelo.",
+      "NO_DATA": "Još nemate plaćanja",
+      "NO_DATA_FILTER": "Nema plaćanja za odabrane filtere"
+    },
+    "SUMMARY": {
+      "EARNED": "Zarađeno",
+      "PAID_OUT": "Isplaćeno",
+      "PENDING": "Na čekanju",
+      "REFUNDED": "Vraćeno",
+      "SUCCEEDED_COUNT": "Plaćenih časova: {{count}}",
+      "PENDING_COUNT": "Čeka plaćanje: {{count}}"
     },
     "STATUS": {
       "PENDING": "Čeka plaćanje",

@@ -7,9 +7,10 @@ import { StudentProfileComponent } from './student-profile/student-profile.compo
 import { StudentLessonsComponent } from './student-lessons/student-lessons.component';
 import { StudentReservationsComponent } from './student-reservations/student-reservations.component';
 import { PayDialogComponent } from './pay-dialog/pay-dialog.component';
+import { StudentPaymentsComponent } from './student-payments/student-payments.component';
 
 @NgModule({
-  declarations: [StudentLayoutComponent, StudentDashboardComponent, StudentProfileComponent, StudentLessonsComponent, StudentReservationsComponent, PayDialogComponent],
+  declarations: [StudentLayoutComponent, StudentDashboardComponent, StudentProfileComponent, StudentLessonsComponent, StudentReservationsComponent, PayDialogComponent, StudentPaymentsComponent],
   imports: [StudentRoutingModule, SharedModule],
 })
 export class StudentModule {}

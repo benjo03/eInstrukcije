@@ -267,7 +267,8 @@
       "DASHBOARD": "Dashboard",
       "PROFILE": "My profile",
       "LESSONS": "Lessons",
-      "RESERVATIONS": "Reservations"
+      "RESERVATIONS": "Reservations",
+      "PAYMENTS": "My payments"
     },
     "DASHBOARD": {
       "WELCOME": "Welcome back, {{name}}!",
@@ -296,7 +297,8 @@
       "PROFILE": "My profile",
       "SUBJECTS": "My subjects",
       "SCHEDULE": "My schedule",
-      "RESERVATIONS": "Reservations"
+      "RESERVATIONS": "Reservations",
+      "EARNINGS": "Earnings"
     },
     "DASHBOARD": {
       "WELCOME": "Welcome back, {{name}}!",
@@ -613,7 +615,9 @@
       "PROFILE": "My profile",
       "LESSONS": "My lessons",
       "ADMIN_LESSONS": "Lessons list",
-      "RESERVATIONS": "My reservations"
+      "RESERVATIONS": "My reservations",
+      "PAYMENTS": "My payments",
+      "EARNINGS": "Earnings"
     },
     "SETTINGS": {
       "TITLE": "Keyboard shortcuts",
@@ -847,7 +851,45 @@
   },
   "PAYMENTS": {
     "FIELDS": {
-      "PAYMENT": "Payment"
+      "PAYMENT": "Payment",
+      "STATUS": "Status",
+      "AMOUNT": "Amount",
+      "PRICE": "Price",
+      "YOUR_SHARE": "Your share",
+      "PAID_AT": "Paid at",
+      "REFUNDED": "Refunded"
+    },
+    "FILTERS": {
+      "SEARCH": "Search",
+      "MIN_AMOUNT": "Amount from",
+      "MAX_AMOUNT": "Amount to",
+      "AMOUNT_NEGATIVE": "The amount must not be negative",
+      "AMOUNT_RANGE": "\"Amount to\" must not be less than \"Amount from\"",
+      "SEARCH_TOO_LONG": "At most 100 characters"
+    },
+    "MY": {
+      "TITLE": "My payments",
+      "SUBTITLE": "Payments for your lessons",
+      "GO_RESERVATIONS": "Pay in reservations",
+      "ERROR_LOAD": "Failed to load payments.",
+      "NO_DATA": "You have no payments yet",
+      "NO_DATA_FILTER": "No payments match the filters"
+    },
+    "EARNINGS": {
+      "TITLE": "Earnings",
+      "SUBTITLE": "Payments for your lessons",
+      "ERROR_LOAD": "Failed to load earnings.",
+      "SUMMARY_ERROR": "Failed to load the summary.",
+      "NO_DATA": "You have no payments yet",
+      "NO_DATA_FILTER": "No payments match the filters"
+    },
+    "SUMMARY": {
+      "EARNED": "Earned",
+      "PAID_OUT": "Paid out",
+      "PENDING": "Pending",
+      "REFUNDED": "Refunded",
+      "SUCCEEDED_COUNT": "{{count}} paid lessons",
+      "PENDING_COUNT": "{{count}} awaiting payment"
     },
     "STATUS": {
       "PENDING": "Awaiting payment",

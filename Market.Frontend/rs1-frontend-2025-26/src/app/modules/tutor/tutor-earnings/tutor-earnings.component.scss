@@ -1,0 +1,158 @@
+$primary: var(--app-primary);
+$text-primary: var(--app-text-strong);
+$text-secondary: var(--app-text-secondary);
+$border: var(--app-border-soft);
+
+.container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header-card {
+  background: var(--app-card-bg);
+  border-radius: 16px;
+  padding: 24px 32px 8px;
+  margin-bottom: 16px;
+  border: 1px solid $border;
+  box-shadow: 0 2px 8px var(--app-shadow-color);
+}
+
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.title-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    color: $text-secondary;
+    font-size: 14px;
+  }
+}
+
+.title-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, $primary 0%, var(--app-primary-light) 100%);
+
+  mat-icon {
+    color: var(--app-on-primary);
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+
+  mat-form-field {
+    width: 190px;
+  }
+
+  // Keep the typed text clear of the magnifier icon.
+  input[matInput] {
+    padding-right: 8px;
+  }
+}
+
+.range-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--app-error-soft-text);
+  font-size: 13px;
+}
+
+// Summary cards (earned, paid out, pending, refunded)
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  background: var(--app-card-bg);
+  border: 1px solid $border;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--app-shadow-color);
+}
+
+.summary-label {
+  color: $text-secondary;
+  font-size: 13px;
+}
+
+.summary-value {
+  color: $text-primary;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.summary-sub {
+  color: var(--app-text-hint);
+  font-size: 12px;
+}
+
+.summary-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--app-error-soft-text);
+  font-size: 14px;
+}
+
+.table-card {
+  background: var(--app-card-bg);
+  border-radius: 12px;
+  overflow: auto;
+  border: 1px solid $border;
+
+  table {
+    width: 100%;
+  }
+}
+
+.strong {
+  font-weight: 600;
+  color: $text-primary;
+}
+
+.no-data-content,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px;
+  color: $text-secondary;
+}
+
+.paginator-wrapper {
+  padding: 8px 16px;
+}
