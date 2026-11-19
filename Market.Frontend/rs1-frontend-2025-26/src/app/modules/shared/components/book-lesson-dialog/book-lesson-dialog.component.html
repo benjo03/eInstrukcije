@@ -1,0 +1,99 @@
+<h2 mat-dialog-title>{{ 'LESSONS.BOOK.TITLE' | translate }}</h2>
+
+<mat-dialog-content>
+  <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+
+  <div class="error-message" *ngIf="!isLoading && errorMessage">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <!-- Step 1 (only without a given tutor): choose the tutor, live search -->
+  <mat-form-field appearance="outline" class="full-width" *ngIf="!tutorFixed">
+    <mat-label>{{ 'LESSONS.BOOK.TUTOR' | translate }}</mat-label>
+    <input matInput [formControl]="tutorSearch" [matAutocomplete]="tutorAuto" autocomplete="off"
+           [placeholder]="'LESSONS.BOOK.TUTOR_PLACEHOLDER' | translate" />
+    <mat-icon matSuffix>search</mat-icon>
+    <mat-autocomplete #tutorAuto="matAutocomplete" [displayWith]="tutorLabel" (optionSelected)="onTutorSelected($event)">
+      <mat-option *ngFor="let t of tutorOptions" [value]="t">
+        {{ t.firstName }} {{ t.lastName }}
+        <span class="option-hint" *ngIf="t.cityName">· {{ t.cityName }}</span>
+      </mat-option>
+      <mat-option disabled *ngIf="tutorOptions.length === 0">{{ 'LESSONS.BOOK.NO_TUTORS' | translate }}</mat-option>
+    </mat-autocomplete>
+    <mat-hint>{{ 'LESSONS.BOOK.TUTOR_HINT' | translate }}</mat-hint>
+  </mat-form-field>
+
+  <ng-container *ngIf="tutor as t">
+    <div class="tutor-summary" *ngIf="tutorFixed">
+      <mat-icon>person</mat-icon>
+      <strong>{{ t.firstName }} {{ t.lastName }}</strong>
+      <span class="muted" *ngIf="t.cityName">· {{ t.cityName }}</span>
+    </div>
+
+    <form [formGroup]="form" class="booking-form">
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'LESSONS.FIELDS.SUBJECT' | translate }}</mat-label>
+          <mat-select formControlName="subjectId">
+            <mat-option *ngFor="let s of subjectOptions" [value]="s.id">{{ s.label }}</mat-option>
+          </mat-select>
+          <mat-hint *ngIf="subjectOptions.length === 0">{{ 'LESSONS.BOOK.NO_SUBJECTS' | translate }}</mat-hint>
+          <mat-error *ngIf="form.get('subjectId')?.hasError('required')">{{ 'LESSONS.VALIDATION.SUBJECT_REQUIRED' | translate }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'LESSONS.FIELDS.MODE' | translate }}</mat-label>
+          <mat-select formControlName="mode">
+            <mat-option *ngFor="let o of modeOptions" [value]="o.value"
+                        [disabled]="o.value === LessonMode.InPerson && !t.isLiveAvailable">
+              {{ o.labelKey | translate }}
+            </mat-option>
+          </mat-select>
+          <mat-hint *ngIf="!t.isLiveAvailable">{{ 'LESSONS.BOOK.NOT_LIVE' | translate }}</mat-hint>
+          <mat-error *ngIf="form.get('mode')?.hasError('required')">{{ 'LESSONS.VALIDATION.MODE_REQUIRED' | translate }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <p class="calendar-title">
+        <mat-icon>event</mat-icon>
+        {{ 'LESSONS.BOOK.PICK_TIME' | translate }}
+      </p>
+
+      <div class="error-message" *ngIf="busyError">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ busyError }}</span>
+      </div>
+
+      <!-- Keyed by the tutor id so that a new tutor starts with a clean selection. -->
+      @for (key of [t.id]; track key) {
+        <app-week-schedule
+          [weekStart]="weekStart"
+          [busy]="busy"
+          [selectable]="true"
+          (weekChange)="onWeekChange($event)"
+          (slotSelect)="onSlotSelect($event)">
+        </app-week-schedule>
+      }
+
+      <ul class="time-errors" *ngIf="timeErrors.length">
+        <li *ngFor="let e of timeErrors">
+          <mat-icon>error_outline</mat-icon>{{ e.key | translate: $any(e.params) }}
+        </li>
+      </ul>
+    </form>
+  </ng-container>
+
+  <div class="error-message server-error" *ngIf="serverError">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ serverError }}</span>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">{{ 'LESSONS.BOOK.CANCEL' | translate }}</button>
+  <button mat-flat-button color="primary" type="button" (click)="onSubmit()" [disabled]="!canSubmit">
+    <mat-icon>event_available</mat-icon>
+    {{ 'LESSONS.BOOK.SUBMIT' | translate }}
+  </button>
+</mat-dialog-actions>

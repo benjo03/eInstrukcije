@@ -74,3 +74,27 @@ export function startOfWeekMonday(date: Date): Date {
 export function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
+
+const SARAJEVO_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Sarajevo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+
+/**
+ * "Now" on the Europe/Sarajevo wall clock, as a Date whose local fields are the Sarajevo fields.
+ * Lesson times are Sarajevo wall-clock, so "is it in the past" must be answered on that clock and not on the
+ * browser's own time zone (the backend does the same with SarajevoClock). Only use the result with the other
+ * wall-clock helpers, never as a real instant.
+ */
+export function sarajevoNow(now: Date = new Date()): Date {
+  const parts = SARAJEVO_FORMAT.formatToParts(now);
+  const value = (type: string): number => Number(parts.find(p => p.type === type)?.value);
+
+  return new Date(value('year'), value('month') - 1, value('day'), value('hour'), value('minute'), value('second'));
+}

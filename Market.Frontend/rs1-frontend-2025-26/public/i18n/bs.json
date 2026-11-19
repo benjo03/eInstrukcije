@@ -264,7 +264,8 @@
     },
     "MENU": {
       "DASHBOARD": "Početna",
-      "PROFILE": "Moj profil"
+      "PROFILE": "Moj profil",
+      "LESSONS": "Časovi"
     },
     "DASHBOARD": {
       "WELCOME": "Dobrodošli nazad, {{name}}!",
@@ -274,7 +275,7 @@
       "SHORTCUT_PROFILE": "Moj profil",
       "SHORTCUT_TUTORS": "Pronađi instruktora",
       "OPEN": "Otvori",
-      "COMING_SOON": "Časovi i rezervacije uskoro će biti dostupni ovdje.",
+      "COMING_SOON": "Rezervacije i plaćanja uskoro će biti dostupni ovdje.",
       "ERROR_LOAD": "Greška pri učitavanju podataka."
     },
     "PROFILE": {
@@ -605,7 +606,8 @@
       "TUTORS": "Lista instruktora",
       "STUDENTS": "Lista studenata",
       "SUBJECTS": "Predmeti",
-      "PROFILE": "Moj profil"
+      "PROFILE": "Moj profil",
+      "LESSONS": "Moji časovi"
     },
     "SETTINGS": {
       "TITLE": "Tipkovnički prečaci",
@@ -659,6 +661,73 @@
       "MODE": "Način",
       "DATE": "Datum",
       "MINUTES": "{{count}} min"
+    },
+    "FILTERS": {
+      "SEARCH": "Pretraga (predmet, instruktor)",
+      "ALL": "Svi",
+      "TIME": "Vrijeme",
+      "TIME_ALL": "Svi časovi",
+      "TIME_UPCOMING": "Još nisu završeni",
+      "TIME_PAST": "Već završeni",
+      "RESET": "Poništi filtere"
+    },
+    "MY": {
+      "TITLE": "Moji časovi",
+      "SUBTITLE": "Vaši zakazani časovi",
+      "TAB_WEEK": "Sedmica",
+      "TAB_LIST": "Lista",
+      "WEEK_HINT": "Kliknite zakazani čas da ga otkažete. Otkazani časovi su prikazani blijedo.",
+      "ACTIONS": "Akcije",
+      "ERROR_LOAD": "Učitavanje časova nije uspjelo.",
+      "NO_DATA": "Još nemate časova",
+      "NO_DATA_FILTER": "Nijedan čas ne odgovara filterima"
+    },
+    "CANCEL": {
+      "TITLE": "Otkaži čas",
+      "MESSAGE": "Otkazati čas \"{{subject}}\" kod instruktora {{tutor}} dana {{date}}?",
+      "SUCCESS": "Čas je otkazan.",
+      "ERROR": "Greška pri otkazivanju časa.",
+      "TOOLTIP": "Otkaži čas"
+    },
+    "DETAILS": {
+      "TITLE": "Čas",
+      "MESSAGE": "{{subject}}, instruktor {{tutor}}. {{date}}. {{mode}}, {{status}}."
+    },
+    "BOOK": {
+      "BUTTON": "Zakaži čas",
+      "TITLE": "Zakaži čas",
+      "TUTOR": "Instruktor",
+      "TUTOR_PLACEHOLDER": "Unesite ime",
+      "TUTOR_HINT": "Počnite kucati da pretražite instruktore",
+      "NO_TUTORS": "Nema pronađenih instruktora",
+      "NO_SUBJECTS": "Ovaj instruktor još nema predmeta",
+      "NOT_LIVE": "Ovaj instruktor drži samo online časove",
+      "PICK_TIME": "Kliknite prvi, a zatim posljednji termin časa",
+      "CANCEL": "Odustani",
+      "SUBMIT": "Zakaži",
+      "SUCCESS": "Čas je zakazan.",
+      "ERROR_CREATE": "Greška pri zakazivanju časa.",
+      "ERROR_BUSY": "Učitavanje zauzetih termina instruktora nije uspjelo.",
+      "LOGIN_HINT": "Prijavite se kao student da zakažete čas.",
+      "LOGIN": "Prijava"
+    },
+    "VALIDATION": {
+      "SUBJECT_REQUIRED": "Odaberite predmet",
+      "MODE_REQUIRED": "Odaberite način",
+      "TIMES_REQUIRED": "Na kalendaru odaberite početak i kraj časa",
+      "START_STEP": "Čas mora početi na granici od {{step}} minuta (npr. 14:00 ili 14:15)",
+      "START_PAST": "Čas se može zakazati samo u budućnosti (sarajevsko vrijeme)",
+      "END_SECONDS": "Vrijeme završetka ne smije sadržavati sekunde",
+      "END_AFTER_START": "Kraj mora biti poslije početka",
+      "SAME_DAY": "Čas mora početi i završiti istog dana",
+      "DURATION": "Čas traje od {{min}} do {{max}} minuta, u koracima od {{step}} minuta"
+    },
+    "DASHBOARD": {
+      "UPCOMING_TITLE": "Predstojeći časovi",
+      "ALL_LESSONS": "Svi časovi",
+      "NO_UPCOMING": "Nemate predstojećih časova.",
+      "SHORTCUT_LESSONS": "Moji časovi",
+      "BOOK_ACTION": "Zakaži"
     }
   },
   "SCHEDULE": {

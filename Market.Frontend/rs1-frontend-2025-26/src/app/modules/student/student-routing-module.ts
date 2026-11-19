@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { StudentLayoutComponent } from './student-layout/student-layout.component';
 import { StudentDashboardComponent } from './student-dashboard/student-dashboard.component';
 import { StudentProfileComponent } from './student-profile/student-profile.component';
+import { StudentLessonsComponent } from './student-lessons/student-lessons.component';
 
 // The parent 'student' route in app-routing-module.ts already requires auth + the student role (myAuthGuard).
 const routes: Routes = [
@@ -11,6 +12,7 @@ const routes: Routes = [
     component: StudentLayoutComponent,
     children: [
       { path: '', component: StudentDashboardComponent, pathMatch: 'full' },
+      { path: 'lessons', component: StudentLessonsComponent },
       { path: 'profile', component: StudentProfileComponent },
       { path: '**', redirectTo: '' },
     ],

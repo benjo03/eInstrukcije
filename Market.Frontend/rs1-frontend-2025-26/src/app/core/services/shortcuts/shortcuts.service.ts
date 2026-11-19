@@ -226,6 +226,9 @@ export class ShortcutsService {
         if (ctx.isTutor) this.go('/tutor/profile');
         else if (ctx.isStudent) this.go('/student/profile');
         break;
+      case 'lessons':
+        if (ctx.isStudent) this.go('/student/lessons');
+        break;
     }
   }
 

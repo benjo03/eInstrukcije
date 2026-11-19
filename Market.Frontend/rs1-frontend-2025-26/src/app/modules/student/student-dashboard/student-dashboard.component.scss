@@ -122,3 +122,70 @@ $border: var(--app-border-soft);
     height: 20px;
   }
 }
+
+.stat-button {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.upcoming-card {
+  margin-top: 16px;
+  background: var(--app-card-bg);
+  border-radius: 16px;
+  padding: 16px 20px;
+  border: 1px solid $border;
+  box-shadow: 0 2px 8px var(--app-shadow-color);
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+}
+
+.upcoming-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.upcoming-empty {
+  margin: 8px 0;
+  color: $text-secondary;
+}
+
+.upcoming-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 10px 0;
+    border-top: 1px solid var(--app-border);
+  }
+
+  .upcoming-when,
+  .upcoming-what {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .upcoming-when {
+    min-width: 150px;
+  }
+
+  span {
+    color: $text-secondary;
+    font-size: 13px;
+  }
+
+  strong {
+    color: $text-primary;
+  }
+}

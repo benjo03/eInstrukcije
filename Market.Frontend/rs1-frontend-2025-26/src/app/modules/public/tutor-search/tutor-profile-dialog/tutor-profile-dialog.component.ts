@@ -1,10 +1,14 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { BaseComponent } from '../../../../core/components/base-classes/base-component';
 import { duplicateSubjectNames, subjectLevelKey } from '../tutor-search-constants';
 import { TutorsApiService } from '../../../../api-services/tutors/tutors-api.service';
 import { GetTutorPublicProfileQueryDto } from '../../../../api-services/tutors/tutors-api.model';
+import { AuthFacadeService } from '../../../../core/services/auth/auth-facade.service';
+import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
+import { BookLessonDialogComponent } from '../../../shared/components/book-lesson-dialog/book-lesson-dialog.component';
 
 export interface TutorProfileDialogData {
   tutorId: number;
@@ -26,6 +30,14 @@ export class TutorProfileDialogComponent extends BaseComponent implements OnInit
   private data = inject<TutorProfileDialogData>(MAT_DIALOG_DATA);
   private api = inject(TutorsApiService);
   private translate = inject(TranslateService);
+  private auth = inject(AuthFacadeService);
+  private router = inject(Router);
+  private matDialog = inject(MatDialog);
+  private dialogHelper = inject(DialogHelperService);
+
+  /** The "Book a lesson" button is for students; anonymous users are asked to log in. Tutors and admins see neither. */
+  readonly isStudent = this.auth.isStudent;
+  readonly isAuthenticated = this.auth.isAuthenticated;
 
   tutor: GetTutorPublicProfileQueryDto | null = null;
 
@@ -49,5 +61,34 @@ export class TutorProfileDialogComponent extends BaseComponent implements OnInit
 
   onClose(): void {
     this.dialogRef.close();
+  }
+
+  /** Closes this card and opens the booking dialog for this tutor (students only; the backend checks the role too). */
+  onBook(): void {
+    if (!this.tutor) return;
+
+    const tutorId = this.tutor.id;
+    this.dialogRef.close();
+
+    this.matDialog
+      .open(BookLessonDialogComponent, {
+        width: '1000px',
+        maxWidth: '95vw',
+        autoFocus: false,
+        data: { tutorId },
+      })
+      .afterClosed()
+      .subscribe((booked: boolean) => {
+        if (booked) {
+          this.dialogHelper.showSuccess('DIALOGS.TITLES.SUCCESS', 'LESSONS.BOOK.SUCCESS').subscribe(() => {
+            void this.router.navigateByUrl('/student/lessons');
+          });
+        }
+      });
+  }
+
+  onLogin(): void {
+    this.dialogRef.close();
+    void this.router.navigateByUrl('/auth/login');
   }
 }

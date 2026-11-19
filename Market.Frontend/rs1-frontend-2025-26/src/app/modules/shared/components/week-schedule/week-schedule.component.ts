@@ -5,6 +5,7 @@ import {
   formatWallClock,
   isSameDay,
   parseWallClock,
+  sarajevoNow,
   startOfWeekMonday,
 } from '../../../../api-services/lessons/lesson-time';
 import {
@@ -96,10 +97,10 @@ export class WeekScheduleComponent {
 
   protected readonly rowCount = ROW_COUNT;
 
-  private readonly now = signal(new Date());
+  private readonly now = signal(sarajevoNow());
 
   /** Monday of the shown week. Follows the weekStart input and changes with the navigation buttons. */
-  protected readonly currentWeek = linkedSignal(() => startOfWeekMonday(toDate(this.weekStart()) ?? new Date()));
+  protected readonly currentWeek = linkedSignal(() => startOfWeekMonday(toDate(this.weekStart()) ?? sarajevoNow()));
 
   /** Cleared whenever the week changes. */
   protected readonly selection = linkedSignal<Date, Selection | null>({
@@ -164,7 +165,7 @@ export class WeekScheduleComponent {
   });
 
   constructor() {
-    const timer = setInterval(() => this.now.set(new Date()), 60_000);
+    const timer = setInterval(() => this.now.set(sarajevoNow()), 60_000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
@@ -177,8 +178,8 @@ export class WeekScheduleComponent {
   }
 
   protected today(): void {
-    this.now.set(new Date());
-    this.goToWeek(startOfWeekMonday(new Date()));
+    this.now.set(sarajevoNow());
+    this.goToWeek(startOfWeekMonday(sarajevoNow()));
   }
 
   protected onSlotClick(slot: SlotView): void {

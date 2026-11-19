@@ -59,5 +59,16 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
+  <ng-container *ngIf="tutor">
+    <button mat-flat-button color="primary" type="button" *ngIf="isStudent()" (click)="onBook()"
+            [disabled]="tutor.subjects.length === 0">
+      <mat-icon>event_available</mat-icon>
+      {{ 'LESSONS.BOOK.BUTTON' | translate }}
+    </button>
+    <ng-container *ngIf="!isAuthenticated()">
+      <span class="login-hint">{{ 'LESSONS.BOOK.LOGIN_HINT' | translate }}</span>
+      <button mat-stroked-button type="button" (click)="onLogin()">{{ 'LESSONS.BOOK.LOGIN' | translate }}</button>
+    </ng-container>
+  </ng-container>
   <button mat-button type="button" (click)="onClose()">{{ 'TUTOR_SEARCH.PROFILE.CLOSE' | translate }}</button>
 </mat-dialog-actions>

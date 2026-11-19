@@ -16,6 +16,7 @@ import { ShortcutsSettingsDialogComponent } from './components/shortcuts-setting
 import { ShortcutsHelpDialogComponent } from './components/shortcuts-help-dialog/shortcuts-help-dialog.component';
 
 import { WeekScheduleComponent } from './components/week-schedule/week-schedule.component';
+import { BookLessonDialogComponent } from './components/book-lesson-dialog/book-lesson-dialog.component';
 
 @NgModule({
   declarations: [
@@ -29,6 +30,7 @@ import { WeekScheduleComponent } from './components/week-schedule/week-schedule.
     ShortcutsSettingsDialogComponent,
     ShortcutsHelpDialogComponent,
     WeekScheduleComponent,
+    BookLessonDialogComponent,
     ApiUrlPipe
   ],
   imports: [
@@ -53,6 +55,7 @@ import { WeekScheduleComponent } from './components/week-schedule/week-schedule.
     ThemeToggleComponent,
     ShortcutsButtonComponent,
     WeekScheduleComponent,
+    BookLessonDialogComponent,
     ApiUrlPipe,
     materialModules
   ]

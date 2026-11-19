@@ -264,7 +264,8 @@
     },
     "MENU": {
       "DASHBOARD": "Dashboard",
-      "PROFILE": "My profile"
+      "PROFILE": "My profile",
+      "LESSONS": "Lessons"
     },
     "DASHBOARD": {
       "WELCOME": "Welcome back, {{name}}!",
@@ -274,7 +275,7 @@
       "SHORTCUT_PROFILE": "My profile",
       "SHORTCUT_TUTORS": "Find a tutor",
       "OPEN": "Open",
-      "COMING_SOON": "Lessons and reservations will be available here soon.",
+      "COMING_SOON": "Reservations and payments will be available here soon.",
       "ERROR_LOAD": "Error while loading the data."
     },
     "PROFILE": {
@@ -605,7 +606,8 @@
       "TUTORS": "Tutors list",
       "STUDENTS": "Students list",
       "SUBJECTS": "Subjects",
-      "PROFILE": "My profile"
+      "PROFILE": "My profile",
+      "LESSONS": "My lessons"
     },
     "SETTINGS": {
       "TITLE": "Keyboard shortcuts",
@@ -659,6 +661,73 @@
       "MODE": "Mode",
       "DATE": "Date",
       "MINUTES": "{{count}} min"
+    },
+    "FILTERS": {
+      "SEARCH": "Search (subject, tutor)",
+      "ALL": "All",
+      "TIME": "Time",
+      "TIME_ALL": "All lessons",
+      "TIME_UPCOMING": "Not ended yet",
+      "TIME_PAST": "Already ended",
+      "RESET": "Reset filters"
+    },
+    "MY": {
+      "TITLE": "My lessons",
+      "SUBTITLE": "Your booked lessons",
+      "TAB_WEEK": "Week",
+      "TAB_LIST": "List",
+      "WEEK_HINT": "Click a scheduled lesson to cancel it. Cancelled lessons are shown faded.",
+      "ACTIONS": "Actions",
+      "ERROR_LOAD": "Failed to load lessons.",
+      "NO_DATA": "You have no lessons yet",
+      "NO_DATA_FILTER": "No lessons match the filters"
+    },
+    "CANCEL": {
+      "TITLE": "Cancel lesson",
+      "MESSAGE": "Cancel the lesson \"{{subject}}\" with {{tutor}} on {{date}}?",
+      "SUCCESS": "Lesson cancelled.",
+      "ERROR": "Error while cancelling the lesson.",
+      "TOOLTIP": "Cancel lesson"
+    },
+    "DETAILS": {
+      "TITLE": "Lesson",
+      "MESSAGE": "{{subject}} with {{tutor}}. {{date}}. {{mode}}, {{status}}."
+    },
+    "BOOK": {
+      "BUTTON": "Book a lesson",
+      "TITLE": "Book a lesson",
+      "TUTOR": "Tutor",
+      "TUTOR_PLACEHOLDER": "Type a name",
+      "TUTOR_HINT": "Start typing to search tutors",
+      "NO_TUTORS": "No tutors found",
+      "NO_SUBJECTS": "This tutor has no subjects yet",
+      "NOT_LIVE": "This tutor gives online lessons only",
+      "PICK_TIME": "Click the first and then the last slot of the lesson",
+      "CANCEL": "Cancel",
+      "SUBMIT": "Book",
+      "SUCCESS": "Lesson booked.",
+      "ERROR_CREATE": "Error while booking the lesson.",
+      "ERROR_BUSY": "Failed to load the tutor's busy times.",
+      "LOGIN_HINT": "Log in as a student to book a lesson.",
+      "LOGIN": "Log in"
+    },
+    "VALIDATION": {
+      "SUBJECT_REQUIRED": "Choose a subject",
+      "MODE_REQUIRED": "Choose a mode",
+      "TIMES_REQUIRED": "Choose the start and the end of the lesson on the calendar",
+      "START_STEP": "The lesson must start on a {{step}}-minute boundary (for example 14:00 or 14:15)",
+      "START_PAST": "A lesson can only be booked in the future (Sarajevo time)",
+      "END_SECONDS": "The end time must not contain seconds",
+      "END_AFTER_START": "The end must be after the start",
+      "SAME_DAY": "A lesson must start and end on the same day",
+      "DURATION": "A lesson lasts {{min}} to {{max}} minutes, in steps of {{step}} minutes"
+    },
+    "DASHBOARD": {
+      "UPCOMING_TITLE": "Upcoming lessons",
+      "ALL_LESSONS": "All lessons",
+      "NO_UPCOMING": "You have no upcoming lessons.",
+      "SHORTCUT_LESSONS": "My lessons",
+      "BOOK_ACTION": "Book now"
     }
   },
   "SCHEDULE": {

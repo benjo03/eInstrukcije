@@ -44,11 +44,51 @@
         <span class="stat-value">{{ 'STUDENT_PANEL.DASHBOARD.OPEN' | translate }}</span>
       </a>
 
+      <a class="stat-card stat-link" routerLink="/student/lessons">
+        <mat-icon>event</mat-icon>
+        <span class="stat-label">{{ 'LESSONS.DASHBOARD.SHORTCUT_LESSONS' | translate }}</span>
+        <span class="stat-value">{{ 'STUDENT_PANEL.DASHBOARD.OPEN' | translate }}</span>
+      </a>
+
+      <!-- Book a lesson: the dialog asks for the tutor first -->
+      <button type="button" class="stat-card stat-link stat-button" (click)="onBook()">
+        <mat-icon>event_available</mat-icon>
+        <span class="stat-label">{{ 'LESSONS.BOOK.BUTTON' | translate }}</span>
+        <span class="stat-value">{{ 'LESSONS.DASHBOARD.BOOK_ACTION' | translate }}</span>
+      </button>
+
       <a class="stat-card stat-link" routerLink="/tutor-search">
         <mat-icon>search</mat-icon>
         <span class="stat-label">{{ 'STUDENT_PANEL.DASHBOARD.SHORTCUT_TUTORS' | translate }}</span>
         <span class="stat-value">{{ 'STUDENT_PANEL.DASHBOARD.OPEN' | translate }}</span>
       </a>
+    </div>
+
+    <div class="upcoming-card">
+      <div class="upcoming-head">
+        <h2>{{ 'LESSONS.DASHBOARD.UPCOMING_TITLE' | translate }}</h2>
+        <a mat-button routerLink="/student/lessons">{{ 'LESSONS.DASHBOARD.ALL_LESSONS' | translate }}</a>
+      </div>
+
+      <mat-progress-bar mode="indeterminate" *ngIf="upcomingLoading"></mat-progress-bar>
+
+      <p class="upcoming-empty" *ngIf="upcomingError">{{ 'LESSONS.MY.ERROR_LOAD' | translate }}</p>
+      <p class="upcoming-empty" *ngIf="!upcomingLoading && !upcomingError && upcomingLessons.length === 0">
+        {{ 'LESSONS.DASHBOARD.NO_UPCOMING' | translate }}
+      </p>
+
+      <ul class="upcoming-list" *ngIf="upcomingLessons.length > 0">
+        <li *ngFor="let lesson of upcomingLessons">
+          <div class="upcoming-when">
+            <strong>{{ lesson.startTime | date: 'dd.MM.yyyy' }}</strong>
+            <span>{{ lesson.startTime | date: 'HH:mm' }} - {{ lesson.endTime | date: 'HH:mm' }}</span>
+          </div>
+          <div class="upcoming-what">
+            <strong>{{ lesson.subjectName }}</strong>
+            <span>{{ lesson.tutorName }} · {{ lessonModeKey(lesson.mode) | translate }}</span>
+          </div>
+        </li>
+      </ul>
     </div>
 
     <p class="coming-soon">

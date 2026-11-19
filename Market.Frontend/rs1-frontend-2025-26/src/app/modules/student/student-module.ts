@@ -4,9 +4,10 @@ import { StudentRoutingModule } from './student-routing-module';
 import { StudentLayoutComponent } from './student-layout/student-layout.component';
 import { StudentDashboardComponent } from './student-dashboard/student-dashboard.component';
 import { StudentProfileComponent } from './student-profile/student-profile.component';
+import { StudentLessonsComponent } from './student-lessons/student-lessons.component';
 
 @NgModule({
-  declarations: [StudentLayoutComponent, StudentDashboardComponent, StudentProfileComponent],
+  declarations: [StudentLayoutComponent, StudentDashboardComponent, StudentProfileComponent, StudentLessonsComponent],
   imports: [StudentRoutingModule, SharedModule],
 })
 export class StudentModule {}
