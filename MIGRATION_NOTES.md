@@ -20,7 +20,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Styling (teal colour scheme of the old project) | - (no backend change) | built (`ng build --configuration development` OK: token values only, Material variables, `--app-info-text`, three shared components, title `eInstrukcije`; see "Styling"), awaiting browser test and your OK | |
 | Chat (Message + SignalR) | round 1 built (`dotnet build` OK, 0 errors: `MessageEntity`, send and mark-read commands, conversation list with a SQL group by, history, contacts, unread count, SignalR hub `/hubs/chat` that only pushes, reservation rule for sending, messages soft-deleted with the user, demo seed; see "Chat backend"), migration `wip-chat` applied, **live test run on 2026-11-20 (193 checks pass, no backend bug found, see "Chat backend: live test results"), awaiting your OK** | built (`ng build --configuration development` OK: `@microsoft/signalr`, `messages` api-service, `chat-hub.service.ts`, chat screen at `/student/chat` and `/tutor/chat`, unread badges, `Alt+C`, "Message" buttons; plus a one-field backend change `TutorUserId` / `StudentUserId` on `ReservationListItemDto`, live-checked; see "Chat frontend"), awaiting browser test and your OK | |
 | Seed data + DataSeed endpoints | todo | - | |
-| Cleanup (Phase 4: product / category / order, one `Init` migration, README) | not started (step 4, see "Phase 4 cleanup") | Commit step 1+2 built: admin routes, menu, product / order / client code deleted, `ng build --configuration development` OK with 0 warnings; translations (step 3) still open, awaiting your OK | |
+| Cleanup (Phase 4: product / category / order, one `Init` migration, README) | not started (step 4, see "Phase 4 cleanup") | Step 1+2 (routes, menu, code deleted) verified in the browser; step 3 (translations) built, `ng build --configuration development` OK with 0 warnings, awaiting your OK | |
 
 ## Feature map
 
@@ -3298,7 +3298,7 @@ Answers: (1) fold into `Init`: `Users.Firstname` / `Lastname` max length 100 and
 
 Order: 1 and 2 (merged) frontend routes, menu and deletions; 3 frontend translations; 4 backend deletions; 5 migrations (you); 6 docs; 7 final greps and smoke test. One step at a time, stop after each.
 
-### Step 1+2 (frontend routes, menu and deletions): built 2026-11-20, awaiting your OK
+### Step 1+2 (frontend routes, menu and deletions): built 2026-11-20, verified in the browser
 
 Merged as you allowed: after step 1 alone `ng build` failed (NG8001 / NG8004, the product and order components were declared in no module).
 
@@ -3309,5 +3309,15 @@ Merged as you allowed: after step 1 alone `ng build` failed (NG8001 / NG8004, th
 - **Login:** `login.component.ts` and `my-auth-guard.ts` use `getDefaultRoute()` (`/admin` for an admin), no hard-coded product route.
 - **Build:** `ng build --configuration development`: 0 errors, 0 warnings; the three Sass `@import` deprecations (orders) are gone, so that debt item is closed.
 - **grep in `src` (outside `public/i18n`):** no `product`, `catalog`, `favorite`, `order(s)`, `manager`, `employee`, `ClientModule` and no `console.log`. The only hits are the examples in `api-services/readme.md` (rewritten in step 6) and false positives (`border`, `in production`, "registry order").
-- **Still open for the next steps:** translation blocks `PRODUCT_CATEGORIES`, `PRODUCTS`, `ORDERS` and the `ADMIN_PANEL.MENU` keys (step 3); everything in the backend (step 4).
+- **Still open for the next steps:** the backend (step 4). The translation blocks were done in step 3 (below).
 - **Professor's checklist:** no item changes in this step.
+
+### Step 3 (frontend translations): built 2026-11-20, awaiting your OK
+
+- **Checked before deleting:** a search of `src` (`.ts` and `.html`) for `PRODUCT_CATEGORIES`, `PRODUCTS.`, `ORDERS.` and `MENU.(CATALOG|CATEGORIES|PRODUCTS|ORDERS)` found **0 hits**, so no key of the three blocks or of the five menu keys is used outside the code deleted in step 1+2 (no dynamic key builders either).
+- **Removed in `en.json` and `bs.json`** (text edit of whole blocks, formatting of the rest unchanged): top-level `PRODUCT_CATEGORIES` (36 keys), `PRODUCTS` (43), `ORDERS` (54); `ADMIN_PANEL.MENU.CATALOG`, `CATEGORIES` (its English text was "Product Categories"), `PRODUCTS`, `ORDERS_SECTION`, `ORDERS`. 138 keys per file; nothing else disappeared (checked by comparing the key lists before and after).
+- **Kept:** `COMMON`, `DIALOGS`, `VALIDATION` and every other block. `ADMIN_PANEL.MENU` now has `SUBJECTS_SECTION`, `SUBJECTS`, `TUTORS`, `STUDENTS`, `SYSTEM`, `SETTINGS`, `LOGOUT`, `LESSONS`, `RESERVATION_PAYMENTS`.
+- **Checks:** both files are valid JSON; they have the same 863 keys and 30 top-level blocks (before the step they also matched). A scan of the static keys in `src` against `en.json` found no missing key; the 5 apparent misses (`RESERVATIONS.APPROVE`, `.REJECT`, `.WITHDRAW`, `.CANCEL_PAID`, `.CANCEL_APPROVED`) are prefixes to which the code adds `.TITLE`, `.MESSAGE` and so on, and those full keys exist.
+- **Build:** `ng build --configuration development`: 0 errors, 0 warnings.
+- **Professor's checklist:** no item changes.
+- **Next:** step 4, backend deletions (controllers, `Modules/Catalog`, `Modules/Sales`, entities, configurations, DbSets, `MarketUserEntity.FavoriteProducts`, global usings, seeders, product-category tests, seeder variable names `manager` / `employee`, rename of the student demo user). Before it I will confirm that the seeder and every user-creation path satisfy the exactly-one-role constraint, and that the Test path in `DatabaseInitializer` still creates the schema once `EnsureCreatedAsync()` is gone from `SeedAsync`.
