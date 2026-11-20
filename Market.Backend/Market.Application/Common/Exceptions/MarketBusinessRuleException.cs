@@ -7,7 +7,7 @@
 /// but situations where a request cannot be executed because it would
 /// violate business logic.
 ///
-/// Example: attempting to disable a category that still contains active products.
+/// Example: attempting to delete a subject category that is still used by subjects.
 /// </summary>
 public sealed class MarketBusinessRuleException : Exception
 {

@@ -10,7 +10,7 @@ namespace Market.Application.Modules.Identity.Users.Shared;
 /// </summary>
 public static class UserFieldRules
 {
-    public const int NameMaxLength = 100;
+    public const int NameMaxLength = MarketUserEntity.Constraints.NameMaxLength;
     public const int UsernameMinLength = 3;
     public const string UsernamePattern = "^[A-Za-z0-9._-]+$";
     public const int PasswordMinLength = 6;

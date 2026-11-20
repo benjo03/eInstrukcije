@@ -4,9 +4,20 @@ public sealed class UserEntityConfiguration : IEntityTypeConfiguration<MarketUse
 {
     public void Configure(EntityTypeBuilder<MarketUserEntity> b)
     {
-        b.ToTable("Users");
+        // Exactly one role per user (Admin, Tutor or Student); also enforced by the register handlers and the seeders.
+        b.ToTable("Users", t => t.HasCheckConstraint(
+            "CK_Users_ExactlyOneRole",
+            "(CAST([IsAdmin] AS int) + CAST([IsTutor] AS int) + CAST([IsStudent] AS int)) = 1"));
 
         b.HasKey(x => x.Id);
+
+        b.Property(x => x.Firstname)
+            .IsRequired()
+            .HasMaxLength(MarketUserEntity.Constraints.NameMaxLength);
+
+        b.Property(x => x.Lastname)
+            .IsRequired()
+            .HasMaxLength(MarketUserEntity.Constraints.NameMaxLength);
 
         b.HasIndex(x => x.Email)
             .IsUnique();

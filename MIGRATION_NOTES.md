@@ -20,7 +20,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Styling (teal colour scheme of the old project) | - (no backend change) | built (`ng build --configuration development` OK: token values only, Material variables, `--app-info-text`, three shared components, title `eInstrukcije`; see "Styling"), awaiting browser test and your OK | |
 | Chat (Message + SignalR) | round 1 built (`dotnet build` OK, 0 errors: `MessageEntity`, send and mark-read commands, conversation list with a SQL group by, history, contacts, unread count, SignalR hub `/hubs/chat` that only pushes, reservation rule for sending, messages soft-deleted with the user, demo seed; see "Chat backend"), migration `wip-chat` applied, **live test run on 2026-11-20 (193 checks pass, no backend bug found, see "Chat backend: live test results"), awaiting your OK** | built (`ng build --configuration development` OK: `@microsoft/signalr`, `messages` api-service, `chat-hub.service.ts`, chat screen at `/student/chat` and `/tutor/chat`, unread badges, `Alt+C`, "Message" buttons; plus a one-field backend change `TutorUserId` / `StudentUserId` on `ReservationListItemDto`, live-checked; see "Chat frontend"), awaiting browser test and your OK | |
 | Seed data + DataSeed endpoints | todo | - | |
-| Cleanup (Phase 4: product / category / order, one `Init` migration, README) | not started (step 4, see "Phase 4 cleanup") | Step 1+2 (routes, menu, code deleted) verified in the browser; step 3 (translations) built, `ng build --configuration development` OK with 0 warnings, awaiting your OK | |
+| Cleanup (Phase 4: product / category / order, one `Init` migration, README) | step 4 (backend deletions) built, awaiting your OK; steps 5-7 open (see "Phase 4 cleanup") | Step 1+2 (routes, menu, code deleted) verified in the browser; step 3 (translations) built, `ng build --configuration development` OK with 0 warnings; step 4: `dotnet build` 0 errors, 39 warnings (was 45), 0 tests (the 2 product-category tests are deleted) | |
 
 ## Feature map
 
@@ -517,7 +517,7 @@ Paths relative to `Market.Backend`. Built as in "Auth step plan". No migration c
 |---|---|---|---|
 | admin | `admin@market.local` | `Admin123!` | Admin |
 | tutor | `tutor@market.local` | `Tutor123!` (**changed**, was `manager@market.local` / `Manager123!`) | Tutor |
-| student | `employee@market.local` | `Employee123!` | Student |
+| student | `student@market.local` | `Student123!` | Student |
 | string | `string` | `string` | Student |
 | test | `test` | `test123` | Student |
 | nina.bijedic, iris.memic, azra.smajic | their emails | `Customer123!` | Student |
@@ -3321,3 +3321,31 @@ Merged as you allowed: after step 1 alone `ng build` failed (NG8001 / NG8004, th
 - **Build:** `ng build --configuration development`: 0 errors, 0 warnings.
 - **Professor's checklist:** no item changes.
 - **Next:** step 4, backend deletions (controllers, `Modules/Catalog`, `Modules/Sales`, entities, configurations, DbSets, `MarketUserEntity.FavoriteProducts`, global usings, seeders, product-category tests, seeder variable names `manager` / `employee`, rename of the student demo user). Before it I will confirm that the seeder and every user-creation path satisfy the exactly-one-role constraint, and that the Test path in `DatabaseInitializer` still creates the schema once `EnsureCreatedAsync()` is gone from `SeedAsync`.
+
+### Step 4 (backend deletions and model fixes): built 2026-11-20, awaiting your OK
+
+**Deleted** (all in `Market.Backend`): `ProductsController`, `ProductCategoriesController`, `OrdersController` (`CategoriesController` for subject categories stays); `Market.Application/Modules/Catalog` and `Modules/Sales`; `Market.Domain/Entities/Catalog` (`ProductCategoryEntity`, `ProductEntity`, `UserProductFavoriteEntity`) and `Entities/Sales` (`OrderEntity`, `OrderItemEntity`, `OrderStatusType`); `Market.Infrastructure/Database/Configurations/Catalog` and `Configurations/Sales`; `Market.Tests/ProductCategoryTests` (the Tests project and `CustomWebApplicationFactory` stay).
+
+**Changed:**
+- `DatabaseContext` and `IAppDbContext` lost `ProductCategories`, `Products`, `Orders`, `OrderItems`; `MarketUserEntity.FavoriteProducts` is gone; the `Entities.Catalog` / `Entities.Sales` usings are gone (also the global usings in Application and Infrastructure).
+- `DynamicDataSeeder`: removed `SeedProductCategoriesAsync`, `SeedProductsAsync`, `SeedOrdersAsync`, `CreateOrderItem` and their calls (and the comment about order/user list position). Variables `manager` / `employee` are now `tutorUser` / `studentUser`; the demo student is `student@market.local` / `Student123!` (the username `student` is unchanged). `EnsureCreatedAsync()` removed from `SeedAsync`.
+- `StaticDataSeeder`: removed the empty `SeedProductCategories` stub and its call.
+- Stale comment in `MarketBusinessRuleException` (mentioned products) reworded.
+
+**`EnsureCreatedAsync` check:** `DatabaseInitializer.InitializeDatabaseAsync` calls `ctx.Database.EnsureCreatedAsync()` itself in the Test path (`IntegrationTests` / `Testing`, InMemory) before `SeedAsync`; the other path calls `MigrateAsync()` first. So no path reaches `SeedAsync` without the schema, and removing it from `SeedAsync` is safe.
+
+**Model fixes for `Init` (no migration created):**
+- `Users.Firstname` / `Lastname`: `IsRequired().HasMaxLength(100)` through the new `MarketUserEntity.Constraints.NameMaxLength = 100`; `UserFieldRules.NameMaxLength` now points to the same constant (the validators already used 100).
+- Check constraint `CK_Users_ExactlyOneRole`: `(CAST([IsAdmin] AS int) + CAST([IsTutor] AS int) + CAST([IsStudent] AS int)) = 1` in `UserEntityConfiguration`.
+- **Constraint check (every user-creation path):** only 3 places create a `MarketUserEntity`: `DynamicDataSeeder` (admin = IsAdmin only; `tutor` = IsTutor only; `student`, `string`, `test` and the 3 extra demo users = IsStudent only; the 5 seeded tutors = IsTutor only; the 7 seeded students = IsStudent only), `RegisterStudentCommandHandler` (IsStudent = true only) and `RegisterTutorCommandHandler` (IsTutor = true only). No code assigns a role flag to an existing user (the update handlers only change names and contact fields; `AppCurrentUser` and `GetMe` only read). All satisfy the constraint. The Test path runs on InMemory, which ignores check constraints, so this was verified by reading the code, not by a test run. Firstname / Lastname values in the seeders are all under 100 characters; the admin, tutor and demo users have empty names (allowed, `IsRequired` only forbids null).
+
+**Build and tests:**
+- `dotnet build --no-incremental`: 0 errors, **39 warnings (before: 45)**. Remaining kinds: CS8981 (lower-case `wip-*` migration names, goes away with `Init`), CS8618, CS8602 (the test factory), CS8714. No warning mentions Product, Order, Catalog or Sales.
+- `dotnet test`: before 2 passed (the product-category tests); now "No test is available" (0 tests) because those were the only tests. The Tests project still compiles.
+- The API was not started and the database was not touched (the model no longer matches it).
+
+**Needs a migration (you run it, step 5):** dropping `ProductCategories`, `Products`, `UserProductFavorites`, `Orders`, `OrderItems`; `Users.Firstname` / `Lastname` max length 100; check constraint `CK_Users_ExactlyOneRole`. Planned as one `Init` replacing the old migrations. Before applying it, any existing dev database needs a reset (an old row with two roles or none would break the constraint; the seeded `student` email also changes).
+
+**Still open:** `README.md` (root) line 36 still lists `employee@market.local` / `Employee123!` (step 6). Entries in this file for earlier features that mention `employee@market.local` (Students section) are history and were left unchanged. `Market.Infrastructure/Migrations` still contains the product / order tables in the old snapshot until `Init` replaces them.
+- **Professor's checklist:** no item changes.
+- **Filter / sort / paging comparison:** no new list endpoint in this step.

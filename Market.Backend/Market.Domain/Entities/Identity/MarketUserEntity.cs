@@ -1,6 +1,5 @@
 ﻿// MarketUserEntity.cs
 using Market.Domain.Common;
-using Market.Domain.Entities.Catalog;
 using Market.Domain.Entities.Lookups;
 
 namespace Market.Domain.Entities.Identity;
@@ -33,15 +32,13 @@ public sealed class MarketUserEntity : BaseEntity
     public bool IsEnabled { get; set; }
     public ICollection<RefreshTokenEntity> RefreshTokens { get; private set; } = new List<RefreshTokenEntity>();
 
-    // Many-to-many: User's favorite products
-    public ICollection<UserProductFavoriteEntity> FavoriteProducts { get; private set; } = new List<UserProductFavoriteEntity>();
-
     /// <summary>
     /// Single source of truth for technical/business constraints.
     /// Used in validators and EF configuration.
     /// </summary>
     public static class Constraints
     {
+        public const int NameMaxLength = 100;
         public const int UsernameMaxLength = 50;
         public const int EmailMaxLength = 200;
         public const int PhoneNumberMaxLength = 30;

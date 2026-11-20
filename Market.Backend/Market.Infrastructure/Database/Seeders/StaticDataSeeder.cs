@@ -11,7 +11,6 @@ public partial class StaticDataSeeder
         // Static data is added in the migration
         // if it does not exist in the DB at the time of creating the migration
         // example of static data: roles
-        SeedProductCategories(modelBuilder);
         SeedCities(modelBuilder);
         SeedSubjects(modelBuilder);
         SeedCategories(modelBuilder);
@@ -36,26 +35,5 @@ public partial class StaticDataSeeder
             new CityEntity { Id = 12, Name = "Prijedor", PostalCode = "79101", CreatedAtUtc = DateTime },
             new CityEntity { Id = 13, Name = "Banja Luka", PostalCode = "78000", CreatedAtUtc = DateTime },
         });
-    }
-
-    private static void SeedProductCategories(ModelBuilder modelBuilder)
-    {
-        // todo: user roles
-
-        //modelBuilder.Entity<UserRoles>().HasData(new List<UserRoleEntity>
-        //{
-        //    new UserRoleEntity{
-        //        Id = 1,
-        //        Name = "Admin",
-        //        CreatedAt = dateTime,
-        //        ModifiedAt = null,
-        //    },
-        //    new UserRoleEntity{
-        //        Id = 2,
-        //        Name = "Employee",
-        //        CreatedAt = dateTime,
-        //        ModifiedAt = null,
-        //    },
-        //});
     }
 }
