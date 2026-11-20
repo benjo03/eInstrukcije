@@ -248,7 +248,7 @@ create(payload: CreateSubjectCommand): Observable<{ id: number }> {
 list(request?: ListSubjectsRequest): Observable<Subject[]> {
   return this.http.get<Subject[]>(this.baseUrl).pipe(
     map(subjects => subjects.filter(s => s.tutorCount > 0)), // ❌ filtriranje
-    tap(subjects => console.log('Loaded subjects'))    // ❌ logging
+    tap(subjects => { /* writing the loaded subjects to the browser console */ })    // ❌ logging
   );
 }
 
