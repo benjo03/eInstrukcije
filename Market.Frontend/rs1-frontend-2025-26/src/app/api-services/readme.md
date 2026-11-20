@@ -39,12 +39,12 @@ api-services/
 ├── auth/
 │   ├── auth-api.model.ts
 │   └── auth-api.service.ts
-├── product-categories/
-│   ├── product-categories-api.model.ts
-│   └── product-categories-api.service.ts
-├── products/
-│   ├── products-api.models.ts
-│   └── products-api.service.ts
+├── subjects/
+│   ├── subjects-api.model.ts
+│   └── subjects-api.service.ts
+├── tutors/
+│   ├── tutors-api.model.ts
+│   └── tutors-api.service.ts
 └── readme.md
 ```
 
@@ -57,7 +57,7 @@ Svaki folder predstavlja jedan backend kontroler.
 ### Folderi
 ```
 kebab-case, jednina ili množina prema backend kontroleru
-Primjer: product-categories, products, auth
+Primjer: subjects, tutors, auth
 ```
 
 ### Fajlovi
@@ -69,19 +69,18 @@ Primjer: product-categories, products, auth
 ### Klase i interfejsi
 ```typescript
 // REQUEST modeli (input za backend)
-ListProductCategoriesRequest
-CreateProductCommand
-UpdateProductCommand
-UpsertProductCategoryCommand
+ListSubjectsRequest
+CreateSubjectCommand
+UpdateSubjectCommand
 
 // RESPONSE modeli (output sa backenda)
-ListProductCategoriesResponse
-ProductCategoryListItem
-ProductDetailDto
+ListSubjectsResponse
+ListSubjectsQueryDto
+GetSubjectByIdQueryDto
 
 // SERVISI
-ProductCategoriesApiService
-ProductsApiService
+SubjectsApiService
+TutorsApiService
 AuthApiService
 ```
 
@@ -94,28 +93,34 @@ AuthApiService
 Sadrži **samo TypeScript tipove** – DTOs koji se koriste za komunikaciju s backendom.
 
 ```typescript
-import { BasePagedQuery } from '../../core/models/basePagedQuery';
-import { PageResult } from '../../core/models/pageResult';
+import { BasePagedQuery } from '../../core/models/paging/base-paged-query';
+import { PageResult } from '../../core/models/paging/page-result';
 
 // REQUEST - šta šaljemo backendu
-export class ListProductCategoriesRequest extends BasePagedQuery {
-  search?: string | null;
-  onlyEnabled?: boolean | null;
+export class ListSubjectsRequest extends BasePagedQuery {
+  name?: string | null;
+  categoryId?: number | null;
+  sortBy: string = 'Name';
+  sortDir: string = 'asc';
 }
 
 // RESPONSE ITEM - jedan objekat iz liste
-export interface ProductCategoryListItem {
+export interface ListSubjectsQueryDto {
   id: number;
   name: string;
-  isEnabled: boolean;
+  difficultyLevel: string;
+  tutorCount: number;
 }
 
 // RESPONSE - šta dobijamo nazad
-export type ListProductCategoriesResponse = PageResult<ProductCategoryListItem>;
+export type ListSubjectsResponse = PageResult<ListSubjectsQueryDto>;
 
 // COMMAND - za CREATE/UPDATE
-export interface UpsertProductCategoryCommand {
-  name?: string | null;
+export interface CreateSubjectCommand {
+  name: string;
+  description?: string | null;
+  difficultyLevel: string;
+  categoryIds: number[];
 }
 ```
 
@@ -138,51 +143,52 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
-  ListProductCategoriesRequest,
-  ListProductCategoriesResponse,
-  ProductCategoryListItem,
-  UpsertProductCategoryCommand
-} from './product-categories-api.model';
-import { buildHttpParams } from '../../core/models/buildHttpParams';
+  CreateSubjectCommand,
+  GetSubjectByIdQueryDto,
+  ListSubjectsRequest,
+  ListSubjectsResponse,
+  UpdateSubjectCommand,
+} from './subjects-api.model';
+import { buildHttpParams } from '../../core/models/build-http-params';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ProductCategoriesApiService {
-  private readonly baseUrl = `${environment.apiUrl}/ProductCategories`;
+export class SubjectsApiService {
+  private readonly baseUrl = `${environment.apiUrl}/Subjects`;
   private http = inject(HttpClient);
 
   /**
-   * Lista kategorija sa query parametrima.
+   * Lista predmeta sa query parametrima.
    */
-  list(request?: ListProductCategoriesRequest): Observable<ListProductCategoriesResponse> {
+  list(request?: ListSubjectsRequest): Observable<ListSubjectsResponse> {
     const params = request ? buildHttpParams(request as any) : undefined;
-    return this.http.get<ListProductCategoriesResponse>(this.baseUrl, { params });
+    return this.http.get<ListSubjectsResponse>(this.baseUrl, { params });
   }
 
   /**
-   * Dohvat jedne kategorije po ID-u.
+   * Dohvat jednog predmeta po ID-u.
    */
-  getById(id: number): Observable<ProductCategoryListItem> {
-    return this.http.get<ProductCategoryListItem>(`${this.baseUrl}/${id}`);
+  getById(id: number): Observable<GetSubjectByIdQueryDto> {
+    return this.http.get<GetSubjectByIdQueryDto>(`${this.baseUrl}/${id}`);
   }
 
   /**
-   * Kreiranje nove kategorije.
+   * Kreiranje novog predmeta.
    */
-  create(payload: UpsertProductCategoryCommand): Observable<number> {
-    return this.http.post<number>(this.baseUrl, payload);
+  create(payload: CreateSubjectCommand): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(this.baseUrl, payload);
   }
 
   /**
-   * Izmjena postojeće kategorije.
+   * Izmjena postojećeg predmeta.
    */
-  update(id: number, payload: UpsertProductCategoryCommand): Observable<void> {
+  update(id: number, payload: UpdateSubjectCommand): Observable<void> {
     return this.http.put<void>(`${this.baseUrl}/${id}`, payload);
   }
 
   /**
-   * Brisanje kategorije.
+   * Brisanje predmeta.
    */
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
@@ -205,11 +211,11 @@ export class ProductCategoriesApiService {
 
 | Operacija | HTTP metod | Backend endpoint | Metoda servisa |
 |-----------|-----------|------------------|----------------|
-| **Lista** | GET | `/ProductCategories` | `list(request?)` |
-| **Dohvat po ID** | GET | `/ProductCategories/{id}` | `getById(id)` |
-| **Kreiranje** | POST | `/ProductCategories` | `create(payload)` |
-| **Izmjena** | PUT | `/ProductCategories/{id}` | `update(id, payload)` |
-| **Brisanje** | DELETE | `/ProductCategories/{id}` | `delete(id)` |
+| **Lista** | GET | `/Subjects` | `list(request?)` |
+| **Dohvat po ID** | GET | `/Subjects/{id}` | `getById(id)` |
+| **Kreiranje** | POST | `/Subjects` | `create(payload)` |
+| **Izmjena** | PUT | `/Subjects/{id}` | `update(id, payload)` |
+| **Brisanje** | DELETE | `/Subjects/{id}` | `delete(id)` |
 
 ---
 
@@ -217,19 +223,19 @@ export class ProductCategoriesApiService {
 
 ```typescript
 // ✅ Čist API poziv
-list(request?: ListProductsRequest): Observable<ListProductsResponse> {
+list(request?: ListSubjectsRequest): Observable<ListSubjectsResponse> {
   const params = request ? buildHttpParams(request) : undefined;
-  return this.http.get<ListProductsResponse>(this.baseUrl, { params });
+  return this.http.get<ListSubjectsResponse>(this.baseUrl, { params });
 }
 
 // ✅ Jednostavan endpoint
-getById(id: number): Observable<ProductDetailDto> {
-  return this.http.get<ProductDetailDto>(`${this.baseUrl}/${id}`);
+getById(id: number): Observable<GetSubjectByIdQueryDto> {
+  return this.http.get<GetSubjectByIdQueryDto>(`${this.baseUrl}/${id}`);
 }
 
 // ✅ Explicit tipizacija
-create(payload: CreateProductCommand): Observable<number> {
-  return this.http.post<number>(this.baseUrl, payload);
+create(payload: CreateSubjectCommand): Observable<{ id: number }> {
+  return this.http.post<{ id: number }>(this.baseUrl, payload);
 }
 ```
 
@@ -239,33 +245,33 @@ create(payload: CreateProductCommand): Observable<number> {
 
 ```typescript
 // ❌ NE - poslovna logika u API servisu
-list(request?: ListProductsRequest): Observable<Product[]> {
-  return this.http.get<Product[]>(this.baseUrl).pipe(
-    map(products => products.filter(p => p.isActive)), // ❌ filtriranje
-    tap(products => console.log('Loaded products'))    // ❌ logging
+list(request?: ListSubjectsRequest): Observable<Subject[]> {
+  return this.http.get<Subject[]>(this.baseUrl).pipe(
+    map(subjects => subjects.filter(s => s.tutorCount > 0)), // ❌ filtriranje
+    tap(subjects => console.log('Loaded subjects'))    // ❌ logging
   );
 }
 
 // ❌ NE - UI logika u API servisu
-create(payload: CreateProductCommand): Observable<number> {
-  return this.http.post<number>(this.baseUrl, payload).pipe(
-    tap(() => this.toastr.success('Product created!')) // ❌ notifikacija
+create(payload: CreateSubjectCommand): Observable<{ id: number }> {
+  return this.http.post<{ id: number }>(this.baseUrl, payload).pipe(
+    tap(() => this.toaster.success('Subject created!')) // ❌ notifikacija
   );
 }
 
 // ❌ NE - lokalni state
-private products: Product[] = []; // ❌ čuvanje podataka
+private subjects: Subject[] = []; // ❌ čuvanje podataka
 
-list(): Observable<Product[]> {
-  if (this.products.length > 0) { // ❌ caching
-    return of(this.products);
+list(): Observable<Subject[]> {
+  if (this.subjects.length > 0) { // ❌ caching
+    return of(this.subjects);
   }
-  return this.http.get<Product[]>(this.baseUrl);
+  return this.http.get<Subject[]>(this.baseUrl);
 }
 
 // ❌ NE - transformacija podataka
-getById(id: number): Observable<ProductViewModel> {
-  return this.http.get<ProductDto>(`${this.baseUrl}/${id}`).pipe(
+getById(id: number): Observable<SubjectViewModel> {
+  return this.http.get<SubjectDto>(`${this.baseUrl}/${id}`).pipe(
     map(dto => this.mapToViewModel(dto)) // ❌ mapping
   );
 }
@@ -299,11 +305,11 @@ API servise koristimo **DIREKTNO u komponentama**.
 
 ```typescript
 // ✅ DOBRO - direktno u komponenti
-export class ProductListComponent extends BaseListPagedComponent<
-  ListProductsQueryDto,
-  ListProductsRequest
+export class SubjectsComponent extends BaseListPagedComponent<
+  ListSubjectsQueryDto,
+  ListSubjectsRequest
 > {
-  private api = inject(ProductsApiService);
+  private api = inject(SubjectsApiService);
   
   ngOnInit() {
     this.initList();
@@ -337,9 +343,9 @@ export class ProductListComponent extends BaseListPagedComponent<
 Koristimo helper funkciju `buildHttpParams` za query string parametire:
 
 ```typescript
-list(request?: ListProductsRequest): Observable<ListProductsResponse> {
+list(request?: ListSubjectsRequest): Observable<ListSubjectsResponse> {
   const params = request ? buildHttpParams(request) : undefined;
-  return this.http.get<ListProductsResponse>(this.baseUrl, { params });
+  return this.http.get<ListSubjectsResponse>(this.baseUrl, { params });
 }
 ```
 
