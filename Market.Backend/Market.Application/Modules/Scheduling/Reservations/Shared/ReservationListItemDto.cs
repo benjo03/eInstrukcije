@@ -18,11 +18,17 @@ public sealed class ReservationListItemDto
     public required int TutorId { get; init; }
     public required string TutorName { get; init; }
 
+    /// <summary>The tutor's USER id (not the tutor id). The chat API only accepts user ids.</summary>
+    public required int TutorUserId { get; init; }
+
     /// <summary>The tutor's free-text availability (D28), shown next to the requested time.</summary>
     public required string TutorAvailability { get; init; }
 
     public required int StudentId { get; init; }
     public required string StudentName { get; init; }
+
+    /// <summary>The student's USER id (not the student id). The chat API only accepts user ids.</summary>
+    public required int StudentUserId { get; init; }
 
     public required int SubjectId { get; init; }
     public required string SubjectName { get; init; }
