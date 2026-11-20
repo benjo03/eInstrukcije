@@ -20,7 +20,7 @@ New project: C:\Users\Korisnik\Desktop\Seminarski\rs1-2025-26
 | Styling (teal colour scheme of the old project) | - (no backend change) | built (`ng build --configuration development` OK: token values only, Material variables, `--app-info-text`, three shared components, title `eInstrukcije`; see "Styling"), awaiting browser test and your OK | |
 | Chat (Message + SignalR) | round 1 built (`dotnet build` OK, 0 errors: `MessageEntity`, send and mark-read commands, conversation list with a SQL group by, history, contacts, unread count, SignalR hub `/hubs/chat` that only pushes, reservation rule for sending, messages soft-deleted with the user, demo seed; see "Chat backend"), migration `wip-chat` applied, **live test run on 2026-11-20 (193 checks pass, no backend bug found, see "Chat backend: live test results"), awaiting your OK** | built (`ng build --configuration development` OK: `@microsoft/signalr`, `messages` api-service, `chat-hub.service.ts`, chat screen at `/student/chat` and `/tutor/chat`, unread badges, `Alt+C`, "Message" buttons; plus a one-field backend change `TutorUserId` / `StudentUserId` on `ReservationListItemDto`, live-checked; see "Chat frontend"), awaiting browser test and your OK | |
 | Seed data + DataSeed endpoints | todo | - | |
-| Cleanup (product / category / order) | todo | todo | |
+| Cleanup (Phase 4: product / category / order, one `Init` migration, README) | not started (step 4, see "Phase 4 cleanup") | Commit step 1+2 built: admin routes, menu, product / order / client code deleted, `ng build --configuration development` OK with 0 warnings; translations (step 3) still open, awaiting your OK | |
 
 ## Feature map
 
@@ -740,7 +740,7 @@ No open questions at the moment.
 - **Registration wizard step icons (Styling step).** `--app-reg-accent` is `#0e9aa7` (white number on it 3.39:1, a large UI component passes 3:1). The old bright `#20c1bd` would be 2.23:1.
 - **Material text buttons on the soft grey page (Styling step).** `--mat-sys-primary` in light is `#00838f` (the fill colour); as text on `#f1f1f1` it is 4.00:1, on white cards 4.52:1. Only matters for a `mat-button` label placed straight on the grey page background.
 
-- **Admin home and the `/admin` redirect (Phase 4).** `/admin` still redirects to `/admin/products`, which Phase 4 deletes, and there is no admin dashboard. Until then the "Home" shortcut (`Alt+H`) sends an admin to `/admin/subjects` (`ShortcutsService.run`, case `home`). In Phase 4 fix the `/admin` redirect and the admin home together, and update that case.
+- **FIXED 2026-11-20 (Phase 4 step 1+2): admin home and the `/admin` redirect.** `/admin` now redirects to `/admin/subjects` (`admin-routing-module.ts`); the `Alt+H` shortcut already did the same. There is still no admin dashboard (optional). Original note: **Admin home and the `/admin` redirect (Phase 4).** `/admin` still redirects to `/admin/products`, which Phase 4 deletes, and there is no admin dashboard. Until then the "Home" shortcut (`Alt+H`) sends an admin to `/admin/subjects` (`ShortcutsService.run`, case `home`). In Phase 4 fix the `/admin` redirect and the admin home together, and update that case.
 - **Shortcut key labels.** Bindings are stored by `KeyboardEvent.code` (layout independent). The letter printed on the user's keyboard comes from `navigator.keyboard.getLayoutMap()`, which only Chromium has; other browsers show the US-layout letter (on a Bosnian QWERTZ keyboard Y and Z are swapped in the label there).
 - **Shortcuts are per browser, not per user.** One `shortcuts` key in localStorage, shared by every account on that browser. Saved overrides of actions a role does not have stay and become active if that browser logs in with another role; clashes are removed on load (`removeDuplicates`).
 
@@ -3290,3 +3290,24 @@ Nothing was run in a browser (no WebSocket, no UI). The list in the plan is the 
 - The conversation list is reloaded (page 1, current search) when a message comes from a person who has no row yet, and after a reconnect; a loaded "page 2" is dropped by that reload.
 - The deep link looks the person up in the first 100 contacts. A tutor with more than 100 open-reservation students would not find a student beyond that; a `userId` filter on `contacts` would fix it if it ever matters (not needed now).
 - Technical debt: the landing page still says nothing about chat; the SignalR client logs warnings to the browser console by itself (library output at level Warning, it does not contain the token).
+
+
+## Phase 4 cleanup (plan approved 2026-11-20)
+
+Answers: (1) fold into `Init`: `Users.Firstname` / `Lastname` max length 100 and a check constraint that exactly one of `IsAdmin` / `IsTutor` / `IsStudent` is true (not the UTC convention); before `Init` I confirm that the seeder and every user-creation path satisfy it. (2) `Jwt:Key` placeholder stays in `appsettings.json`, marked dev-only in the README; only the three Stripe `user-secrets set` lines go in the README. (3) Delete only the product-category tests, keep the empty Tests project and the factory; remove `EnsureCreatedAsync()` from `DynamicDataSeeder.SeedAsync` after confirming the Test path in `DatabaseInitializer` still creates the schema. (4) Delete the empty `client` module and route. (5) Rename the seeded student `employee@market.local` to `student@market.local` with password `Student123!`, update README and notes. (6) Document "run in Development"; no production admin seed.
+
+Order: 1 and 2 (merged) frontend routes, menu and deletions; 3 frontend translations; 4 backend deletions; 5 migrations (you); 6 docs; 7 final greps and smoke test. One step at a time, stop after each.
+
+### Step 1+2 (frontend routes, menu and deletions): built 2026-11-20, awaiting your OK
+
+Merged as you allowed: after step 1 alone `ng build` failed (NG8001 / NG8004, the product and order components were declared in no module).
+
+- **Routes:** `admin-routing-module.ts` lost `products`, `products/add`, `products/:id/edit`, `product-categories`, `orders`; default redirect `''` goes to `subjects`. `/admin/products` etc. now fall to the app `**` route (landing page).
+- **Module and menu:** `admin-module.ts` lost 8 declarations; `admin-layout.component.html` lost the CATALOG and ORDERS sections; the role chip classes `manager` / `employee` are now `tutor` / `student` (no style used them).
+- **Deleted:** `modules/admin/catalogs`, `modules/admin/orders`, `modules/public/search-products` (and its declaration), `modules/client` (and the `client` route in `app-routing-module.ts`), `api-services/orders`, `api-services/products`, `api-services/product-categories`.
+- **Changed:** `dialog-helper.service.ts` lost the `productCategory` and `product` blocks (no caller outside the deleted folders); `app.component.ts` lost the `PRODUCTS.TITLE` translation test and the 4 `console.log` calls (the `console.error` calls for failed translation loads stay).
+- **Login:** `login.component.ts` and `my-auth-guard.ts` use `getDefaultRoute()` (`/admin` for an admin), no hard-coded product route.
+- **Build:** `ng build --configuration development`: 0 errors, 0 warnings; the three Sass `@import` deprecations (orders) are gone, so that debt item is closed.
+- **grep in `src` (outside `public/i18n`):** no `product`, `catalog`, `favorite`, `order(s)`, `manager`, `employee`, `ClientModule` and no `console.log`. The only hits are the examples in `api-services/readme.md` (rewritten in step 6) and false positives (`border`, `in production`, "registry order").
+- **Still open for the next steps:** translation blocks `PRODUCT_CATEGORIES`, `PRODUCTS`, `ORDERS` and the `ADMIN_PANEL.MENU` keys (step 3); everything in the backend (step 4).
+- **Professor's checklist:** no item changes in this step.

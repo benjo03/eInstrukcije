@@ -2,7 +2,6 @@ import {NgModule} from '@angular/core';
 
 import {PublicRoutingModule} from './public-routing-module';
 import {PublicLayoutComponent} from './public-layout/public-layout.component';
-import {SearchProductsComponent} from './search-products/search-products.component';
 import {TutorRegistrationComponent} from './tutor-registration/tutor-registration.component';
 import {StudentRegistrationComponent} from './student-registration/student-registration.component';
 import {LandingComponent} from './landing/landing.component';
@@ -19,7 +18,6 @@ import {SharedModule} from '../shared/shared-module';
     LandingComponent,
     AboutUsComponent,
     ContactUsComponent,
-    SearchProductsComponent,
     TutorRegistrationComponent,
     StudentRegistrationComponent,
     TutorSearchComponent,
