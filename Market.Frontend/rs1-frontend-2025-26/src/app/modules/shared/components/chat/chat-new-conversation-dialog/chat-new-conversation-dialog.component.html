@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>{{ 'CHAT.NEW_DIALOG.TITLE' | translate }}</h2>
+
+<mat-dialog-content class="dialog-content">
+  <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+    <mat-label>{{ 'CHAT.NEW_DIALOG.SEARCH' | translate }}</mat-label>
+    <input matInput type="search" maxlength="100" autocomplete="off" [formControl]="search" />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  @if (loading() && contacts().length === 0) {
+    <div class="state"><mat-spinner diameter="28"></mat-spinner></div>
+  } @else if (error() && contacts().length === 0) {
+    <div class="state error">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ 'CHAT.ERROR_CONTACTS' | translate }}</p>
+    </div>
+  } @else if (contacts().length === 0) {
+    <div class="state">
+      <mat-icon>person_off</mat-icon>
+      @if (hasFilter()) {
+        <p>{{ 'CHAT.NEW_DIALOG.EMPTY_SEARCH' | translate }}</p>
+      } @else {
+        <p class="empty-title">{{ 'CHAT.NEW_DIALOG.EMPTY' | translate }}</p>
+        <p>{{ 'CHAT.NEW_DIALOG.EMPTY_HINT' | translate }}</p>
+      }
+    </div>
+  } @else {
+    <ul class="contacts">
+      @for (c of contacts(); track c.userId) {
+        <li>
+          <button type="button" class="contact" (click)="choose(c)">
+            <span class="avatar">
+              @if (c.profileImageUrl) {
+                <img [src]="c.profileImageUrl | apiUrl" [alt]="c.fullName" />
+              } @else {
+                <mat-icon>account_circle</mat-icon>
+              }
+            </span>
+            <span class="contact-main">
+              <span class="contact-name">{{ c.fullName }}</span>
+              <span class="contact-role">{{ 'ADMIN_PANEL.ROLES.' + c.role.toUpperCase() | translate }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (hasMore()) {
+      <div class="load-more">
+        <button mat-button type="button" (click)="loadMore()" [disabled]="loadingMore()">
+          {{ 'CHAT.LOAD_MORE' | translate }}
+        </button>
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()">{{ 'CHAT.NEW_DIALOG.CLOSE' | translate }}</button>
+</mat-dialog-actions>

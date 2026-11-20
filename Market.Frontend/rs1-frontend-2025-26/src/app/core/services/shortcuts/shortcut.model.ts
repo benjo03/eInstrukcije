@@ -23,7 +23,8 @@ export type ShortcutId =
   | 'adminReservationPayments'
   | 'reservations'
   | 'payments'
-  | 'earnings';
+  | 'earnings'
+  | 'chat';
 
 /** Who is logged in, used to decide which actions are offered. */
 export interface ShortcutContext {
@@ -65,6 +66,7 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
   { id: 'reservations', labelKey: 'SHORTCUTS.ACTIONS.RESERVATIONS', defaultCombo: 'Alt+KeyR', available: (c) => !c.isAdmin && (c.isTutor || c.isStudent) },
   { id: 'payments', labelKey: 'SHORTCUTS.ACTIONS.PAYMENTS', defaultCombo: 'Alt+Shift+KeyP', available: (c) => !c.isAdmin && c.isStudent },
   { id: 'earnings', labelKey: 'SHORTCUTS.ACTIONS.EARNINGS', defaultCombo: 'Alt+Shift+KeyE', available: (c) => !c.isAdmin && c.isTutor },
+  { id: 'chat', labelKey: 'SHORTCUTS.ACTIONS.CHAT', defaultCombo: 'Alt+KeyC', available: (c) => !c.isAdmin && (c.isTutor || c.isStudent) },
 ];
 
 /** Actions that still work while a dialog is open. All other actions navigate and are blocked. */

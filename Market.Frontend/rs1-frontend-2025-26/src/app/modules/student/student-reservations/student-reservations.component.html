@@ -146,6 +146,10 @@
             <mat-icon>credit_card</mat-icon>
             {{ (isRetry(row) ? 'PAYMENTS.PAY.RETRY' : 'PAYMENTS.PAY.BUTTON') | translate }}
           </button>
+          <a mat-icon-button *ngIf="canMessage(row.status)" routerLink="/student/chat" [queryParams]="{ userId: row.tutorUserId }"
+             [attr.aria-label]="'CHAT.MESSAGE_BUTTON' | translate" [matTooltip]="'CHAT.MESSAGE_BUTTON' | translate">
+            <mat-icon>chat</mat-icon>
+          </a>
           <button mat-icon-button color="warn" *ngIf="canCancel(row)" (click)="onCancel(row)"
                   [attr.aria-label]="(cancelKey(row) + '.TOOLTIP') | translate"
                   [matTooltip]="(cancelKey(row) + '.TOOLTIP') | translate">

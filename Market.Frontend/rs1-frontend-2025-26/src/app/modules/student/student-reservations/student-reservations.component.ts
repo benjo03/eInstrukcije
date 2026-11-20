@@ -15,6 +15,7 @@ import {
   RESERVATION_COLUMN_BY_SORT,
   RESERVATION_SORT_BY_COLUMN,
   RESERVATION_STATUS_OPTIONS,
+  reservationAllowsChat,
 } from '../../../core/constants/reservation-constants';
 import { LessonMode, LessonStatus } from '../../../api-services/lessons/lessons-api.model';
 import { ReservationPaymentStatus } from '../../../api-services/payments/payments-api.model';
@@ -84,6 +85,7 @@ export class StudentReservationsComponent
   readonly modeOptions = LESSON_MODE_OPTIONS;
   readonly upcomingOptions = LESSON_UPCOMING_OPTIONS;
   readonly modeKey = lessonModeKey;
+  readonly canMessage = reservationAllowsChat;
 
   subjects: ListSubjectsQueryDto[] = [];
 

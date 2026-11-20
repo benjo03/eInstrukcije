@@ -280,7 +280,8 @@
       "PROFILE": "My profile",
       "LESSONS": "Lessons",
       "RESERVATIONS": "Reservations",
-      "PAYMENTS": "My payments"
+      "PAYMENTS": "My payments",
+      "CHAT": "Messages"
     },
     "DASHBOARD": {
       "WELCOME": "Welcome back, {{name}}!",
@@ -310,7 +311,8 @@
       "SUBJECTS": "My subjects",
       "SCHEDULE": "My schedule",
       "RESERVATIONS": "Reservations",
-      "EARNINGS": "Earnings"
+      "EARNINGS": "Earnings",
+      "CHAT": "Messages"
     },
     "DASHBOARD": {
       "WELCOME": "Welcome back, {{name}}!",
@@ -630,7 +632,8 @@
       "ADMIN_RESERVATION_PAYMENTS": "Reservation payments",
       "RESERVATIONS": "My reservations",
       "PAYMENTS": "My payments",
-      "EARNINGS": "Earnings"
+      "EARNINGS": "Earnings",
+      "CHAT": "My messages"
     },
     "SETTINGS": {
       "TITLE": "Keyboard shortcuts",
@@ -1066,16 +1069,17 @@
     "ROLES": {
       "STUDENT": {
         "TITLE": "Student",
-        "TEXT": "Search for tutors, book lessons, follow your reservations and payments.",
+        "TEXT": "Search for tutors, book lessons, follow your reservations and payments, and message your tutor.",
         "ACTION": "Register as a student"
       },
       "TUTOR": {
         "TITLE": "Tutor",
-        "TEXT": "Create a profile, choose your subjects and prices, manage your schedule and approve requests.",
+        "TEXT": "Create a profile, choose your subjects and prices, manage your schedule, approve requests and message your students.",
         "ACTION": "Become a tutor"
       }
     },
-    "PROJECT": "Seminar project, FIT"
+    "PROJECT": "Seminar project, FIT",
+    "CHAT": "Students and tutors can also talk to each other in a built-in chat. Once a reservation is requested, both sides can exchange messages and agree on the details of the lesson."
   },
   "CONTACT": {
     "EMAIL": "benjamin.muratovic@edu.fit.ba",
@@ -1261,5 +1265,49 @@
     "CONFLICT": "This action conflicts with existing data.",
     "VALIDATION": "Please check the form for errors.",
     "UNKNOWN": "Unknown error occurred."
+  },
+  "CHAT": {
+    "TITLE": "Messages",
+    "SEARCH_LABEL": "Search conversations",
+    "SEARCH_PLACEHOLDER": "Name or message text",
+    "NEW_CONVERSATION": "New conversation",
+    "NO_CONVERSATIONS": "No conversations yet.",
+    "NO_CONVERSATIONS_FILTER": "No conversations match your search.",
+    "SELECT_PROMPT": "Select a conversation or start a new one.",
+    "LOAD_MORE": "Load more",
+    "LOAD_OLDER": "Load older messages",
+    "YOU_PREFIX": "You: ",
+    "UNREAD": "{{count}} unread",
+    "TODAY": "Today",
+    "YESTERDAY": "Yesterday",
+    "SEND": "Send",
+    "MESSAGE_PLACEHOLDER": "Write a message",
+    "ENTER_HINT": "Enter sends, Shift+Enter adds a new line",
+    "COUNTER": "{{count}} / {{max}}",
+    "EMPTY_THREAD": "No messages yet. Write the first one.",
+    "NEW_MESSAGE_CHIP": "New message",
+    "BACK": "Back to conversations",
+    "SEEN": "Seen",
+    "RETRY": "Try again",
+    "MESSAGE_BUTTON": "Send a message",
+    "NOT_A_CONTACT": "You can message this person only while you have a Pending, Approved or Paid reservation with them.",
+    "CONNECTION_LOST": "Connection lost. Trying to reconnect, new messages will appear when it is back.",
+    "ERROR_LOAD_CONVERSATIONS": "The conversations could not be loaded.",
+    "ERROR_LOAD_MESSAGES": "The messages could not be loaded.",
+    "ERROR_CONTACTS": "The contacts could not be loaded.",
+    "ERROR_SEND": "The message could not be sent.",
+    "NEW_DIALOG": {
+      "TITLE": "New conversation",
+      "SEARCH": "Search people",
+      "EMPTY": "There is nobody to message yet.",
+      "EMPTY_HINT": "You can message a person while you have a Pending, Approved or Paid reservation with them.",
+      "EMPTY_SEARCH": "Nobody matches your search.",
+      "CLOSE": "Close"
+    },
+    "DASHBOARD": {
+      "CARD": "Messages",
+      "UNREAD": "{{count}} unread",
+      "NONE": "No new messages"
+    }
   }
 }

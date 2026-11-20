@@ -1,0 +1,118 @@
+<header class="thread-head">
+  <button
+    mat-icon-button
+    type="button"
+    class="back-button"
+    (click)="back.emit()"
+    [attr.aria-label]="'CHAT.BACK' | translate"
+  >
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span class="avatar">
+    @if (partner().profileImageUrl) {
+      <img [src]="partner().profileImageUrl | apiUrl" [alt]="partner().fullName" />
+    } @else {
+      <mat-icon>account_circle</mat-icon>
+    }
+  </span>
+  <span class="head-text">
+    <span class="head-name">{{ partner().fullName }}</span>
+    <span class="head-role">{{ 'ADMIN_PANEL.ROLES.' + partner().role.toUpperCase() | translate }}</span>
+  </span>
+</header>
+
+<div class="messages-wrap">
+  <div class="messages" #scroller (scroll)="onScroll()">
+    @if (loading()) {
+      <div class="state"><mat-spinner diameter="28"></mat-spinner></div>
+    } @else if (loadError()) {
+      <div class="state error">
+        <mat-icon>error_outline</mat-icon>
+        <p>{{ 'CHAT.ERROR_LOAD_MESSAGES' | translate }}</p>
+        <button mat-stroked-button type="button" (click)="retry()">{{ 'CHAT.RETRY' | translate }}</button>
+      </div>
+    } @else {
+      @if (hasOlder()) {
+        <div class="older">
+          <button mat-button type="button" (click)="loadOlder()" [disabled]="loadingOlder()">
+            {{ 'CHAT.LOAD_OLDER' | translate }}
+          </button>
+        </div>
+      }
+
+      @if (messages().length === 0) {
+        <div class="state">
+          <mat-icon>chat_bubble_outline</mat-icon>
+          <p>{{ 'CHAT.EMPTY_THREAD' | translate }}</p>
+        </div>
+      }
+
+      @for (group of groups(); track group.day.getTime()) {
+        <div class="day">
+          <span class="day-label">
+            @if (isToday(group.day)) {
+              {{ 'CHAT.TODAY' | translate }}
+            } @else if (isYesterday(group.day)) {
+              {{ 'CHAT.YESTERDAY' | translate }}
+            } @else {
+              {{ group.day | date: 'dd.MM.yyyy' }}
+            }
+          </span>
+        </div>
+
+        @for (m of group.messages; track m.id) {
+          <div class="bubble-row" [class.mine]="isMine(m)">
+            <div class="bubble">
+              <span class="text">{{ m.content }}</span>
+              <span class="meta">
+                {{ m.sentAtUtc | date: 'HH:mm' }}
+                @if (isMine(m) && m.isRead) {
+                  <mat-icon class="seen" [attr.aria-label]="'CHAT.SEEN' | translate" [matTooltip]="'CHAT.SEEN' | translate">done_all</mat-icon>
+                }
+              </span>
+            </div>
+          </div>
+        }
+      }
+    }
+  </div>
+
+  @if (newMessageChip()) {
+    <button type="button" class="new-chip" (click)="scrollToBottom()">
+      <mat-icon>arrow_downward</mat-icon>
+      {{ 'CHAT.NEW_MESSAGE_CHIP' | translate }}
+    </button>
+  }
+</div>
+
+<form class="send-box" (ngSubmit)="onSend()" novalidate>
+  <mat-form-field appearance="outline" class="send-field" subscriptSizing="dynamic">
+    <textarea
+      matInput
+      #messageInput
+      rows="1"
+      cdkTextareaAutosize
+      cdkAutosizeMinRows="1"
+      cdkAutosizeMaxRows="5"
+      [formControl]="content"
+      [placeholder]="'CHAT.MESSAGE_PLACEHOLDER' | translate"
+      [attr.aria-label]="'CHAT.MESSAGE_PLACEHOLDER' | translate"
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
+    <mat-hint align="start">{{ 'CHAT.ENTER_HINT' | translate }}</mat-hint>
+    <mat-hint align="end" [class.over-limit]="length > maxLength">
+      {{ 'CHAT.COUNTER' | translate: { count: length, max: maxLength } }}
+    </mat-hint>
+  </mat-form-field>
+
+  <button
+    mat-flat-button
+    color="primary"
+    type="submit"
+    class="send-button"
+    [disabled]="content.invalid || sending()"
+  >
+    <mat-icon>send</mat-icon>
+    {{ 'CHAT.SEND' | translate }}
+  </button>
+</form>

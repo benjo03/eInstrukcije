@@ -9,6 +9,11 @@ export const RESERVATION_STATUS_OPTIONS: readonly LessonEnumOption<ReservationSt
   { value: ReservationStatus.Cancelled, labelKey: 'RESERVATIONS.STATUS.CANCELLED' },
 ];
 
+/** The chat is open while the reservation is Pending, Approved or Paid (the backend rule of POST Messages). */
+export function reservationAllowsChat(status: ReservationStatus | null | undefined): boolean {
+  return status === ReservationStatus.Pending || status === ReservationStatus.Approved || status === ReservationStatus.Paid;
+}
+
 export function reservationStatusKey(status: ReservationStatus | null | undefined): string {
   return RESERVATION_STATUS_OPTIONS.find((o) => o.value === status)?.labelKey ?? '';
 }

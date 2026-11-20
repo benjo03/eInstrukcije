@@ -56,11 +56,15 @@ export interface ReservationListItemDto {
 
   tutorId: number;
   tutorName: string;
+  /** The tutor's USER id (not the tutor id): the chat identifies people by user id. */
+  tutorUserId: number;
   /** The tutor's free-text availability (D28). */
   tutorAvailability: string;
 
   studentId: number;
   studentName: string;
+  /** The student's USER id (not the student id): the chat identifies people by user id. */
+  studentUserId: number;
 
   subjectId: number;
   subjectName: string;

@@ -280,7 +280,8 @@
       "PROFILE": "Moj profil",
       "LESSONS": "Časovi",
       "RESERVATIONS": "Rezervacije",
-      "PAYMENTS": "Moja plaćanja"
+      "PAYMENTS": "Moja plaćanja",
+      "CHAT": "Poruke"
     },
     "DASHBOARD": {
       "WELCOME": "Dobrodošli nazad, {{name}}!",
@@ -310,7 +311,8 @@
       "SUBJECTS": "Moji predmeti",
       "SCHEDULE": "Moj raspored",
       "RESERVATIONS": "Rezervacije",
-      "EARNINGS": "Zarada"
+      "EARNINGS": "Zarada",
+      "CHAT": "Poruke"
     },
     "DASHBOARD": {
       "WELCOME": "Dobrodošli nazad, {{name}}!",
@@ -630,7 +632,8 @@
       "ADMIN_RESERVATION_PAYMENTS": "Plaćanja rezervacija",
       "RESERVATIONS": "Moje rezervacije",
       "PAYMENTS": "Moja plaćanja",
-      "EARNINGS": "Zarada"
+      "EARNINGS": "Zarada",
+      "CHAT": "Moje poruke"
     },
     "SETTINGS": {
       "TITLE": "Tipkovnički prečaci",
@@ -1066,16 +1069,17 @@
     "ROLES": {
       "STUDENT": {
         "TITLE": "Učenik",
-        "TEXT": "Traži instruktore, zakazuj termine, prati svoje rezervacije i plaćanja.",
+        "TEXT": "Pretražujte instruktore, rezervirajte časove, pratite rezervacije i plaćanja te pišite svom instruktoru.",
         "ACTION": "Registruj se kao učenik"
       },
       "TUTOR": {
         "TITLE": "Instruktor",
-        "TEXT": "Napravi profil, odaberi predmete i cijene, vodi svoj raspored i odobravaj zahtjeve.",
+        "TEXT": "Napravite profil, odaberite predmete i cijene, uredite raspored, odobravajte zahtjeve i pišite svojim studentima.",
         "ACTION": "Postani instruktor"
       }
     },
-    "PROJECT": "Seminarski rad, FIT"
+    "PROJECT": "Seminarski rad, FIT",
+    "CHAT": "Studenti i instruktori mogu razgovarati i putem ugrađenog chata. Nakon što je rezervacija zatražena, obje strane mogu razmjenjivati poruke i dogovoriti detalje časa."
   },
   "CONTACT": {
     "EMAIL": "benjamin.muratovic@edu.fit.ba",
@@ -1261,5 +1265,49 @@
     "CONFLICT": "Ova akcija je u konfliktu sa postojećim podacima.",
     "VALIDATION": "Provjerite formu za greške.",
     "UNKNOWN": "Nepoznata greška."
+  },
+  "CHAT": {
+    "TITLE": "Poruke",
+    "SEARCH_LABEL": "Pretraži razgovore",
+    "SEARCH_PLACEHOLDER": "Ime ili tekst poruke",
+    "NEW_CONVERSATION": "Novi razgovor",
+    "NO_CONVERSATIONS": "Još nema razgovora.",
+    "NO_CONVERSATIONS_FILTER": "Nijedan razgovor ne odgovara pretrazi.",
+    "SELECT_PROMPT": "Odaberite razgovor ili započnite novi.",
+    "LOAD_MORE": "Učitaj još",
+    "LOAD_OLDER": "Učitaj starije poruke",
+    "YOU_PREFIX": "Ti: ",
+    "UNREAD": "{{count}} nepročitanih",
+    "TODAY": "Danas",
+    "YESTERDAY": "Jučer",
+    "SEND": "Pošalji",
+    "MESSAGE_PLACEHOLDER": "Napišite poruku",
+    "ENTER_HINT": "Enter šalje, Shift+Enter dodaje novi red",
+    "COUNTER": "{{count}} / {{max}}",
+    "EMPTY_THREAD": "Još nema poruka. Napišite prvu.",
+    "NEW_MESSAGE_CHIP": "Nova poruka",
+    "BACK": "Nazad na razgovore",
+    "SEEN": "Viđeno",
+    "RETRY": "Pokušaj ponovo",
+    "MESSAGE_BUTTON": "Pošalji poruku",
+    "NOT_A_CONTACT": "Ovoj osobi možete pisati samo dok imate rezervaciju na čekanju, odobrenu ili plaćenu s njom.",
+    "CONNECTION_LOST": "Veza je prekinuta. Pokušavam se ponovo povezati, nove poruke će se pojaviti kada veza bude vraćena.",
+    "ERROR_LOAD_CONVERSATIONS": "Razgovore nije moguće učitati.",
+    "ERROR_LOAD_MESSAGES": "Poruke nije moguće učitati.",
+    "ERROR_CONTACTS": "Kontakte nije moguće učitati.",
+    "ERROR_SEND": "Poruku nije moguće poslati.",
+    "NEW_DIALOG": {
+      "TITLE": "Novi razgovor",
+      "SEARCH": "Pretraži osobe",
+      "EMPTY": "Još nema nikoga kome možete pisati.",
+      "EMPTY_HINT": "Osobi možete pisati dok imate rezervaciju na čekanju, odobrenu ili plaćenu s njom.",
+      "EMPTY_SEARCH": "Nijedna osoba ne odgovara pretrazi.",
+      "CLOSE": "Zatvori"
+    },
+    "DASHBOARD": {
+      "CARD": "Poruke",
+      "UNREAD": "{{count}} nepročitanih",
+      "NONE": "Nema novih poruka"
+    }
   }
 }

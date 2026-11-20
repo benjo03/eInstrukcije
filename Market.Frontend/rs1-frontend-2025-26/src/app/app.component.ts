@@ -3,6 +3,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { ThemeService } from './core/services/theme.service';
+import { ChatHubService } from './core/services/chat-hub.service';
 import { ShortcutsService } from './core/services/shortcuts/shortcuts.service';
 import { ShortcutsHelpDialogComponent } from './modules/shared/components/shortcuts-help-dialog/shortcuts-help-dialog.component';
 
@@ -18,6 +19,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private readonly shortcuts = inject(ShortcutsService);
   private readonly dialog = inject(MatDialog);
+  // Injected so the chat connection starts and stops with the login (a tutor or a student; no chat for the admin).
+  private readonly chatHub = inject(ChatHubService);
   private helpDialog: MatDialogRef<ShortcutsHelpDialogComponent> | null = null;
   private helpSubscription?: Subscription;
 

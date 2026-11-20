@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
+import { ChatHubService } from '../../../core/services/chat-hub.service';
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
 import { educationLevelKey, preferredModeKey } from '../../../core/constants/student-constants';
 import { lessonModeKey } from '../../../core/constants/lesson-constants';
@@ -26,6 +27,8 @@ export class StudentDashboardComponent extends BaseComponent implements OnInit {
   private lessonsApi = inject(LessonsApiService);
   private reservationsApi = inject(ReservationsApiService);
   private translate = inject(TranslateService);
+  /** Unread messages for the "Messages" card (live from the chat hub). */
+  chatHub = inject(ChatHubService);
   private dialog = inject(MatDialog);
   private router = inject(Router);
   private dialogHelper = inject(DialogHelperService);

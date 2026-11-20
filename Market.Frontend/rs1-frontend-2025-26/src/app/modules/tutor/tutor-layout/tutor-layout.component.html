@@ -68,6 +68,18 @@
         <span matListItemTitle>{{ 'TUTOR_PANEL.MENU.RESERVATIONS' | translate }}</span>
       </a>
 
+      <a mat-list-item routerLink="/tutor/chat" routerLinkActive="active">
+        <mat-icon
+          matListItemIcon
+          [matBadge]="chatHub.unreadTotal()"
+          [matBadgeHidden]="chatHub.unreadTotal() === 0"
+          matBadgeSize="small"
+          aria-hidden="false"
+          >forum</mat-icon
+        >
+        <span matListItemTitle>{{ 'TUTOR_PANEL.MENU.CHAT' | translate }}</span>
+      </a>
+
       <a mat-list-item routerLink="/tutor/earnings" routerLinkActive="active">
         <mat-icon matListItemIcon>account_balance_wallet</mat-icon>
         <span matListItemTitle>{{ 'TUTOR_PANEL.MENU.EARNINGS' | translate }}</span>

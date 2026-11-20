@@ -1,0 +1,93 @@
+<div class="list-head">
+  <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+    <mat-label>{{ 'CHAT.SEARCH_LABEL' | translate }}</mat-label>
+    <input
+      matInput
+      type="search"
+      maxlength="100"
+      data-shortcut="search"
+      autocomplete="off"
+      [formControl]="search"
+      [placeholder]="'CHAT.SEARCH_PLACEHOLDER' | translate"
+    />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <button
+    mat-icon-button
+    type="button"
+    class="new-button"
+    (click)="newConversation.emit()"
+    [attr.aria-label]="'CHAT.NEW_CONVERSATION' | translate"
+    [matTooltip]="'CHAT.NEW_CONVERSATION' | translate"
+  >
+    <mat-icon>edit_square</mat-icon>
+  </button>
+</div>
+
+<div class="list-body">
+  @if (loading() && conversations().length === 0) {
+    <div class="list-state"><mat-spinner diameter="28"></mat-spinner></div>
+  } @else if (error() && conversations().length === 0) {
+    <div class="list-state error">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ 'CHAT.ERROR_LOAD_CONVERSATIONS' | translate }}</p>
+    </div>
+  } @else if (conversations().length === 0) {
+    <div class="list-state">
+      <mat-icon>inbox</mat-icon>
+      <p>{{ (hasFilter() ? 'CHAT.NO_CONVERSATIONS_FILTER' : 'CHAT.NO_CONVERSATIONS') | translate }}</p>
+      @if (!hasFilter()) {
+        <button mat-stroked-button type="button" (click)="newConversation.emit()">
+          {{ 'CHAT.NEW_CONVERSATION' | translate }}
+        </button>
+      }
+    </div>
+  } @else {
+    <ul class="rows">
+      @for (c of conversations(); track c.userId) {
+        <li>
+          <button
+            type="button"
+            class="row"
+            [class.active]="c.userId === activeUserId()"
+            [class.unread]="c.unreadCount > 0"
+            (click)="onSelect(c)"
+          >
+            <span class="avatar">
+              @if (c.profileImageUrl) {
+                <img [src]="c.profileImageUrl | apiUrl" [alt]="c.fullName" />
+              } @else {
+                <mat-icon>account_circle</mat-icon>
+              }
+            </span>
+            <span class="row-main">
+              <span class="row-top">
+                <span class="row-name">{{ c.fullName }}</span>
+                <span class="row-time">{{ c.lastMessageAtUtc | date: (isToday(c.lastMessageAtUtc) ? 'HH:mm' : 'dd.MM.yy') }}</span>
+              </span>
+              <span class="row-bottom">
+                <span class="row-preview">
+                  @if (isMine(c)) {
+                    <span class="you">{{ 'CHAT.YOU_PREFIX' | translate }}</span>
+                  }{{ c.lastMessage }}
+                </span>
+                @if (c.unreadCount > 0) {
+                  <span class="unread-badge" [attr.aria-label]="'CHAT.UNREAD' | translate: { count: c.unreadCount }">{{ c.unreadCount }}</span>
+                }
+              </span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (hasMore()) {
+      <div class="load-more">
+        <button mat-button type="button" (click)="loadMore()" [disabled]="loadingMore()">
+          {{ 'CHAT.LOAD_MORE' | translate }}
+        </button>
+      </div>
+    }
+  }
+</div>

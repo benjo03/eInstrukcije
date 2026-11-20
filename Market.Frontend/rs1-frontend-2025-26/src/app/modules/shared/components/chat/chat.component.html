@@ -1,0 +1,42 @@
+<div class="chat-page">
+  <h1 class="chat-title">
+    <mat-icon>forum</mat-icon>
+    {{ 'CHAT.TITLE' | translate }}
+  </h1>
+
+  @if (hub.connectionState() === 'reconnecting') {
+    <div class="connection-banner" role="status">
+      <mat-icon>sync_problem</mat-icon>
+      {{ 'CHAT.CONNECTION_LOST' | translate }}
+    </div>
+  }
+
+  <div class="chat-layout" [class.has-partner]="partner() !== null">
+    <app-chat-conversation-list
+      class="pane list-pane"
+      [activeUserId]="partner()?.userId ?? null"
+      (selected)="onSelect($event)"
+      (newConversation)="onNewConversation()"
+    ></app-chat-conversation-list>
+
+    <div class="pane thread-pane">
+      @if (partner(); as p) {
+        <app-chat-thread
+          [partner]="p"
+          (back)="onBack()"
+          (messageSent)="onMessageSent($event)"
+          (readMarked)="onReadMarked($event)"
+        ></app-chat-thread>
+      } @else {
+        <div class="thread-empty">
+          <mat-icon>chat_bubble_outline</mat-icon>
+          <p>{{ 'CHAT.SELECT_PROMPT' | translate }}</p>
+          <button mat-stroked-button type="button" (click)="onNewConversation()">
+            <mat-icon>edit</mat-icon>
+            {{ 'CHAT.NEW_CONVERSATION' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -15,6 +15,7 @@ import {
   RESERVATION_COLUMN_BY_SORT,
   RESERVATION_SORT_BY_COLUMN,
   RESERVATION_STATUS_OPTIONS,
+  reservationAllowsChat,
   reservationStatusKey,
 } from '../../../core/constants/reservation-constants';
 import { LessonMode } from '../../../api-services/lessons/lessons-api.model';
@@ -78,6 +79,7 @@ export class TutorReservationsComponent
   readonly modeOptions = LESSON_MODE_OPTIONS;
   readonly upcomingOptions = LESSON_UPCOMING_OPTIONS;
   readonly statusKey = reservationStatusKey;
+  readonly canMessage = reservationAllowsChat;
   readonly modeKey = lessonModeKey;
 
   /** Only the subjects this tutor teaches, one option per subject. */

@@ -58,6 +58,14 @@
         <span class="stat-value" [class.pending-some]="pendingCount > 0">{{ pendingLoaded ? pendingCount : '-' }}</span>
       </a>
 
+      <a class="stat-card stat-link" routerLink="/tutor/chat">
+        <mat-icon>forum</mat-icon>
+        <span class="stat-label">{{ 'CHAT.DASHBOARD.CARD' | translate }}</span>
+        <span class="stat-value" [class.pending-some]="chatHub.unreadTotal() > 0">{{
+          chatHub.unreadTotal() > 0 ? ('CHAT.DASHBOARD.UNREAD' | translate: { count: chatHub.unreadTotal() }) : ('CHAT.DASHBOARD.NONE' | translate)
+        }}</span>
+      </a>
+
       <a class="stat-card stat-link" routerLink="/tutor/schedule">
         <mat-icon>event</mat-icon>
         <span class="stat-label">{{ 'LESSONS.TUTOR.SHORTCUT' | translate }}</span>

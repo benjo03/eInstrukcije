@@ -248,6 +248,10 @@ export class ShortcutsService {
       case 'earnings':
         if (ctx.isTutor) this.go('/tutor/earnings');
         break;
+      case 'chat':
+        if (ctx.isTutor) this.go('/tutor/chat');
+        else if (ctx.isStudent) this.go('/student/chat');
+        break;
     }
   }
 

@@ -20,6 +20,10 @@ import { WeekScheduleComponent } from './components/week-schedule/week-schedule.
 import { ReservationStatusBadgeComponent } from './components/reservation-status-badge/reservation-status-badge.component';
 import { PaymentStatusBadgeComponent } from './components/payment-status-badge/payment-status-badge.component';
 import { BookLessonDialogComponent } from './components/book-lesson-dialog/book-lesson-dialog.component';
+import { ChatComponent } from './components/chat/chat.component';
+import { ChatConversationListComponent } from './components/chat/chat-conversation-list/chat-conversation-list.component';
+import { ChatThreadComponent } from './components/chat/chat-thread/chat-thread.component';
+import { ChatNewConversationDialogComponent } from './components/chat/chat-new-conversation-dialog/chat-new-conversation-dialog.component';
 
 @NgModule({
   declarations: [
@@ -37,6 +41,10 @@ import { BookLessonDialogComponent } from './components/book-lesson-dialog/book-
     BookLessonDialogComponent,
     ReservationStatusBadgeComponent,
     PaymentStatusBadgeComponent,
+    ChatComponent,
+    ChatConversationListComponent,
+    ChatThreadComponent,
+    ChatNewConversationDialogComponent,
     ApiUrlPipe
   ],
   imports: [
@@ -65,6 +73,7 @@ import { BookLessonDialogComponent } from './components/book-lesson-dialog/book-
     BookLessonDialogComponent,
     ReservationStatusBadgeComponent,
     PaymentStatusBadgeComponent,
+    ChatComponent,
     ApiUrlPipe,
     materialModules
   ]

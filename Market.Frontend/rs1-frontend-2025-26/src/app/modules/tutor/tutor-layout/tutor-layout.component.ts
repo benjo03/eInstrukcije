@@ -1,5 +1,6 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { ChatHubService } from '../../../core/services/chat-hub.service';
 import { TutorAccountService } from '../services/tutor-account.service';
 
 @Component({
@@ -10,6 +11,8 @@ import { TutorAccountService } from '../services/tutor-account.service';
 })
 export class TutorLayoutComponent implements OnInit, OnDestroy {
   private translate = inject(TranslateService);
+  /** Unread messages badge in the menu (live from the chat hub). */
+  chatHub = inject(ChatHubService);
   account = inject(TutorAccountService);
 
   currentLang: string = this.translate.currentLang || 'bs';

@@ -68,6 +68,18 @@
         <span matListItemTitle>{{ 'STUDENT_PANEL.MENU.PAYMENTS' | translate }}</span>
       </a>
 
+      <a mat-list-item routerLink="/student/chat" routerLinkActive="active">
+        <mat-icon
+          matListItemIcon
+          [matBadge]="chatHub.unreadTotal()"
+          [matBadgeHidden]="chatHub.unreadTotal() === 0"
+          matBadgeSize="small"
+          aria-hidden="false"
+          >forum</mat-icon
+        >
+        <span matListItemTitle>{{ 'STUDENT_PANEL.MENU.CHAT' | translate }}</span>
+      </a>
+
       <a mat-list-item routerLink="/student/profile" routerLinkActive="active">
         <mat-icon matListItemIcon>person</mat-icon>
         <span matListItemTitle>{{ 'STUDENT_PANEL.MENU.PROFILE' | translate }}</span>

@@ -1,0 +1,96 @@
+:host {
+  display: block;
+}
+
+.chat-page {
+  padding: 24px;
+  min-height: 100%;
+  background: var(--app-page-bg);
+  box-sizing: border-box;
+}
+
+.chat-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 1.6rem;
+  color: var(--app-text-title);
+
+  mat-icon {
+    color: var(--app-primary-text);
+  }
+}
+
+.connection-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--app-warning);
+  background: rgba(var(--app-warning-rgb), 0.15);
+  color: var(--app-text);
+}
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  height: calc(100vh - 150px);
+  min-height: 420px;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--app-card-bg);
+  box-shadow: var(--app-shadow-card);
+}
+
+.pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-pane {
+  border-right: 1px solid var(--app-border);
+}
+
+.thread-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--app-text-secondary);
+  text-align: center;
+  padding: 24px;
+
+  mat-icon {
+    font-size: 56px;
+    width: 56px;
+    height: 56px;
+    color: var(--app-text-light);
+  }
+}
+
+/* Narrow screens: the list or the open conversation, one at a time. */
+@media (max-width: 768px) {
+  .chat-page {
+    padding: 12px;
+  }
+
+  .chat-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-layout.has-partner .list-pane {
+    display: none;
+  }
+
+  .chat-layout:not(.has-partner) .thread-pane {
+    display: none;
+  }
+}
