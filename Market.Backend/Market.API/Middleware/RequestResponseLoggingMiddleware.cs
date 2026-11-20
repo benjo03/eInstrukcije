@@ -30,6 +30,28 @@ public sealed class RequestResponseLoggingMiddleware(
         var stopwatch = Stopwatch.StartNew();
         var request = context.Request;
 
+        // Auth endpoints (login, refresh, logout, me) carry passwords, access and refresh tokens and personal data, so their
+        // bodies are never read or logged. The method, path, status and duration are still logged.
+        if (request.Path.StartsWithSegments("/api/auth", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                await next(context);
+            }
+            catch (Exception ex)
+            {
+                // The exception handler (outside this middleware) sets the real status code after the exception has passed here,
+                // so no status is logged for a failed request; only the exception type, never its message or the body.
+                logger.LogInformation("HTTP {Method} {Path} -> failed with {ExceptionType} in {Elapsed} ms (bodies not logged)",
+                    request.Method, request.Path, ex.GetType().Name, stopwatch.ElapsedMilliseconds);
+                throw;
+            }
+
+            logger.LogInformation("HTTP {Method} {Path} -> {Status} in {Elapsed} ms (bodies not logged)",
+                request.Method, request.Path, context.Response.StatusCode, stopwatch.ElapsedMilliseconds);
+            return;
+        }
+
         // Read request body (only for POST/PUT)
         string? requestBody = null;
         if (request.Method is "POST" or "PUT")
