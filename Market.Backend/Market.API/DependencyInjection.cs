@@ -20,6 +20,9 @@ public static class AuthPolicies
 
 public static class DependencyInjection
 {
+    /// <summary>Path of the SignalR chat hub (mapped in Program.cs).</summary>
+    public const string ChatHubPath = "/hubs/chat";
+
     public static IServiceCollection AddAPI(
         this IServiceCollection services,
         IConfiguration configuration,
@@ -71,7 +74,28 @@ public static class DependencyInjection
                 ValidateLifetime = true,
                 ClockSkew = TimeSpan.Zero
             };
+
+            // Browsers cannot set an Authorization header on a WebSocket, so SignalR sends the token as ?access_token=...
+            // It is read only for the chat hub path; every REST endpoint still needs the header.
+            o.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = ctx =>
+                {
+                    var token = ctx.Request.Query["access_token"];
+                    if (!string.IsNullOrEmpty(token)
+                        && ctx.HttpContext.Request.Path.StartsWithSegments(ChatHubPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        ctx.Token = token;
+                    }
+
+                    return Task.CompletedTask;
+                }
+            };
         });
+
+        // Chat: SignalR is part of the ASP.NET Core shared framework (no package). The hub only pushes; sending is REST.
+        services.AddSignalR();
+        services.AddScoped<Market.Application.Abstractions.IChatNotifier, Market.API.Hubs.SignalRChatNotifier>();
 
         services.AddAuthorization(o =>
         {

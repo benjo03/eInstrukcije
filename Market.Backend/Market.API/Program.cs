@@ -53,14 +53,17 @@ public partial class Program
                 .AddInfrastructure(builder.Configuration, builder.Environment)
                 .AddApplication();
 
-            // CORS policy to allow Angular dev server access
+            // CORS policy to allow the Angular app (origins come from appsettings: Cors:AllowedOrigins).
+            // AllowCredentials is needed by the SignalR connection, so the origins must be listed, never "*".
+            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                                 ?? throw new InvalidOperationException("Cors:AllowedOrigins is not configured in appsettings.json.");
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowAngularDev",
                     policy =>
                     {
                         policy
-                            .WithOrigins("http://localhost:4200") // kao string array može i više URL-ova
+                            .WithOrigins(allowedOrigins)
                             .AllowAnyHeader()
                             .AllowAnyMethod()
                             .AllowCredentials();
@@ -123,6 +126,7 @@ public partial class Program
             app.UseAuthorization();
 
             app.MapControllers();
+            app.MapHub<Market.API.Hubs.ChatHub>(Market.API.DependencyInjection.ChatHubPath);
 
             // Database migrations + seeding
             await app.Services.InitializeDatabaseAsync(app.Environment);

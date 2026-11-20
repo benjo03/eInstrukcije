@@ -17,7 +17,11 @@ public sealed class RequestResponseLoggingMiddleware(
     {
         // Payment endpoints are never logged with their bodies: the create-intent response carries the Stripe client secret
         // and the webhook carries payment data (answer 4).
-        if (context.Request.Path.StartsWithSegments("/Payments", StringComparison.OrdinalIgnoreCase))
+        // Chat is private: message texts are never logged (/Messages), and the SignalR hub (/hubs) is skipped because buffering
+        // its responses would break the negotiate call and the WebSocket upgrade.
+        if (context.Request.Path.StartsWithSegments("/Payments", StringComparison.OrdinalIgnoreCase)
+            || context.Request.Path.StartsWithSegments("/Messages", StringComparison.OrdinalIgnoreCase)
+            || context.Request.Path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase))
         {
             await next(context);
             return;

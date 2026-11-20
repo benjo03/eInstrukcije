@@ -35,6 +35,9 @@ public sealed class DeleteTutorCommandHandler(IAppDbContext ctx, TimeProvider cl
         foreach (var link in tutor.TutorSubjects)
             ctx.TutorSubjects.Remove(link);
 
+        // Chat messages the tutor sent or received are soft-deleted with the account (the other side loses that history).
+        await Market.Application.Modules.Chat.Messages.Shared.ChatRules.RemoveAllAsync(ctx, tutor.UserId, ct);
+
         // The account can no longer log in or refresh.
         var now = clock.GetUtcNow().UtcDateTime;
         var tokens = await ctx.RefreshTokens

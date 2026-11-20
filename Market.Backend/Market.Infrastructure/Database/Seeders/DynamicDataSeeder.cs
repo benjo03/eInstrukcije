@@ -35,6 +35,56 @@ public static class DynamicDataSeeder
         await SeedLessonsAsync(context);
         await SeedReservationsAsync(context);
         await SeedReservationPaymentsAsync(context);
+        await SeedMessagesAsync(context);
+    }
+
+    /// <summary>
+    /// Demo chat (Chat step): a short conversation for up to 3 tutor/student pairs that have a Pending, Approved or Paid
+    /// reservation, so the rule "you may write only with an open reservation" holds for the seed too. The last message of each
+    /// conversation is from the tutor and unread. Idempotent: nothing is added once any message exists.
+    /// </summary>
+    private static async Task SeedMessagesAsync(DatabaseContext context)
+    {
+        if (await context.Messages.AnyAsync())
+            return;
+
+        var pairs = await context.Reservations
+            .Where(r => r.Status == ReservationStatus.Pending
+                        || r.Status == ReservationStatus.Approved
+                        || r.Status == ReservationStatus.Paid)
+            .Select(r => new { TutorUserId = r.Tutor.UserId, StudentUserId = r.Student.UserId })
+            .Distinct()
+            .OrderBy(p => p.TutorUserId).ThenBy(p => p.StudentUserId)
+            .Take(3)
+            .ToListAsync();
+
+        if (pairs.Count == 0)
+            return;
+
+        var script = new (bool FromStudent, string Text, bool IsRead)[]
+        {
+            (true,  "Hello, I booked a lesson with you. Is the time okay?", true),
+            (false, "Hi! Yes, that works for me.", true),
+            (true,  "Great, do I need to bring anything?", true),
+            (false, "Just your notebook and the exercises you find hardest.", false)
+        };
+
+        foreach (var pair in pairs)
+        {
+            foreach (var line in script)
+            {
+                context.Messages.Add(new Market.Domain.Entities.Chat.MessageEntity
+                {
+                    SenderUserId = line.FromStudent ? pair.StudentUserId : pair.TutorUserId,
+                    ReceiverUserId = line.FromStudent ? pair.TutorUserId : pair.StudentUserId,
+                    Content = line.Text,
+                    IsRead = line.IsRead
+                });
+            }
+        }
+
+        await context.SaveChangesAsync();
+        Console.WriteLine($"✅ Dynamic seed: chat messages added ({pairs.Count} conversations).");
     }
 
     /// <summary>

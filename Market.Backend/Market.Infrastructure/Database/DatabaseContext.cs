@@ -28,6 +28,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<ReviewEntity> Reviews => Set<ReviewEntity>();
     public DbSet<Market.Domain.Entities.Payments.ReservationPaymentEntity> ReservationPayments => Set<Market.Domain.Entities.Payments.ReservationPaymentEntity>();
 
+    public DbSet<Market.Domain.Entities.Chat.MessageEntity> Messages => Set<Market.Domain.Entities.Chat.MessageEntity>();
+
     public DbSet<OrderEntity> Orders => Set<OrderEntity>();
     public DbSet<OrderItemEntity> OrderItems => Set<OrderItemEntity>();
 
